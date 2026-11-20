@@ -40,7 +40,7 @@ Moment-DETR, QD-DETR, CG-DETR, Sim-DETR, EaTR, BM-DETR, BAM-DETR, and UVCOM.
 
 - [DMMA component ablation](results/tables/table_supp_abc.tex) and [query-style robustness](results/tables/table5_query_style.tex)
 - [High-recall, Youden, ECE, and Platt calibration results](results/operating_points/paper/macro.csv) and [non-negative fusion results](results/fusion/test_macro.csv)
-- [Video MLLM results](results/video_mllm.csv)
+- [Video MLLM results](results/video_mllm.csv) and [Matched DETR latency](results/unigmr_aligned_latency.csv)
 
 </details>
 
@@ -69,6 +69,6 @@ export UNIGMR_ASSETS=/path/to/local-unigmr-assets
   --split test_standard test_full --device cuda:0
 ```
 
-The BM-DETR and UVCOM Baseline + GEQ reruns and the matched DETR latency benchmark are in progress.
+The GEQ ablation uses the main-table Baseline checkpoints across all eight backbones. BM-DETR and UVCOM heads were retrained and selected by validation AUROC. [GEQ ablation](results/tables/table2_geq_ablation.tex)
 
 The [reproduction notes](docs/reproduction.md) document the table checks, historical checkpoint selection and timing, and the UVCOM fusion discrepancy. Upstream backbone notices accompany the vendored source. [License](LICENSE)

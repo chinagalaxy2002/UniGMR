@@ -56,4 +56,6 @@ Full ABC and the Baseline reference were rescored with the main-table checkpoint
 
 The three specialist video MLLM metrics were verified from saved predictions. TimeChat, TRACE, Qwen3-VL and the QVHighlights/Charades-STA comparison are literature results. [External result status](../results/external_mllm.csv)
 
-The public Baseline + GEQ mappings for BM-DETR and UVCOM will be added after the aligned evaluations. The earlier results used pre-continuation Baselines.
+The Baseline + GEQ heads for BM-DETR and UVCOM use the same frozen localization checkpoints as the main table. [Aligned scores](../results/table2_per_backbone_aligned.csv)
+
+The current DETR timing uses the main-table DMMA, GEQ, and fusion on an RTX 3090 with batch size one and inputs already on the GPU. [Matched timing](../results/unigmr_aligned_latency.csv)

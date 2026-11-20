@@ -108,3 +108,5 @@ table2,+ DMMA + GEQ (Replace),uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,ch
 "table4, table_supp_abc",AC,uvcom,checkpoints/dmma_abc/AC/uvcom/best.pt,,
 "table4, table_supp_abc",AB,uvcom,checkpoints/dmma_abc/AB/uvcom/best.pt,,
 "table4, table_supp_abc",ABC,uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,,
+table2,+ GEQ (AUROC),bm_detr,checkpoints/baseline_continued_main/bm_detr/best.pt,checkpoints/baseline_geq_auroc_aligned/bm_detr/best_head.pt,
+table2,+ GEQ (AUROC),uvcom,checkpoints/baseline_continued_main/uvcom/best.pt,checkpoints/baseline_geq_auroc_aligned/uvcom/best_head.pt,
