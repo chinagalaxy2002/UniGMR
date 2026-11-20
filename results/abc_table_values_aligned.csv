@@ -67,7 +67,7 @@ sim_detr,test_standard,AC,17.94,single_stage_ablation
 sim_detr,test_full,AC,16.88,single_stage_ablation
 sim_detr,test_standard,AB,15.69,single_stage_ablation
 sim_detr,test_full,AB,14.54,single_stage_ablation
-sim_detr,test_standard,ABC,21.72,table1_checkpoint
+sim_detr,test_standard,ABC,21.69,table1_checkpoint
 sim_detr,test_full,ABC,20.31,table1_checkpoint
 eatr,test_standard,Base,16.22,table1_checkpoint
 eatr,test_full,Base,15.28,table1_checkpoint
