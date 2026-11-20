@@ -1,0 +1,7 @@
+model,split,queries,mAP,AUROC,Gmiou@1_AUC_pct,Oracle_Gmiou@1_pct,Oracle_Gap_pct
+TimeLens2-4B,Full,2970,2.37,58.41,12.0,49.34,37.34
+VideoJev-4B,Standard,1036,1.79,58.79,12.05,51.05,39.0
+Video-ORA-4B,Full,2970,1.62,61.86,14.88,49.37,34.49
+VideoJev-4B,Standard,1036,1.61,62.44,15.54,51.55,36.01
+VideoJev-4B,Full,2970,2.58,63.35,27.48,49.89,22.41
+VideoJev-4B,Standard,1036,1.98,64.18,29.14,52.04,22.9

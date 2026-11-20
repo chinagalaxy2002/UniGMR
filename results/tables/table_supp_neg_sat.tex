@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Method~\cite{flanagan2025moment} & R1@0.5 & R1@0.7 & ID Rej. & OOD Rej. \\
+\midrule
+QVHighlights & QD-DETR-NA & 59.10 & 44.52 & 90.58 & \textbf{99.74} \\
+ & CG-DETR-NA & 63.03 & 49.42 & 91.61 & \textbf{99.94} \\
+ & UniVTG-NA  & 63.48 & 50.00 & 96.84 & \textbf{100.00} \\
+\midrule
+Charades-STA & QD-DETR-NA & 55.19 & 34.89 & 55.91 & \textbf{100.00} \\
+ & CG-DETR-NA & 50.05 & 32.34 & 71.96 & \textbf{100.00} \\
+ & UniVTG-NA  & 55.54 & 35.11 & 64.11 & \textbf{100.00} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{QVHighlights negative-type training ablation (UniVTG-NA, Table 3 of~\cite{flanagan2025moment})}} \\
+QVHighlights & OOD-only neg. & 66.45 & 52.71 & 32.80 & \textbf{100.00} \\
+ & ID-only neg. & 61.03 & 47.87 & 96.80 & 98.00 \\
+\bottomrule
+\end{tabular}

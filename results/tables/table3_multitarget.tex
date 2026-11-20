@@ -1,0 +1,21 @@
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Standard} ($N{=}160$)} & \multicolumn{4}{c}{\textbf{Full-Decodable} ($N{=}567$)} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & \multicolumn{2}{c}{Multi.AP $\uparrow$} & \multicolumn{2}{c}{Pred\% $\uparrow$} & \multicolumn{2}{c}{Multi.AP $\uparrow$} & \multicolumn{2}{c}{Pred\% $\uparrow$} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Backbone & Base & Ours & Base & Ours & Base & Ours & Base & Ours \\
+\midrule
+Moment-DETR & 5.17  & \textbf{13.81} & 9.15  & \textbf{20.12} & 4.17  & \textbf{11.69} & 7.75  & \textbf{20.30} \\
+QD-DETR     & 15.54 & \textbf{18.18} & 18.98 & \textbf{21.86} & 11.16 & \textbf{11.33} & 18.67 & \textbf{20.84} \\
+CG-DETR     & 21.24 & \textbf{22.13} & 25.37 & \textbf{27.03} & 13.64 & \textbf{15.75} & 22.35 & \textbf{26.60} \\
+Sim-DETR    & 20.49 & \textbf{23.55} & 32.12 & \textbf{38.00} & 19.17 & \textbf{20.92} & 33.83 & \textbf{34.18} \\
+EaTR        & 18.71 & \textbf{19.72} & 23.36 & \textbf{25.59} & 15.47 & \textbf{16.17} & 22.21 & \textbf{24.90} \\
+BM-DETR     & 4.91  & \textbf{12.41} & 8.79  & \textbf{12.96} & 4.54  & \textbf{9.73}  & 8.22  & \textbf{13.30} \\
+BAM-DETR    & 23.31 & \textbf{27.22} & 32.34 & \textbf{34.63} & 17.87 & \textbf{21.83} & 27.15 & \textbf{32.95} \\
+UVCOM       & 22.06  & \textbf{25.05} & 28.02  & \textbf{32.97} & 17.89  & \textbf{20.61} & 25.68  & \textbf{32.51} \\
+\midrule
+\rowcolor{gray!10} 8-Backbone Macro & 16.43 & \textbf{20.26} & 22.27 & \textbf{26.64} & 12.99 & \textbf{16.00} & 20.73 & \textbf{25.70} \\
+\rowcolor{blue!8} \textbf{Gain ($\Delta$, pp)} & \multicolumn{2}{r}{\textbf{+3.83}} & \multicolumn{2}{r}{\textbf{+4.37}} & \multicolumn{2}{r}{\textbf{+3.01}} & \multicolumn{2}{r}{\textbf{+4.97}} \\
+\bottomrule
+\end{tabular}

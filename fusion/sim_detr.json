@@ -1,0 +1,43 @@
+{
+  "backbone": "sim_detr",
+  "base": "checkpoints/dmma_main/sim_detr/epoch_0030.pt",
+  "geq_head": "checkpoints/dmma_geq_auroc/sim_detr/best_head.pt",
+  "input": "DMMA and GEQ existence probabilities; clip to [1e-6, 1-1e-6] before logit",
+  "calibration_split": "Standard val",
+  "validation_labels_sha256": "218537b2fccd604d795c3237a1b351e7288c2ff909a722f1f23b82d1082240a0",
+  "C": 0.01,
+  "w_dmma": 0.17993545747864625,
+  "w_geq": 0.285305227423921,
+  "intercept": 0.013534996817795322,
+  "probability": "sigmoid(w_dmma * logit(p_dmma) + w_geq * logit(p_geq) + intercept)",
+  "validation_queries": 465,
+  "working_points_and_platt": {
+    "recall": {
+      "85": {
+        "threshold": 0.43158825839207593,
+        "val_tpr": 0.8509803921568627,
+        "val_tnr": 0.45714285714285713
+      },
+      "90": {
+        "threshold": 0.4124021144668078,
+        "val_tpr": 0.9019607843137255,
+        "val_tnr": 0.3619047619047619
+      }
+    },
+    "youden": {
+      "threshold": 0.4846357746610403,
+      "val_tpr": 0.6588235294117647,
+      "val_tnr": 0.7380952380952381,
+      "val_j": 0.3969187675070027
+    },
+    "platt": {
+      "a": 1.8096833395841347,
+      "b": 0.1252936504568615
+    }
+  },
+  "training_budget": {
+    "optimizer": "validation-only L2 logistic regression, three fitted parameters",
+    "neural_training_epochs": 0,
+    "C": 0.01
+  }
+}

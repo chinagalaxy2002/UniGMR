@@ -1,0 +1,110 @@
+scope,method,backbone,base_checkpoint,base_best_epoch,base_epoch_cap,base_last_epoch,base_executed_epochs,geq_checkpoint,geq_best_epoch,geq_epoch_cap,geq_executed_epochs,fusion_parameters,fusion,base_checkpoint_selection_uses_test
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,moment_detr,checkpoints/baseline_original/moment_detr/best.ckpt,16,400,66,66,,,,,0,,no
+original checkpoint alias,Baseline (original),moment_detr,checkpoints/baseline_original/moment_detr/best.ckpt,16,400,66,66,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),moment_detr,checkpoints/dmma_main/moment_detr/best.pt,189,200,200,200,,,,,0,,no
+table2,+ GEQ (AUROC),moment_detr,checkpoints/baseline_original/moment_detr/best.ckpt,16,400,66,66,checkpoints/baseline_geq_auroc/moment_detr/best_head.pt,8,200,32,0,,no
+table2,+ DMMA + GEQ (Replace),moment_detr,checkpoints/dmma_main/moment_detr/best.pt,189,200,200,200,checkpoints/dmma_geq_auroc/moment_detr/best_head.pt,46,200,66,0,,no
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,moment_detr,checkpoints/dmma_main/moment_detr/best.pt,189,200,200,200,checkpoints/dmma_geq_auroc/moment_detr/best_head.pt,46,200,66,3,fusion/moment_detr.json,no
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,qd_detr,checkpoints/baseline_original/qd_detr/best.ckpt,158,200,200,200,,,,,0,,no
+original checkpoint alias,Baseline (original),qd_detr,checkpoints/baseline_original/qd_detr/best.ckpt,158,200,200,200,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),qd_detr,checkpoints/dmma_main/qd_detr/epoch_0010.pt,161,200,201,251,,,,,0,,yes
+table2,+ GEQ (AUROC),qd_detr,checkpoints/baseline_original/qd_detr/best.ckpt,158,200,200,200,checkpoints/baseline_geq_auroc/qd_detr/best_head.pt,11,200,31,0,,no
+table2,+ DMMA + GEQ (Replace),qd_detr,checkpoints/dmma_main/qd_detr/epoch_0010.pt,161,200,201,251,checkpoints/dmma_geq_auroc/qd_detr/best_head.pt,19,200,39,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,qd_detr,checkpoints/dmma_main/qd_detr/epoch_0010.pt,161,200,201,251,checkpoints/dmma_geq_auroc/qd_detr/best_head.pt,19,200,39,3,fusion/qd_detr.json,yes
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,cg_detr,checkpoints/baseline_original/cg_detr/best.pt,189,200,200,200,,,,,0,,no
+original checkpoint alias,Baseline (original),cg_detr,checkpoints/baseline_original/cg_detr/best.pt,189,200,200,200,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),cg_detr,checkpoints/dmma_main/cg_detr/epoch_0005.pt,203,200,218,220,,,,,0,,yes
+table2,+ GEQ (AUROC),cg_detr,checkpoints/baseline_original/cg_detr/best.pt,189,200,200,200,checkpoints/baseline_geq_auroc/cg_detr/best_head.pt,23,200,43,0,,no
+table2,+ DMMA + GEQ (Replace),cg_detr,checkpoints/dmma_main/cg_detr/epoch_0005.pt,203,200,218,220,checkpoints/dmma_geq_auroc/cg_detr/best_head.pt,12,200,32,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,cg_detr,checkpoints/dmma_main/cg_detr/epoch_0005.pt,203,200,218,220,checkpoints/dmma_geq_auroc/cg_detr/best_head.pt,12,200,32,3,fusion/cg_detr.json,yes
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,sim_detr,checkpoints/baseline_original/sim_detr/model_best.ckpt,136,400,187,187,,,,,0,,no
+original checkpoint alias,Baseline (original),sim_detr,checkpoints/baseline_original/sim_detr/model_best.ckpt,136,400,187,187,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),sim_detr,checkpoints/dmma_main/sim_detr/epoch_0030.pt,193,200,198,218,,,,,0,,yes
+table2,+ GEQ (AUROC),sim_detr,checkpoints/baseline_original/sim_detr/model_best.ckpt,136,400,187,187,checkpoints/baseline_geq_auroc/sim_detr/best_head.pt,23,200,43,0,,no
+table2,+ DMMA + GEQ (Replace),sim_detr,checkpoints/dmma_main/sim_detr/epoch_0030.pt,193,200,198,218,checkpoints/dmma_geq_auroc/sim_detr/best_head.pt,11,200,31,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,sim_detr,checkpoints/dmma_main/sim_detr/epoch_0030.pt,193,200,198,218,checkpoints/dmma_geq_auroc/sim_detr/best_head.pt,11,200,31,3,fusion/sim_detr.json,yes
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,eatr,checkpoints/baseline_original/eatr/best.ckpt,126,200,200,200,,,,,0,,no
+original checkpoint alias,Baseline (original),eatr,checkpoints/baseline_original/eatr/best.ckpt,126,200,200,200,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),eatr,checkpoints/dmma_main/eatr/epoch_0020.pt,143,200,150,170,,,,,0,,yes
+table2,+ GEQ (AUROC),eatr,checkpoints/baseline_original/eatr/best.ckpt,126,200,200,200,checkpoints/baseline_geq_auroc/eatr/best_head.pt,26,200,46,0,,no
+table2,+ DMMA + GEQ (Replace),eatr,checkpoints/dmma_main/eatr/epoch_0020.pt,143,200,150,170,checkpoints/dmma_geq_auroc/eatr/best_head.pt,22,200,42,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,eatr,checkpoints/dmma_main/eatr/epoch_0020.pt,143,200,150,170,checkpoints/dmma_geq_auroc/eatr/best_head.pt,22,200,42,3,fusion/eatr.json,yes
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,bm_detr,checkpoints/baseline_continued_main/bm_detr/best.pt,120,149,149,169,,,,,0,,no
+continuation source,Baseline (original),bm_detr,checkpoints/baseline_original/bm_detr/best.pt,17,200,37,37,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),bm_detr,checkpoints/dmma_main/bm_detr/epoch_0025.pt,127,200,129,149,,,,,0,,yes
+table2,+ DMMA + GEQ (Replace),bm_detr,checkpoints/dmma_main/bm_detr/epoch_0025.pt,127,200,129,149,checkpoints/dmma_geq_auroc/bm_detr/best_head.pt,26,200,46,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,bm_detr,checkpoints/dmma_main/bm_detr/epoch_0025.pt,127,200,129,149,checkpoints/dmma_geq_auroc/bm_detr/best_head.pt,26,200,46,3,fusion/bm_detr.json,yes
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,bam_detr,checkpoints/baseline_original/bam_detr/best.pt,72,200,92,92,,,,,0,,no
+original checkpoint alias,Baseline (original),bam_detr,checkpoints/baseline_original/bam_detr/best.pt,72,200,92,92,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),bam_detr,checkpoints/dmma_main/bam_detr/best.pt,75,200,95,95,,,,,0,,no
+table2,+ GEQ (AUROC),bam_detr,checkpoints/baseline_original/bam_detr/best.pt,72,200,92,92,checkpoints/baseline_geq_auroc/bam_detr/best_head.pt,11,200,31,0,,no
+table2,+ DMMA + GEQ (Replace),bam_detr,checkpoints/dmma_main/bam_detr/best.pt,75,200,95,95,checkpoints/dmma_geq_auroc/bam_detr/best_head.pt,11,200,31,0,,no
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,bam_detr,checkpoints/dmma_main/bam_detr/best.pt,75,200,95,95,checkpoints/dmma_geq_auroc/bam_detr/best_head.pt,11,200,31,3,fusion/bam_detr.json,no
+"table1, table3, table4, table_supp_abc, table5_query_style",Baseline,uvcom,checkpoints/baseline_continued_main/uvcom/best.pt,220,239,239,259,,,,,0,,no
+continuation source,Baseline (original),uvcom,checkpoints/baseline_original/uvcom/best.pt,55,200,75,75,,,,,0,,no
+"table1, table2, table3",+ DMMA (main),uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,212,200,235,239,,,,,0,,yes
+table2,+ DMMA + GEQ (Replace),uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,212,200,235,239,checkpoints/dmma_geq_auroc/uvcom/best_head.pt,11,200,31,0,,yes
+"table1, table2, table3, table5_query_style, MLLM DETR rows, fig3",UniGMR,uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,212,200,235,239,checkpoints/dmma_geq_auroc/uvcom/best_head.pt,11,200,31,3,fusion/uvcom.json,yes
+"table4, table_supp_abc",none,moment_detr,checkpoints/dmma_abc/none/moment_detr/best.pt,6,200,26,26,,,,,0,,no
+"table4, table_supp_abc",A,moment_detr,checkpoints/dmma_abc/A/moment_detr/best.pt,4,200,24,24,,,,,0,,no
+"table4, table_supp_abc",B,moment_detr,checkpoints/dmma_abc/B/moment_detr/best.pt,15,200,35,35,,,,,0,,no
+"table4, table_supp_abc",C,moment_detr,checkpoints/dmma_abc/C/moment_detr/best.pt,8,200,28,28,,,,,0,,no
+"table4, table_supp_abc",BC,moment_detr,checkpoints/dmma_abc/BC/moment_detr/best.pt,17,200,37,37,,,,,0,,no
+"table4, table_supp_abc",AC,moment_detr,checkpoints/dmma_abc/AC/moment_detr/best.pt,89,200,109,109,,,,,0,,no
+"table4, table_supp_abc",AB,moment_detr,checkpoints/dmma_abc/AB/moment_detr/best.pt,39,200,59,59,,,,,0,,no
+"table4, table_supp_abc",ABC,moment_detr,checkpoints/dmma_main/moment_detr/best.pt,189,200,200,200,,,,,0,,no
+"table4, table_supp_abc",none,qd_detr,checkpoints/dmma_abc/none/qd_detr/best.pt,138,200,158,158,,,,,0,,no
+"table4, table_supp_abc",A,qd_detr,checkpoints/dmma_abc/A/qd_detr/best.pt,97,200,117,117,,,,,0,,no
+"table4, table_supp_abc",B,qd_detr,checkpoints/dmma_abc/B/qd_detr/best.pt,128,200,148,148,,,,,0,,no
+"table4, table_supp_abc",C,qd_detr,checkpoints/dmma_abc/C/qd_detr/best.pt,108,200,128,128,,,,,0,,no
+"table4, table_supp_abc",BC,qd_detr,checkpoints/dmma_abc/BC/qd_detr/best.pt,12,200,32,32,,,,,0,,no
+"table4, table_supp_abc",AC,qd_detr,checkpoints/dmma_abc/AC/qd_detr/best.pt,26,200,46,46,,,,,0,,no
+"table4, table_supp_abc",AB,qd_detr,checkpoints/dmma_abc/AB/qd_detr/best.pt,98,200,118,118,,,,,0,,no
+"table4, table_supp_abc",ABC,qd_detr,checkpoints/dmma_main/qd_detr/epoch_0010.pt,161,200,201,251,,,,,0,,yes
+"table4, table_supp_abc",none,cg_detr,checkpoints/dmma_abc/none/cg_detr/best.pt,17,200,37,37,,,,,0,,no
+"table4, table_supp_abc",A,cg_detr,checkpoints/dmma_abc/A/cg_detr/best.pt,54,200,74,74,,,,,0,,no
+"table4, table_supp_abc",B,cg_detr,checkpoints/dmma_abc/B/cg_detr/best.pt,17,200,37,37,,,,,0,,no
+"table4, table_supp_abc",C,cg_detr,checkpoints/dmma_abc/C/cg_detr/best.pt,148,200,168,168,,,,,0,,no
+"table4, table_supp_abc",BC,cg_detr,checkpoints/dmma_abc/BC/cg_detr/best.pt,22,200,42,42,,,,,0,,no
+"table4, table_supp_abc",AB,cg_detr,checkpoints/dmma_abc/AB/cg_detr/best.pt,81,200,101,101,,,,,0,,no
+"table4, table_supp_abc",ABC,cg_detr,checkpoints/dmma_main/cg_detr/epoch_0005.pt,203,200,218,220,,,,,0,,yes
+"table4, table_supp_abc",none,sim_detr,checkpoints/dmma_abc/none/sim_detr/best.pt,104,200,124,124,,,,,0,,no
+"table4, table_supp_abc",A,sim_detr,checkpoints/dmma_abc/A/sim_detr/best.pt,85,200,105,105,,,,,0,,no
+"table4, table_supp_abc",B,sim_detr,checkpoints/dmma_abc/B/sim_detr/best.pt,83,200,103,103,,,,,0,,no
+"table4, table_supp_abc",C,sim_detr,checkpoints/dmma_abc/C/sim_detr/best.pt,105,200,125,125,,,,,0,,no
+"table4, table_supp_abc",BC,sim_detr,checkpoints/dmma_abc/BC/sim_detr/best.pt,65,200,85,85,,,,,0,,no
+"table4, table_supp_abc",AC,sim_detr,checkpoints/dmma_abc/AC/sim_detr/best.pt,80,200,100,100,,,,,0,,no
+"table4, table_supp_abc",AB,sim_detr,checkpoints/dmma_abc/AB/sim_detr/best.pt,60,200,80,80,,,,,0,,no
+"table4, table_supp_abc",ABC,sim_detr,checkpoints/dmma_main/sim_detr/epoch_0030.pt,193,200,198,218,,,,,0,,yes
+"table4, table_supp_abc",none,eatr,checkpoints/dmma_abc/none/eatr/best.pt,7,200,27,27,,,,,0,,no
+"table4, table_supp_abc",A,eatr,checkpoints/dmma_abc/A/eatr/best.pt,68,200,88,88,,,,,0,,no
+"table4, table_supp_abc",B,eatr,checkpoints/dmma_abc/B/eatr/best.pt,6,200,26,26,,,,,0,,no
+"table4, table_supp_abc",C,eatr,checkpoints/dmma_abc/C/eatr/best.pt,22,200,42,42,,,,,0,,no
+"table4, table_supp_abc",BC,eatr,checkpoints/dmma_abc/BC/eatr/best.pt,22,200,42,42,,,,,0,,no
+"table4, table_supp_abc",AC,eatr,checkpoints/dmma_abc/AC/eatr/best.pt,83,200,103,103,,,,,0,,no
+"table4, table_supp_abc",AB,eatr,checkpoints/dmma_abc/AB/eatr/best.pt,88,200,108,108,,,,,0,,no
+"table4, table_supp_abc",ABC,eatr,checkpoints/dmma_main/eatr/epoch_0020.pt,143,200,150,170,,,,,0,,yes
+"table4, table_supp_abc",none,bm_detr,checkpoints/dmma_abc/none/bm_detr/best.pt,20,200,40,40,,,,,0,,no
+"table4, table_supp_abc",A,bm_detr,checkpoints/dmma_abc/A/bm_detr/best.pt,42,200,62,62,,,,,0,,no
+"table4, table_supp_abc",B,bm_detr,checkpoints/dmma_abc/B/bm_detr/best.pt,58,200,78,78,,,,,0,,no
+"table4, table_supp_abc",C,bm_detr,checkpoints/dmma_abc/C/bm_detr/best.pt,62,200,82,82,,,,,0,,no
+"table4, table_supp_abc",BC,bm_detr,checkpoints/dmma_abc/BC/bm_detr/best.pt,4,200,24,24,,,,,0,,no
+"table4, table_supp_abc",AC,bm_detr,checkpoints/dmma_abc/AC/bm_detr/best.pt,53,200,73,73,,,,,0,,no
+"table4, table_supp_abc",AB,bm_detr,checkpoints/dmma_abc/AB/bm_detr/best.pt,99,200,119,119,,,,,0,,no
+"table4, table_supp_abc",ABC,bm_detr,checkpoints/dmma_main/bm_detr/epoch_0025.pt,127,200,129,149,,,,,0,,yes
+"table4, table_supp_abc",none,bam_detr,checkpoints/dmma_abc/none/bam_detr/best.pt,44,200,64,64,,,,,0,,no
+"table4, table_supp_abc",A,bam_detr,checkpoints/dmma_abc/A/bam_detr/best.pt,65,200,85,85,,,,,0,,no
+"table4, table_supp_abc",B,bam_detr,checkpoints/dmma_abc/B/bam_detr/best.pt,44,200,64,64,,,,,0,,no
+"table4, table_supp_abc",C,bam_detr,checkpoints/dmma_abc/C/bam_detr/best.pt,95,200,115,115,,,,,0,,no
+"table4, table_supp_abc",BC,bam_detr,checkpoints/dmma_abc/BC/bam_detr/best.pt,74,200,94,94,,,,,0,,no
+"table4, table_supp_abc",AC,bam_detr,checkpoints/dmma_abc/AC/bam_detr/best.pt,72,200,92,92,,,,,0,,no
+"table4, table_supp_abc",AB,bam_detr,checkpoints/dmma_abc/AB/bam_detr/best.pt,60,200,80,80,,,,,0,,no
+"table4, table_supp_abc",ABC,bam_detr,checkpoints/dmma_main/bam_detr/best.pt,75,200,95,95,,,,,0,,no
+"table4, table_supp_abc",none,uvcom,checkpoints/dmma_abc/none/uvcom/best.pt,41,200,61,61,,,,,0,,no
+"table4, table_supp_abc",A,uvcom,checkpoints/dmma_abc/A/uvcom/best.pt,175,200,195,195,,,,,0,,no
+"table4, table_supp_abc",B,uvcom,checkpoints/dmma_abc/B/uvcom/best.pt,17,200,37,37,,,,,0,,no
+"table4, table_supp_abc",C,uvcom,checkpoints/dmma_abc/C/uvcom/best.pt,34,200,54,54,,,,,0,,no
+"table4, table_supp_abc",BC,uvcom,checkpoints/dmma_abc/BC/uvcom/best.pt,21,200,41,41,,,,,0,,no
+"table4, table_supp_abc",AC,uvcom,checkpoints/dmma_abc/AC/uvcom/best.pt,112,200,132,132,,,,,0,,no
+"table4, table_supp_abc",AB,uvcom,checkpoints/dmma_abc/AB/uvcom/best.pt,145,200,165,165,,,,,0,,no
+"table4, table_supp_abc",ABC,uvcom,checkpoints/dmma_main/uvcom/epoch_0060.pt,212,200,235,239,,,,,0,,yes

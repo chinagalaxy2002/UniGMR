@@ -1,0 +1,10 @@
+model,status,artifact
+VideoJev-4B,archived_predictions_replay,
+Video-ORA-4B,archived_predictions_replay,
+TimeLens2-4B,archived_predictions_replay,
+TimeChat-7B,cited_source_weights_unverified,
+TRACE-7B,cited_source_weights_unverified,
+Qwen3-VL-4B (ZS),cited_source_weights_unverified,
+Qwen3-VL-8B (ZS),cited_source_weights_unverified,
+Qwen3-VL-32B (ZS),cited_source_weights_unverified,
+Qwen3-VL-4B (GRPO),cited_source_weights_unverified,
