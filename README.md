@@ -67,6 +67,31 @@ UNIGMR_ASSETS/
 └── recorded/                              # Archived predictions for exact replays
 ```
 
+Keep the code checkout and asset root separate when you do not want large model and feature files inside the Git checkout. The asset tree mirrors the paths in `results/checkpoints.csv` and `results/data_splits.csv`; preserve these directory names when downloading or copying files. Extract each GitHub data archive at the asset root, then copy the Drive `checkpoints/` tree there. `recorded/` and `evidence/` are included in the full local delivery for archived analysis commands.
+
+For raw-video feature extraction, arrange your inputs like this before running `features prepare`. Keep the benchmark video IDs in filenames so each label's `vid` resolves to the matching clip. The feature script writes its own manifests, filtered labels, and sharded outputs under the `--output` directory.
+
+```text
+inputs/
+├── Full/
+│   ├── train.jsonl
+│   ├── val.jsonl
+│   └── test.jsonl
+└── videos/
+    ├── WC2022-GMR/<video_id>.<mp4|mkv|...>
+    ├── SportsMoments-GMR/<video_id>.<mp4|mkv|...>
+    └── SoccerReplay-GMR/<video_id>.<mp4|mkv|...>
+
+runs/features_full/                    # Created by the extraction commands
+├── labels/{train,val,test}.jsonl
+├── clip/<video_id>.npz
+├── slowfast/<video_id>.npz
+├── clip_text/qid<id>.npz
+└── .extraction/                       # Shard manifests and verification record
+```
+
+The bundled features let you reproduce the reported training and inference without raw video. Raw videos are only needed to regenerate video features. Follow [the feature guide](docs/features.md) for the required source annotations, encoder files, preprocessing and extraction checks.
+
 ```bash
 # Set this for a separate checkout using the prepared asset bundle.
 export UNIGMR_ASSETS=/absolute/path/to/UniGMR-assets
@@ -130,6 +155,8 @@ head="$out/moment_detr/dmma-geq/runs/moment_detr/best_auroc.pt"
 ```
 
 The last command fits non-negative fusion on validation and saves `fusion.json` before scoring the tests. To run the manuscript Stage-1 budget, use `--max-epochs 260 --patience 50`. Use `--max-epochs 1` on both training commands for a one-epoch integration run. To resume an interrupted run, repeat the training command with the same options and append `--resume`.
+
+The training flow follows the method. DMMA first adapts decoder slots to produce more distinct moment proposals and local presence scores. Stage 2 freezes that retriever and trains GEQ to estimate query level event presence from global text and encoder features. Inference combines the local and global presence logits with non-negative weights fitted on validation data. The training commands use the packaged Standard train and validation features, save checkpoints under `runs/`, and select checkpoints from validation metrics. Test splits are scored after training and fusion are set. Historical paper checkpoint selection and budgets are documented in the [training provenance](results/paper_method_training_budgets.csv).
 
 <details>
 <summary>Train baselines, ablations and FlashVTG Stage 2</summary>
