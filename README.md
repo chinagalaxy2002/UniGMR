@@ -24,14 +24,14 @@ Eight-backbone macro averages in percent. R85 uses a validation threshold target
 
 | Split | Method | mAP ↑ | AUROC ↑ | R85 G-mIoU@1 ↑ | Cal. G-mIoU@1 AUC ↑ |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Standard | Baseline | 16.06 | 75.28 | 26.86 | 35.62 |
+| Standard | Baseline | 15.82 | 75.28 | 26.89 | 35.66 |
 | | + DMMA | **18.64** | 76.27 | 29.97 | 37.18 |
 | | **UniGMR** | **18.64** | **76.77** | **31.35** | **37.24** |
-| Full-Decodable | Baseline | 14.27 | 80.17 | 26.00 | 33.96 |
+| Full-Decodable | Baseline | 14.22 | 80.17 | 26.08 | 34.04 |
 | | + DMMA | **16.83** | 79.71 | 29.70 | 35.77 |
 | | **UniGMR** | **16.83** | **81.51** | **30.98** | **35.93** |
 
-DMMA improves multi-target mAP from **16.43 to 20.26** on Standard and **12.99 to 16.00** on Full-Decodable. UniGMR retains DMMA's localization mAP and improves R85 G-mIoU@1 by **4.49 / 4.98 percentage points** over Baseline. [Main results](results/tables/table1_main.tex) · [Multi-target results](results/tables/table3_multitarget.tex)
+DMMA improves multi-target mAP from **16.43 to 20.26** on Standard and **12.99 to 16.00** on Full-Decodable. UniGMR retains DMMA's localization mAP and improves R85 G-mIoU@1 by **4.46 / 4.90 percentage points** over Baseline. [Main results](results/tables/table1_main.tex) · [Multi-target results](results/tables/table3_multitarget.tex)
 
 <details>
 <summary>Backbones and additional results</summary>
@@ -39,8 +39,9 @@ DMMA improves multi-target mAP from **16.43 to 20.26** on Standard and **12.99 t
 Moment-DETR, QD-DETR, CG-DETR, Sim-DETR, EaTR, BM-DETR, BAM-DETR, and UVCOM.
 
 - [DMMA component ablation](results/tables/table_supp_abc.tex) and [query-style robustness](results/tables/table5_query_style.tex)
-- [High-recall, Youden, ECE, and Platt calibration results](results/operating_points/paper/macro.csv) and [non-negative fusion results](results/fusion/test_macro.csv)
-- [Video MLLM results](results/video_mllm.csv) and [Matched DETR latency](results/unigmr_aligned_latency.csv)
+- [High-recall and calibration results](results/table2_macro_aligned.csv) and [non-negative fusion results](results/fusion/test_macro.csv)
+- [Video MLLM results](results/video_mllm.csv), [FlashVTG-GMR transfer](results/tables/table_supp_flashvtg.tex), and [matched DETR latency](results/unigmr_aligned_latency.csv)
+- Calibrated threshold curves for all eight backbones. [Figure 4](assets/fig4_threshold_curves.pdf) · [Figure 5](assets/fig5_threshold_curves.pdf) · [Curve points](results/threshold_curves/threshold_curves.csv)
 
 </details>
 
@@ -58,7 +59,7 @@ cd UniGMR
 ./reproduce.sh report
 ```
 
-Inference and training use a local asset directory with pre-extracted CLIP and SlowFast features, split labels, and checkpoint files. This repository publishes code, method figures, and aggregate results. [Input layout and commands](docs/reproduction.md) · [Checkpoint identifiers](results/checkpoints.csv) · [Training budgets](results/paper_method_training_budgets.csv)
+Inference and training use a local asset directory with pre-extracted CLIP and SlowFast features, split labels, and checkpoint files. The paper asset bundle contains the exact inputs for these commands. [Input layout and commands](docs/reproduction.md) · [Checkpoint identifiers](results/checkpoints.csv) · [Training budgets](results/paper_method_training_budgets.csv)
 
 ```bash
 python -m pip install -e .
@@ -69,6 +70,13 @@ export UNIGMR_ASSETS=/path/to/local-unigmr-assets
   --split test_standard test_full --device cuda:0
 ```
 
-The GEQ ablation uses the main-table Baseline checkpoints across all eight backbones. BM-DETR and UVCOM heads were retrained and selected by validation AUROC. [GEQ ablation](results/tables/table2_geq_ablation.tex)
+You can regenerate Figures 4 and 5 from the committed curve points after installing the plotting dependencies.
 
-The [reproduction notes](docs/reproduction.md) document the table checks, historical checkpoint selection and timing, and the UVCOM fusion discrepancy. Upstream backbone notices accompany the vendored source. [License](LICENSE)
+```bash
+python -m pip install -e '.[report]'
+./reproduce.sh threshold-curves
+```
+
+The reproduction guide covers FlashVTG Stage 2, the DMMA factorial ablation, validation-only calibration, and replaying archived predictions. [Reproduction guide](docs/reproduction.md)
+
+Upstream backbone notices accompany the vendored source. [License](LICENSE)

@@ -1,4 +1,9 @@
-"""Shared differentiable GEQ Full evidence head; native localization stays intact."""
+"""Stage-2 Global Event Query (GEQ) head over text and multi-layer video encoder memories.
+
+Implements the progressive evidence-reading blocks (ER_0, ..., ER_{L_enc}) and
+global presence projection described in Section III-C (Eq. 7) and Algorithm 1 (line 15)
+of the UniGMR paper, while keeping native Stage-1 localization intact.
+"""
 from contextlib import nullcontext
 import torch
 from torch import nn

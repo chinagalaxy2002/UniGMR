@@ -26,7 +26,7 @@ def load_model(entry, config, device):
     return base.eval()
 
 
-def evaluate_batches(model, config, split, method, limit, device):
+def evaluate_batches(model, config, split, method, limit, device, legacy_grid=False):
     import torch
     from torch.utils.data import DataLoader, Subset
     from metrics import logit_feature
@@ -41,7 +41,7 @@ def evaluate_batches(model, config, split, method, limit, device):
     count = len(data) if limit is None else min(limit, len(data))
     loader = DataLoader(Subset(data, range(count)), batch_size=config["protocol"]["eval_batch_size"], collate_fn=collate)
     exporter = export
-    if config["_method"] == "baseline" and backbone not in ("bm_detr", "bam_detr", "uvcom"):
+    if legacy_grid and config["_method"] == "baseline" and backbone not in ("bm_detr", "bam_detr", "uvcom"):
         from soccergmr.predict import export_baseline
         exporter = partial(export_baseline, backbone=backbone, clip_length=config["data"]["clip_seconds"],
                            threshold=config["architecture"].get("exist_gate_thd", 0.4))
@@ -76,6 +76,7 @@ def main():
     parser.add_argument("--split", nargs="+", choices=("val", *TESTS), default=["test_standard", "test_full"])
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--limit", type=int, help="Small inference smoke test, without reporting metrics")
+    parser.add_argument("--legacy-grid", action="store_true", help="Use the historical 2-second grid for the first five baselines")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
@@ -101,6 +102,8 @@ def main():
     seed_all(config["protocol"]["seed"])
     model = load_model(entry, config, args.device)
     run_name = method
+    if args.legacy_grid:
+        run_name += "-legacy-grid"
     if args.limit is not None:
         run_name += f"-smoke-{args.limit}"
     output = output_dir(args.output, "inference") / args.backbone / run_name
@@ -109,7 +112,7 @@ def main():
     outputs = {}
     for split in splits:
         config["data"]["features"] = model_config(entry, split)["data"]["features"]
-        rows, native, truth = evaluate_batches(model, config, split, method, args.limit, args.device)
+        rows, native, truth = evaluate_batches(model, config, split, method, args.limit, args.device, args.legacy_grid)
         dest = output / split
         dump_jsonl(dest / "predictions.jsonl", rows)
         dump_jsonl(dest / "native_localization.jsonl", native)
@@ -122,7 +125,7 @@ def main():
                 record = evaluate(rows, truth)
                 record["operating_points"] = score(points, p, y, localization_scores(aligned, truth))
                 if method == "unigmr":
-                    record["operating_points"]["paper_cal_gmiou1_auc"] = record["operating_points"]["raw_gmiou1_auc"]
+                    record["operating_points"]["paper_cal_gmiou1_auc"] = record["operating_points"]["cal_gmiou1_auc"]
                 record["multitarget"] = multitarget_scores(native, truth)
                 record["native_ungated_mAP"] = compute_mAP(native, truth, num_workers=1)["mAP"]
                 dump_json(dest / "metrics.json", record)

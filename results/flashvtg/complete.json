@@ -1,0 +1,23 @@
+{
+  "identity": "997bed8fd01f49edd8cd97d9497ac55901ee9fc0f3a77c2e6d24a31492b6f0c7",
+  "status": "complete",
+  "completed_epoch": 31,
+  "stopped_when_both_stale": true,
+  "test_used_for_selection": false,
+  "baseline_sha256": "3f31d4932be5f4fb5fceacc167646e8bad5a2fe0f026467ed7a1aa5a99bcb184",
+  "baseline_state_sha256": "5da9ef7f01fa31e45c5f3a068c18e28598240b01e55038aa14f37f732a639eac",
+  "best": {
+    "auroc": {
+      "epoch": 11,
+      "metric": "Val AUROC (%)",
+      "value": 76.01680672268907,
+      "sha256": "5b8d56be77577e15d9c8524813dad92195ac82ae598619a58c1d719817961350"
+    },
+    "bce": {
+      "epoch": 2,
+      "metric": "Val BCE (logits)",
+      "value": 0.646560484235171,
+      "sha256": "fad670b2db495771b514d66f026bd5b6a3e2f83e19ab4d39b5246ab18a2516e9"
+    }
+  }
+}

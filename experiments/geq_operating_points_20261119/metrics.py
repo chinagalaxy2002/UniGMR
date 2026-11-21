@@ -110,7 +110,8 @@ def localization_scores(predictions, labels):
 
 def auc(p, closed, opened):
     curve = np.where(p[:, None] >= GRID, opened[:, None], closed[:, None]).mean(axis=0)
-    return float(np.trapezoid(curve, GRID))
+    trapezoid = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
+    return float(trapezoid(curve, GRID))
 
 
 def score(working_points, p, y, localization):

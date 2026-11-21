@@ -23,3 +23,5 @@ runs/
 *.jsonl
 *.mp4
 *.zip
+/paper/
+/external/

@@ -141,3 +141,5 @@ uvcom,test_standard,AB,19.06,single_stage_ablation
 uvcom,test_full,AB,18.32,single_stage_ablation
 uvcom,test_standard,ABC,21.29,table1_checkpoint
 uvcom,test_full,ABC,19.48,table1_checkpoint
+cg_detr,test_standard,AC,18.28,recorded_AC
+cg_detr,test_full,AC,16.55,recorded_AC

@@ -7,6 +7,10 @@ case "${1:-help}" in
     report) shift; exec "$python_bin" "$repo/repro/report.py" "$@" ;;
     verify) shift; exec "$python_bin" "$repo/repro/verify.py" "$@" ;;
     appendix-fusion) shift; exec "$python_bin" "$repo/repro/appendix_fusion.py" "$@" ;;
+    flashvtg) shift; exec "$python_bin" "$repo/repro/flashvtg.py" "$@" ;;
+    final-tables) shift; exec "$python_bin" "$repo/repro/final_tables.py" "$@" ;;
+    threshold-curves) shift; exec "$python_bin" "$repo/repro/threshold_curves.py" "$@" ;;
+    latency) shift; exec "$python_bin" "$repo/repro/latency.py" "$@" ;;
     infer) shift; exec "$python_bin" "$repo/repro/inference.py" "$@" ;;
     train) shift; exec "$python_bin" "$repo/repro/training.py" "$@" ;;
     continue-baseline) shift; exec "$python_bin" "$repo/repro/continue_baseline.py" "$@" ;;
@@ -14,7 +18,7 @@ case "${1:-help}" in
     fusion) shift; exec "$python_bin" "$repo/repro/fusion.py" "$@" ;;
     mllm) shift; exec "$python_bin" "$repo/repro/mllm.py" "$@" ;;
     help|-h|--help)
-        printf '%s\n' 'Usage: reproduce.sh {report|verify|appendix-fusion|infer|train|continue-baseline|operating-points|fusion|mllm} [arguments]'
+        printf '%s\n' 'Usage: reproduce.sh {report|verify|appendix-fusion|final-tables|threshold-curves|flashvtg|latency|infer|train|continue-baseline|operating-points|fusion|mllm} [arguments]'
         ;;
     *) printf 'Unknown command: %s\n' "$1" >&2; exit 2 ;;
 esac

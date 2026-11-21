@@ -1,7 +1,14 @@
-"""SI-Bind E9: serial controlled refresh, temporal re-binding, context innovation.
+"""Stage-1 Decollapsing Multi-Moment Adapter (DMMA, internal variant name SI-Bind E9).
 
-Only the trained E9 variant is supported by this release. Checkpoint attribute
-names and tensor layout retain their original training semantics.
+Implements the shared pre-layer decoder adapter described in Section III-B and
+Algorithm 1 (lines 1-13) of the UniGMR paper:
+  1. Shared cross-modal probing (Eq. 1)
+  2. Dominant-query regularization (DQR, internal Mechanism C: Controlled Soft Refresh, Eqs. 2-3)
+  3. Query-aware temporal re-binding (RTR, internal Mechanism A: Temporal Re-binding + L_bind, Eqs. 4 & 6)
+  4. Gradient-isolated slot differentiation (GSD, internal Mechanism B: Context Innovation, Eq. 5)
+
+Only the trained E9 (full DMMA) variant is supported by this release module.
+Checkpoint attribute names and tensor layout retain their original training semantics.
 """
 
 from __future__ import annotations

@@ -1,0 +1,106 @@
+{
+  "per_backbone": [
+    {
+      "backbone": "moment_detr",
+      "std_mAP": 13.13,
+      "full_mAP": 12.32,
+      "abc_minus_ac_std": 0.22,
+      "abc_minus_ac_full": 0.67,
+      "best_epoch": 89,
+      "checkpoint_sha256": "98f1bdf598047d1de6999c73b060442e78321cc8385b2c91ec59aa3f819f0fa0",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "qd_detr",
+      "std_mAP": 7.65,
+      "full_mAP": 6.39,
+      "abc_minus_ac_std": 9.76,
+      "abc_minus_ac_full": 8.18,
+      "best_epoch": 26,
+      "checkpoint_sha256": "1190b70b796ec8f469e210ed82353360095c192a957125d0c3fdcbb03cfdecd0",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "cg_detr",
+      "std_mAP": 18.28,
+      "full_mAP": 16.55,
+      "abc_minus_ac_std": 1.1,
+      "abc_minus_ac_full": 0.57,
+      "best_epoch": 145,
+      "checkpoint_sha256": "5b46cdea8093cdc7c596ed47f7a9e0286094c6e681a04ba3a5308787c0f55c8e",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "sim_detr",
+      "std_mAP": 17.94,
+      "full_mAP": 16.88,
+      "abc_minus_ac_std": 3.75,
+      "abc_minus_ac_full": 3.43,
+      "best_epoch": 80,
+      "checkpoint_sha256": "d9992bda0f74507e0228e0b8c21d3b3ad22442caa6b11cd9f1a4b957962521ff",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "eatr",
+      "std_mAP": 15.08,
+      "full_mAP": 14.12,
+      "abc_minus_ac_std": 2.46,
+      "abc_minus_ac_full": 1.47,
+      "best_epoch": 83,
+      "checkpoint_sha256": "1acad8dbe1fc3e2d78e61c1798e2d8294406f83a30276e12a88b89f62dd57170",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "bm_detr",
+      "std_mAP": 7.41,
+      "full_mAP": 7.52,
+      "abc_minus_ac_std": 6.82,
+      "abc_minus_ac_full": 4.86,
+      "best_epoch": 53,
+      "checkpoint_sha256": "6188e4c39035b6eae5479c188a973e302f7b6c66ad203e803f3663e3bb0ab316",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "bam_detr",
+      "std_mAP": 22.21,
+      "full_mAP": 21.61,
+      "abc_minus_ac_std": 2.0,
+      "abc_minus_ac_full": 0.56,
+      "best_epoch": 72,
+      "checkpoint_sha256": "8f91d20700d9806a191bf274c1c935fdb0961a3604b66954972eeac196554a6c",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    },
+    {
+      "backbone": "uvcom",
+      "std_mAP": 18.43,
+      "full_mAP": 17.83,
+      "abc_minus_ac_std": 2.86,
+      "abc_minus_ac_full": 1.65,
+      "best_epoch": 112,
+      "checkpoint_sha256": "9b0956a6b47f3395c59cb4013765061e5f3c8f033c8b58c8048bdad04367fc79",
+      "std_labels_sha256": "d8c47dee986b3ea87ba3e008ac2f5f34b0ab000337631e324a6ecffd1dea910c",
+      "full_labels_sha256": "271951cd2ae87d93959e0abc9c67f5243a033e36bdab155c5981064891517851",
+      "source_identity": "ead8996ba6bc7a32a0167fbbc04a8cb5f1982eccb704f85d2de0af3520c50071"
+    }
+  ],
+  "macro_ac_std": 15.0163,
+  "macro_ac_full": 14.1525,
+  "macro_abc_minus_ac_std": 3.6212,
+  "macro_abc_minus_ac_full": 2.6738,
+  "wins_std": 8,
+  "wins_full": 8
+}

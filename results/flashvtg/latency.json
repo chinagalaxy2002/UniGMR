@@ -1,0 +1,18 @@
+{
+  "backbone": "flashvtg_gmr",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "batch_size": 1,
+  "warmup_queries": 20,
+  "timed_queries": 100,
+  "split": "test_full",
+  "baseline": {
+    "parameters": 10600985,
+    "latency_ms_mean": 21.562,
+    "latency_ms_median": 20.15
+  },
+  "frozen_geq": {
+    "parameters": 12709914,
+    "latency_ms_mean": 23.883,
+    "latency_ms_median": 23.803
+  }
+}

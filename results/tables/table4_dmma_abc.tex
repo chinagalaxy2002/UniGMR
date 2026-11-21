@@ -1,22 +1,22 @@
 \begin{tabular}{@{}lcccrr@{}}
 \toprule
-Configuration & A (RTR) & B (GSD) & C (DQR) & Std mAP $\uparrow$ & Full mAP $\uparrow$ \\
+Configuration & RTR & GSD & DQR & Std mAP $\uparrow$ & Full mAP $\uparrow$ \\
 \midrule
 Baseline & -- & -- & -- & 15.82 & 14.22 \\
-Adapter Shell (\texttt{none}) & -- & -- & -- & 10.43 & 9.79 \\
+Adapter Shell & -- & -- & -- & 10.43 & 9.79 \\
 \midrule
-RTR only (\texttt{A}) & \checkmark & -- & -- & 15.05 & 13.56 \\
-GSD only (\texttt{B}) & -- & \checkmark & -- & 10.12 & 9.20 \\
-DQR only (\texttt{C}) & -- & -- & \checkmark & 12.55 & 11.27 \\
+RTR only & \checkmark & -- & -- & 15.05 & 13.56 \\
+GSD only & -- & \checkmark & -- & 10.12 & 9.20 \\
+DQR only & -- & -- & \checkmark & 12.55 & 11.27 \\
 \midrule
-w/o RTR (\texttt{BC}) & -- & \checkmark & \checkmark & 9.08 & 8.15 \\
-w/o GSD (\texttt{AC}$^*$) & \checkmark & -- & \checkmark & 14.55 & 13.81 \\
-w/o DQR (\texttt{AB}) & \checkmark & \checkmark & -- & 15.79 & 14.40 \\
-\rowcolor{blue!8} \textbf{Full DMMA (\texttt{ABC})} & \checkmark & \checkmark & \checkmark & \textbf{18.64} & \textbf{16.83} \\
+GSD + DQR & -- & \checkmark & \checkmark & 9.08 & 8.15 \\
+RTR + DQR & \checkmark & -- & \checkmark & 15.02 & 14.15 \\
+RTR + GSD & \checkmark & \checkmark & -- & 15.79 & 14.40 \\
+\rowcolor{blue!8} \textbf{Full DMMA} & \checkmark & \checkmark & \checkmark & \textbf{18.64} & \textbf{16.83} \\
 \midrule
-\multicolumn{4}{@{}l}{\textit{Difference from main-table ABC ($\text{ABC} - \text{w/o } X$)}} & \textit{$\Delta$Std (pp)} & \textit{$\Delta$Full (pp)} \\
-\multicolumn{4}{@{}l}{Without A (RTR + $\mathcal{L}_{\text{bind}}$)} & \textbf{+9.56} & \textbf{+8.68} \\
-\multicolumn{4}{@{}l}{Without B (GSD)$^*$} & \textbf{+3.98} & \textbf{+2.97} \\
-\multicolumn{4}{@{}l}{Without C (DQR)} & \textbf{+2.85} & \textbf{+2.42} \\
+\multicolumn{4}{@{}l}{\textit{Drop from Full DMMA ($\text{Full} - \text{w/o } X$)}} & \textit{$\Delta$Std (pp)} & \textit{$\Delta$Full (pp)} \\
+\multicolumn{4}{@{}l}{w/o RTR (+ $\mathcal{L}_{\text{bind}}$)} & \textbf{+9.56} & \textbf{+8.68} \\
+\multicolumn{4}{@{}l}{w/o GSD} & \textbf{+3.62} & \textbf{+2.67} \\
+\multicolumn{4}{@{}l}{w/o DQR} & \textbf{+2.85} & \textbf{+2.42} \\
 \bottomrule
 \end{tabular}

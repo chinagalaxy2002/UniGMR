@@ -1,36 +1,36 @@
 table,backbone,method,split,metric,latex,source,status
-table1_main,moment_detr,Baseline,test_standard,mAP,6.68,6.68,exact_at_2dp
-table1_main,moment_detr,Baseline,test_standard,AUROC,70.2,70.2,exact_at_2dp
-table1_main,moment_detr,Baseline,test_standard,r85_gmiou1,14.16,14.16257633802743,exact_at_2dp
-table1_main,moment_detr,Baseline,test_standard,cal_gmiou1_auc,30.81,30.812791689713357,exact_at_2dp
-table1_main,moment_detr,Baseline,test_full,mAP,5.47,5.47,exact_at_2dp
+table1_main,moment_detr,Baseline,test_standard,mAP,5.92,5.92,exact_at_2dp
+table1_main,moment_detr,Baseline,test_standard,AUROC,70.20,70.2,exact_at_2dp
+table1_main,moment_detr,Baseline,test_standard,r85_gmiou1,14.08,14.079970434811646,exact_at_2dp
+table1_main,moment_detr,Baseline,test_standard,cal_gmiou1_auc,30.77,30.77449111072243,exact_at_2dp
+table1_main,moment_detr,Baseline,test_full,mAP,5.04,5.04,exact_at_2dp
 table1_main,moment_detr,Baseline,test_full,AUROC,78.91,78.91,exact_at_2dp
-table1_main,moment_detr,Baseline,test_full,r85_gmiou1,12.02,12.01845280449785,exact_at_2dp
-table1_main,moment_detr,Baseline,test_full,cal_gmiou1_auc,28.69,28.689629108934785,exact_at_2dp
+table1_main,moment_detr,Baseline,test_full,r85_gmiou1,11.97,11.966112632503188,exact_at_2dp
+table1_main,moment_detr,Baseline,test_full,cal_gmiou1_auc,28.65,28.651655574145394,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_standard,mAP,13.35,13.35,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_standard,AUROC,74.93,74.93,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_standard,r85_gmiou1,27.61,27.611138065431323,exact_at_2dp
-table1_main,moment_detr,+ DMMA,test_standard,cal_gmiou1_auc,35.6,35.6007014382999,exact_at_2dp
+table1_main,moment_detr,+ DMMA,test_standard,cal_gmiou1_auc,35.60,35.6007014382999,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_full,mAP,12.99,12.99,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_full,AUROC,79.12,79.12,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_full,r85_gmiou1,27.37,27.370666891773638,exact_at_2dp
 table1_main,moment_detr,+ DMMA,test_full,cal_gmiou1_auc,34.59,34.58773956083124,exact_at_2dp
 table1_main,moment_detr,UniGMR,test_standard,mAP,13.35,13.35,exact_at_2dp
-table1_main,moment_detr,UniGMR,test_standard,AUROC,75.9,75.90193089430895,exact_at_2dp
+table1_main,moment_detr,UniGMR,test_standard,AUROC,75.90,75.90193089430895,exact_at_2dp
 table1_main,moment_detr,UniGMR,test_standard,r85_gmiou1,28.42,28.424876971101217,exact_at_2dp
-table1_main,moment_detr,UniGMR,test_standard,cal_gmiou1_auc,35.4,35.399689280280015,exact_at_2dp
+table1_main,moment_detr,UniGMR,test_standard,cal_gmiou1_auc,35.40,35.399689280280015,exact_at_2dp
 table1_main,moment_detr,UniGMR,test_full,mAP,12.99,12.99,exact_at_2dp
 table1_main,moment_detr,UniGMR,test_full,AUROC,80.57,80.57310400074016,exact_at_2dp
 table1_main,moment_detr,UniGMR,test_full,r85_gmiou1,28.37,28.369316461686715,exact_at_2dp
-table1_main,moment_detr,UniGMR,test_full,cal_gmiou1_auc,34.3,34.297223018007266,exact_at_2dp
-table1_main,qd_detr,Baseline,test_standard,mAP,14.62,14.62,exact_at_2dp
+table1_main,moment_detr,UniGMR,test_full,cal_gmiou1_auc,34.30,34.297223018007266,exact_at_2dp
+table1_main,qd_detr,Baseline,test_standard,mAP,13.71,13.71,exact_at_2dp
 table1_main,qd_detr,Baseline,test_standard,AUROC,77.01,77.01,exact_at_2dp
-table1_main,qd_detr,Baseline,test_standard,r85_gmiou1,26.7,26.703623071558226,exact_at_2dp
-table1_main,qd_detr,Baseline,test_standard,cal_gmiou1_auc,36.21,36.21032779351502,exact_at_2dp
-table1_main,qd_detr,Baseline,test_full,mAP,12.65,12.65,exact_at_2dp
+table1_main,qd_detr,Baseline,test_standard,r85_gmiou1,26.57,26.57025644941193,exact_at_2dp
+table1_main,qd_detr,Baseline,test_standard,cal_gmiou1_auc,36.10,36.100965119474495,exact_at_2dp
+table1_main,qd_detr,Baseline,test_full,mAP,12.37,12.37,exact_at_2dp
 table1_main,qd_detr,Baseline,test_full,AUROC,81.75,81.75,exact_at_2dp
-table1_main,qd_detr,Baseline,test_full,r85_gmiou1,26.67,26.670886308956003,exact_at_2dp
-table1_main,qd_detr,Baseline,test_full,cal_gmiou1_auc,34.52,34.52289954059475,exact_at_2dp
+table1_main,qd_detr,Baseline,test_full,r85_gmiou1,26.71,26.707434567352717,exact_at_2dp
+table1_main,qd_detr,Baseline,test_full,cal_gmiou1_auc,34.57,34.57014819731522,exact_at_2dp
 table1_main,qd_detr,+ DMMA,test_standard,mAP,17.41,17.41,exact_at_2dp
 table1_main,qd_detr,+ DMMA,test_standard,AUROC,75.25,75.25,exact_at_2dp
 table1_main,qd_detr,+ DMMA,test_standard,r85_gmiou1,30.59,30.590280312830863,exact_at_2dp
@@ -47,20 +47,20 @@ table1_main,qd_detr,UniGMR,test_full,mAP,14.57,14.57,exact_at_2dp
 table1_main,qd_detr,UniGMR,test_full,AUROC,83.11,83.10853053673739,exact_at_2dp
 table1_main,qd_detr,UniGMR,test_full,r85_gmiou1,32.12,32.12375782922218,exact_at_2dp
 table1_main,qd_detr,UniGMR,test_full,cal_gmiou1_auc,35.94,35.94202778025398,exact_at_2dp
-table1_main,cg_detr,Baseline,test_standard,mAP,18.65,18.65,exact_at_2dp
-table1_main,cg_detr,Baseline,test_standard,AUROC,76.4,76.4,exact_at_2dp
-table1_main,cg_detr,Baseline,test_standard,r85_gmiou1,27.56,27.559189264161848,exact_at_2dp
-table1_main,cg_detr,Baseline,test_standard,cal_gmiou1_auc,37.05,37.05429983601541,exact_at_2dp
-table1_main,cg_detr,Baseline,test_full,mAP,14.67,14.67,exact_at_2dp
+table1_main,cg_detr,Baseline,test_standard,mAP,19.02,19.02,exact_at_2dp
+table1_main,cg_detr,Baseline,test_standard,AUROC,76.40,76.4,exact_at_2dp
+table1_main,cg_detr,Baseline,test_standard,r85_gmiou1,27.67,27.666834144201296,exact_at_2dp
+table1_main,cg_detr,Baseline,test_standard,cal_gmiou1_auc,37.18,37.18461161645816,exact_at_2dp
+table1_main,cg_detr,Baseline,test_full,mAP,14.84,14.84,exact_at_2dp
 table1_main,cg_detr,Baseline,test_full,AUROC,81.81,81.81,exact_at_2dp
-table1_main,cg_detr,Baseline,test_full,r85_gmiou1,29.81,29.812239075336784,exact_at_2dp
-table1_main,cg_detr,Baseline,test_full,cal_gmiou1_auc,35.66,35.65858074008318,exact_at_2dp
+table1_main,cg_detr,Baseline,test_full,r85_gmiou1,29.94,29.937509017877083,exact_at_2dp
+table1_main,cg_detr,Baseline,test_full,cal_gmiou1_auc,35.79,35.78781434905602,exact_at_2dp
 table1_main,cg_detr,+ DMMA,test_standard,mAP,19.38,19.38,exact_at_2dp
 table1_main,cg_detr,+ DMMA,test_standard,AUROC,77.47,77.47,exact_at_2dp
-table1_main,cg_detr,+ DMMA,test_standard,r85_gmiou1,30.3,30.304574107764665,exact_at_2dp
-table1_main,cg_detr,+ DMMA,test_standard,cal_gmiou1_auc,37.5,37.49567194630067,exact_at_2dp
+table1_main,cg_detr,+ DMMA,test_standard,r85_gmiou1,30.30,30.304574107764665,exact_at_2dp
+table1_main,cg_detr,+ DMMA,test_standard,cal_gmiou1_auc,37.50,37.49567194630067,exact_at_2dp
 table1_main,cg_detr,+ DMMA,test_full,mAP,17.12,17.12,exact_at_2dp
-table1_main,cg_detr,+ DMMA,test_full,AUROC,81.2,81.2,exact_at_2dp
+table1_main,cg_detr,+ DMMA,test_full,AUROC,81.20,81.2,exact_at_2dp
 table1_main,cg_detr,+ DMMA,test_full,r85_gmiou1,30.65,30.64659611919922,exact_at_2dp
 table1_main,cg_detr,+ DMMA,test_full,cal_gmiou1_auc,36.24,36.2414530444394,exact_at_2dp
 table1_main,cg_detr,UniGMR,test_standard,mAP,19.38,19.38,exact_at_2dp
@@ -71,14 +71,14 @@ table1_main,cg_detr,UniGMR,test_full,mAP,17.12,17.12,exact_at_2dp
 table1_main,cg_detr,UniGMR,test_full,AUROC,82.75,82.75425372631877,exact_at_2dp
 table1_main,cg_detr,UniGMR,test_full,r85_gmiou1,30.57,30.57246607846264,exact_at_2dp
 table1_main,cg_detr,UniGMR,test_full,cal_gmiou1_auc,36.26,36.26446413227879,exact_at_2dp
-table1_main,sim_detr,Baseline,test_standard,mAP,20.73,20.73,exact_at_2dp
+table1_main,sim_detr,Baseline,test_standard,mAP,20.30,20.3,exact_at_2dp
 table1_main,sim_detr,Baseline,test_standard,AUROC,72.97,72.97,exact_at_2dp
-table1_main,sim_detr,Baseline,test_standard,r85_gmiou1,26.87,26.870186796611144,exact_at_2dp
-table1_main,sim_detr,Baseline,test_standard,cal_gmiou1_auc,35.52,35.52293205508142,exact_at_2dp
-table1_main,sim_detr,Baseline,test_full,mAP,19.18,19.18,exact_at_2dp
+table1_main,sim_detr,Baseline,test_standard,r85_gmiou1,26.99,26.990964445667444,exact_at_2dp
+table1_main,sim_detr,Baseline,test_standard,cal_gmiou1_auc,35.68,35.68203253495787,exact_at_2dp
+table1_main,sim_detr,Baseline,test_full,mAP,19.47,19.47,exact_at_2dp
 table1_main,sim_detr,Baseline,test_full,AUROC,78.87,78.87,exact_at_2dp
-table1_main,sim_detr,Baseline,test_full,r85_gmiou1,26.22,26.217916281177022,exact_at_2dp
-table1_main,sim_detr,Baseline,test_full,cal_gmiou1_auc,33.97,33.96669035226616,exact_at_2dp
+table1_main,sim_detr,Baseline,test_full,r85_gmiou1,26.54,26.540825166964492,exact_at_2dp
+table1_main,sim_detr,Baseline,test_full,cal_gmiou1_auc,34.28,34.28450538978033,exact_at_2dp
 table1_main,sim_detr,+ DMMA,test_standard,mAP,21.69,21.69,exact_at_2dp
 table1_main,sim_detr,+ DMMA,test_standard,AUROC,75.27,75.27,exact_at_2dp
 table1_main,sim_detr,+ DMMA,test_standard,r85_gmiou1,29.33,29.32697743751066,exact_at_2dp
@@ -93,20 +93,20 @@ table1_main,sim_detr,UniGMR,test_standard,r85_gmiou1,31.19,31.19282869207548,exa
 table1_main,sim_detr,UniGMR,test_standard,cal_gmiou1_auc,37.47,37.47165189627093,exact_at_2dp
 table1_main,sim_detr,UniGMR,test_full,mAP,20.31,20.31,exact_at_2dp
 table1_main,sim_detr,UniGMR,test_full,AUROC,81.02,81.02438899273172,exact_at_2dp
-table1_main,sim_detr,UniGMR,test_full,r85_gmiou1,31.6,31.600623202547943,exact_at_2dp
+table1_main,sim_detr,UniGMR,test_full,r85_gmiou1,31.60,31.600623202547943,exact_at_2dp
 table1_main,sim_detr,UniGMR,test_full,cal_gmiou1_auc,36.15,36.14954087959142,exact_at_2dp
-table1_main,eatr,Baseline,test_standard,mAP,16.42,16.42,exact_at_2dp
+table1_main,eatr,Baseline,test_standard,mAP,16.22,16.22,exact_at_2dp
 table1_main,eatr,Baseline,test_standard,AUROC,76.56,76.56,exact_at_2dp
-table1_main,eatr,Baseline,test_standard,r85_gmiou1,30.01,30.005810664640524,exact_at_2dp
-table1_main,eatr,Baseline,test_standard,cal_gmiou1_auc,36.4,36.399811788668835,exact_at_2dp
-table1_main,eatr,Baseline,test_full,mAP,15.42,15.42,exact_at_2dp
+table1_main,eatr,Baseline,test_standard,r85_gmiou1,30.17,30.171038235266185,exact_at_2dp
+table1_main,eatr,Baseline,test_standard,cal_gmiou1_auc,36.59,36.58897968398049,exact_at_2dp
+table1_main,eatr,Baseline,test_full,mAP,15.28,15.28,exact_at_2dp
 table1_main,eatr,Baseline,test_full,AUROC,81.54,81.54,exact_at_2dp
-table1_main,eatr,Baseline,test_full,r85_gmiou1,29.93,29.927709047834377,exact_at_2dp
-table1_main,eatr,Baseline,test_full,cal_gmiou1_auc,35.3,35.30423962824828,exact_at_2dp
+table1_main,eatr,Baseline,test_full,r85_gmiou1,30.11,30.113573463064284,exact_at_2dp
+table1_main,eatr,Baseline,test_full,cal_gmiou1_auc,35.47,35.468288781477916,exact_at_2dp
 table1_main,eatr,+ DMMA,test_standard,mAP,17.54,17.54,exact_at_2dp
-table1_main,eatr,+ DMMA,test_standard,AUROC,76.7,76.7,exact_at_2dp
+table1_main,eatr,+ DMMA,test_standard,AUROC,76.70,76.7,exact_at_2dp
 table1_main,eatr,+ DMMA,test_standard,r85_gmiou1,31.61,31.61195551674183,exact_at_2dp
-table1_main,eatr,+ DMMA,test_standard,cal_gmiou1_auc,36.9,36.89934392928066,exact_at_2dp
+table1_main,eatr,+ DMMA,test_standard,cal_gmiou1_auc,36.90,36.89934392928066,exact_at_2dp
 table1_main,eatr,+ DMMA,test_full,mAP,15.59,15.59,exact_at_2dp
 table1_main,eatr,+ DMMA,test_full,AUROC,82.36,82.36,exact_at_2dp
 table1_main,eatr,+ DMMA,test_full,r85_gmiou1,30.96,30.957488193128356,exact_at_2dp
@@ -117,7 +117,7 @@ table1_main,eatr,UniGMR,test_standard,r85_gmiou1,32.39,32.38825094563018,exact_a
 table1_main,eatr,UniGMR,test_standard,cal_gmiou1_auc,36.84,36.84359748853999,exact_at_2dp
 table1_main,eatr,UniGMR,test_full,mAP,15.59,15.59,exact_at_2dp
 table1_main,eatr,UniGMR,test_full,AUROC,83.32,83.31720347122571,exact_at_2dp
-table1_main,eatr,UniGMR,test_full,r85_gmiou1,31.2,31.19614180074542,exact_at_2dp
+table1_main,eatr,UniGMR,test_full,r85_gmiou1,31.20,31.19614180074542,exact_at_2dp
 table1_main,eatr,UniGMR,test_full,cal_gmiou1_auc,35.56,35.56355148198945,exact_at_2dp
 table1_main,bm_detr,Baseline,test_standard,mAP,7.19,7.19,exact_at_2dp
 table1_main,bm_detr,Baseline,test_standard,AUROC,71.66,71.66,exact_at_2dp
@@ -129,7 +129,7 @@ table1_main,bm_detr,Baseline,test_full,r85_gmiou1,21.27,21.27467419517651,exact_
 table1_main,bm_detr,Baseline,test_full,cal_gmiou1_auc,30.69,30.691016354134042,exact_at_2dp
 table1_main,bm_detr,+ DMMA,test_standard,mAP,14.23,14.23,exact_at_2dp
 table1_main,bm_detr,+ DMMA,test_standard,AUROC,73.38,73.38,exact_at_2dp
-table1_main,bm_detr,+ DMMA,test_standard,r85_gmiou1,27.4,27.403797818443188,exact_at_2dp
+table1_main,bm_detr,+ DMMA,test_standard,r85_gmiou1,27.40,27.403797818443188,exact_at_2dp
 table1_main,bm_detr,+ DMMA,test_standard,cal_gmiou1_auc,35.96,35.96357387527498,exact_at_2dp
 table1_main,bm_detr,+ DMMA,test_full,mAP,12.38,12.38,exact_at_2dp
 table1_main,bm_detr,+ DMMA,test_full,AUROC,80.15,80.15,exact_at_2dp
@@ -157,7 +157,7 @@ table1_main,bam_detr,+ DMMA,test_standard,r85_gmiou1,33.42,33.420766425583295,ex
 table1_main,bam_detr,+ DMMA,test_standard,cal_gmiou1_auc,38.72,38.71577648476203,exact_at_2dp
 table1_main,bam_detr,+ DMMA,test_full,mAP,22.17,22.17,exact_at_2dp
 table1_main,bam_detr,+ DMMA,test_full,AUROC,79.03,79.03,exact_at_2dp
-table1_main,bam_detr,+ DMMA,test_full,r85_gmiou1,33.8,33.797382352900854,exact_at_2dp
+table1_main,bam_detr,+ DMMA,test_full,r85_gmiou1,33.80,33.797382352900854,exact_at_2dp
 table1_main,bam_detr,+ DMMA,test_full,cal_gmiou1_auc,37.67,37.672499256410994,exact_at_2dp
 table1_main,bam_detr,UniGMR,test_standard,mAP,24.21,24.21,exact_at_2dp
 table1_main,bam_detr,UniGMR,test_standard,AUROC,78.34,78.34394428503109,exact_at_2dp
@@ -176,7 +176,7 @@ table1_main,uvcom,Baseline,test_full,AUROC,78.52,78.52,exact_at_2dp
 table1_main,uvcom,Baseline,test_full,r85_gmiou1,28.18,28.184875584492357,exact_at_2dp
 table1_main,uvcom,Baseline,test_full,cal_gmiou1_auc,35.42,35.42240578605712,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_standard,mAP,21.29,21.29,exact_at_2dp
-table1_main,uvcom,+ DMMA,test_standard,AUROC,78.2,78.2,exact_at_2dp
+table1_main,uvcom,+ DMMA,test_standard,AUROC,78.20,78.2,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_standard,r85_gmiou1,29.47,29.46860502276763,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_standard,cal_gmiou1_auc,38.51,38.50532331294216,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_full,mAP,19.48,19.48,exact_at_2dp
@@ -184,28 +184,28 @@ table1_main,uvcom,+ DMMA,test_full,AUROC,74.98,74.98,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_full,r85_gmiou1,29.24,29.242577198303408,exact_at_2dp
 table1_main,uvcom,+ DMMA,test_full,cal_gmiou1_auc,36.89,36.89079502690954,exact_at_2dp
 table1_main,uvcom,UniGMR,test_standard,mAP,21.29,21.29,exact_at_2dp
-table1_main,uvcom,UniGMR,test_standard,AUROC,78.2,78.19972501195599,exact_at_2dp
+table1_main,uvcom,UniGMR,test_standard,AUROC,78.20,78.19972501195599,exact_at_2dp
 table1_main,uvcom,UniGMR,test_standard,r85_gmiou1,29.47,29.46860502276763,exact_at_2dp
 table1_main,uvcom,UniGMR,test_standard,cal_gmiou1_auc,38.51,38.50532331294216,exact_at_2dp
 table1_main,uvcom,UniGMR,test_full,mAP,19.48,19.48,exact_at_2dp
 table1_main,uvcom,UniGMR,test_full,AUROC,74.97,74.97491207202239,exact_at_2dp
 table1_main,uvcom,UniGMR,test_full,r85_gmiou1,29.24,29.242577198303408,exact_at_2dp
 table1_main,uvcom,UniGMR,test_full,cal_gmiou1_auc,36.89,36.89079502690954,exact_at_2dp
-table1_main,macro,Baseline,test_standard,mAP,16.06,16.05875,exact_at_2dp
+table1_main,macro,Baseline,test_standard,mAP,15.82,15.8175,exact_at_2dp
 table1_main,macro,Baseline,test_standard,AUROC,75.28,75.275,exact_at_2dp
-table1_main,macro,Baseline,test_standard,r85_gmiou1,26.86,26.863811231602227,exact_at_2dp
-table1_main,macro,Baseline,test_standard,cal_gmiou1_auc,35.62,35.616615472373056,exact_at_2dp
-table1_main,macro,Baseline,test_full,mAP,14.27,14.27,exact_at_2dp
+table1_main,macro,Baseline,test_standard,r85_gmiou1,26.89,26.886020928397144,exact_at_2dp
+table1_main,macro,Baseline,test_standard,cal_gmiou1_auc,35.66,35.65798008519798,exact_at_2dp
+table1_main,macro,Baseline,test_full,mAP,14.22,14.22125,exact_at_2dp
 table1_main,macro,Baseline,test_full,AUROC,80.17,80.16875,exact_at_2dp
-table1_main,macro,Baseline,test_full,r85_gmiou1,26.0,26.00270966681013,exact_at_2dp
-table1_main,macro,Baseline,test_full,cal_gmiou1_auc,33.96,33.95773398836855,exact_at_2dp
+table1_main,macro,Baseline,test_full,r85_gmiou1,26.08,26.0799910830551,exact_at_2dp
+table1_main,macro,Baseline,test_full,cal_gmiou1_auc,34.04,34.03528060357452,exact_at_2dp
 table1_main,macro,+ DMMA,test_standard,mAP,18.64,18.6375,exact_at_2dp
 table1_main,macro,+ DMMA,test_standard,AUROC,76.27,76.27,exact_at_2dp
 table1_main,macro,+ DMMA,test_standard,r85_gmiou1,29.97,29.967261838384182,exact_at_2dp
 table1_main,macro,+ DMMA,test_standard,cal_gmiou1_auc,37.18,37.18483247918679,exact_at_2dp
 table1_main,macro,+ DMMA,test_full,mAP,16.83,16.82625,exact_at_2dp
 table1_main,macro,+ DMMA,test_full,AUROC,79.71,79.7125,exact_at_2dp
-table1_main,macro,+ DMMA,test_full,r85_gmiou1,29.7,29.69945622808738,exact_at_2dp
+table1_main,macro,+ DMMA,test_full,r85_gmiou1,29.70,29.69945622808738,exact_at_2dp
 table1_main,macro,+ DMMA,test_full,cal_gmiou1_auc,35.77,35.77041146734312,exact_at_2dp
 table1_main,macro,UniGMR,test_standard,mAP,18.64,18.6375,exact_at_2dp
 table1_main,macro,UniGMR,test_standard,AUROC,76.77,76.76631247011,exact_at_2dp
@@ -280,152 +280,152 @@ table3_multitarget,uvcom,+ DMMA,test_full,Multi.AP,20.61,20.61,exact_at_2dp
 table3_multitarget,uvcom,Baseline,test_full,Pred%,25.68,25.679401339109887,exact_at_2dp
 table3_multitarget,uvcom,+ DMMA,test_full,Pred%,32.51,32.50975292587776,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,test_standard,mAP,13.35,13.35,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,mAP,6.67,6.67,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,mAP,7.43,7.43,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,test_standard,mAP,19.38,19.38,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,mAP,0.73,0.7300000000000004,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,mAP,0.36,0.35999999999999943,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,test_standard,mAP,21.69,21.69,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,mAP,0.96,0.9600000000000009,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,mAP,1.39,1.3900000000000006,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,test_standard,mAP,14.23,14.23,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,test_standard,mAP,7.04,7.04,exact_at_2dp
 table5_query_style,uvcom,UniGMR,test_standard,mAP,21.29,21.29,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,test_standard,mAP,0.36,0.35999999999999943,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,question,mAP,13.26,13.26,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,question,mAP,6.78,6.779999999999999,exact_at_2dp
-table5_query_style,cg_detr,UniGMR,question,mAP,19.2,19.2,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,question,mAP,2.49,2.4899999999999984,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,question,mAP,6.70,6.7,exact_at_2dp
+table5_query_style,cg_detr,UniGMR,question,mAP,19.20,19.2,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,question,mAP,1.63,1.629999999999999,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,question,mAP,21.92,21.92,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,question,mAP,1.91,1.9100000000000001,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,question,mAP,2.13,2.1300000000000026,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,question,mAP,14.96,14.96,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,question,mAP,7.88,7.880000000000001,exact_at_2dp
 table5_query_style,uvcom,UniGMR,question,mAP,21.09,21.09,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,question,mAP,0.14,0.14000000000000057,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,noun_phrase,mAP,12.85,12.85,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,mAP,7.42,7.42,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,mAP,7.28,7.279999999999999,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,noun_phrase,mAP,18.26,18.26,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,mAP,0.41,0.41000000000000014,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,mAP,0.52,0.5200000000000031,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,noun_phrase,mAP,21.09,21.09,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,mAP,1.29,1.2899999999999991,exact_at_2dp
-table5_query_style,bm_detr,UniGMR,noun_phrase,mAP,14.4,14.4,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,mAP,1.87,1.870000000000001,exact_at_2dp
+table5_query_style,bm_detr,UniGMR,noun_phrase,mAP,14.40,14.4,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,noun_phrase,mAP,7.43,7.430000000000001,exact_at_2dp
 table5_query_style,uvcom,UniGMR,noun_phrase,mAP,20.35,20.35,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,noun_phrase,mAP,-1.15,-1.1499999999999986,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,keyword,mAP,12.97,12.97,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,keyword,mAP,6.26,6.260000000000001,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,keyword,mAP,6.41,6.410000000000001,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,keyword,mAP,15.63,15.63,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,keyword,mAP,2.37,2.370000000000001,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,keyword,mAP,1.02,1.0200000000000014,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,keyword,mAP,21.05,21.05,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,keyword,mAP,0.95,0.9499999999999993,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,keyword,mAP,0.90,0.9000000000000021,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,keyword,mAP,11.48,11.48,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,keyword,mAP,4.64,4.640000000000001,exact_at_2dp
 table5_query_style,uvcom,UniGMR,keyword,mAP,20.03,20.03,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,keyword,mAP,1.81,1.8100000000000023,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,verbose,mAP,10.62,10.62,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,verbose,mAP,6.99,6.989999999999999,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,verbose,mAP,6.84,6.84,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,verbose,mAP,16.17,16.17,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,verbose,mAP,0.32,0.32000000000000206,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,verbose,mAP,0.03,0.030000000000001137,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,verbose,mAP,18.33,18.33,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,verbose,mAP,0.81,0.8099999999999987,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,verbose,mAP,0.69,0.6899999999999977,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,verbose,mAP,11.34,11.34,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,verbose,mAP,8.06,8.06,exact_at_2dp
 table5_query_style,uvcom,UniGMR,verbose,mAP,17.61,17.61,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,verbose,mAP,1.6,1.5999999999999979,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,verbose,mAP,1.60,1.5999999999999979,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,test_standard,mR+@5,3.71,3.71,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,mR+@5,2.83,2.83,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,mR+@5,2.94,2.94,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,test_standard,mR+@5,11.42,11.42,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,mR+@5,-0.56,-0.5600000000000005,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,mR+@5,-1.18,-1.1799999999999997,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,test_standard,mR+@5,15.82,15.82,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,mR+@5,2.4,2.4000000000000004,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,mR+@5,4.26,4.26,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,test_standard,mR+@5,5.49,5.49,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,test_standard,mR+@5,4.32,4.32,exact_at_2dp
-table5_query_style,uvcom,UniGMR,test_standard,mR+@5,17.3,17.3,exact_at_2dp
+table5_query_style,uvcom,UniGMR,test_standard,mR+@5,17.30,17.3,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,test_standard,mR+@5,4.59,4.59,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,question,mR+@5,4.68,4.68,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,question,mR+@5,3.87,3.8699999999999997,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,question,mR+@5,3.96,3.96,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,question,mR+@5,9.02,9.02,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,question,mR+@5,0.63,0.629999999999999,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,question,mR+@5,0.54,0.5399999999999991,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,question,mR+@5,15.42,15.42,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,question,mR+@5,4.46,4.459999999999999,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,question,mR+@5,5.46,5.459999999999999,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,question,mR+@5,5.24,5.24,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,question,mR+@5,3.98,3.9800000000000004,exact_at_2dp
 table5_query_style,uvcom,UniGMR,question,mR+@5,16.49,16.49,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,question,mR+@5,5.67,5.669999999999998,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,noun_phrase,mR+@5,4.37,4.37,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,mR+@5,3.68,3.68,exact_at_2dp
-table5_query_style,cg_detr,UniGMR,noun_phrase,mR+@5,10.6,10.6,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,mR+@5,1.02,1.0199999999999996,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,mR+@5,3.81,3.81,exact_at_2dp
+table5_query_style,cg_detr,UniGMR,noun_phrase,mR+@5,10.60,10.6,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,mR+@5,0.83,0.8300000000000001,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,noun_phrase,mR+@5,17.04,17.04,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,mR+@5,5.57,5.5699999999999985,exact_at_2dp
-table5_query_style,bm_detr,UniGMR,noun_phrase,mR+@5,6.3,6.3,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,mR+@5,7.31,7.309999999999999,exact_at_2dp
+table5_query_style,bm_detr,UniGMR,noun_phrase,mR+@5,6.30,6.3,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,noun_phrase,mR+@5,4.75,4.75,exact_at_2dp
 table5_query_style,uvcom,UniGMR,noun_phrase,mR+@5,16.63,16.63,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,noun_phrase,mR+@5,3.48,3.4799999999999986,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,keyword,mR+@5,6.08,6.08,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,keyword,mR+@5,5.33,5.33,exact_at_2dp
-table5_query_style,cg_detr,UniGMR,keyword,mR+@5,7.1,7.1,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,keyword,mR+@5,0.72,0.7199999999999998,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,keyword,mR+@5,5.58,5.58,exact_at_2dp
+table5_query_style,cg_detr,UniGMR,keyword,mR+@5,7.10,7.1,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,keyword,mR+@5,0.69,0.6899999999999995,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,keyword,mR+@5,13.89,13.89,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,keyword,mR+@5,2.96,2.960000000000001,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,keyword,mR+@5,2.70,2.700000000000001,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,keyword,mR+@5,2.89,2.89,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,keyword,mR+@5,1.53,1.53,exact_at_2dp
 table5_query_style,uvcom,UniGMR,keyword,mR+@5,14.35,14.35,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,keyword,mR+@5,5.17,5.17,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,verbose,mR+@5,4.74,4.74,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,verbose,mR+@5,4.01,4.01,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,verbose,mR+@5,4.06,4.0600000000000005,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,verbose,mR+@5,9.71,9.71,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,verbose,mR+@5,-2.88,-2.879999999999999,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,verbose,mR+@5,-2.57,-2.5699999999999985,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,verbose,mR+@5,15.91,15.91,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,verbose,mR+@5,6.4,6.4,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,verbose,mR+@5,6.74,6.74,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,verbose,mR+@5,5.76,5.76,exact_at_2dp
 table5_query_style,bm_detr,UniGMR minus Baseline,verbose,mR+@5,4.27,4.27,exact_at_2dp
 table5_query_style,uvcom,UniGMR,verbose,mR+@5,11.76,11.76,exact_at_2dp
 table5_query_style,uvcom,UniGMR minus Baseline,verbose,mR+@5,0.29,0.28999999999999915,exact_at_2dp
-table5_query_style,moment_detr,UniGMR,test_standard,AUROC,75.9,75.90193089430895,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,AUROC,5.7,5.701930894308944,exact_at_2dp
+table5_query_style,moment_detr,UniGMR,test_standard,AUROC,75.90,75.90193089430895,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,test_standard,AUROC,5.70,5.700000000000003,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,test_standard,AUROC,76.99,76.98619081779053,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,AUROC,0.59,0.5861908177905235,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,test_standard,AUROC,0.59,0.5899999999999892,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,test_standard,AUROC,76.75,76.75379603060736,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,AUROC,3.78,3.7837960306073626,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,test_standard,AUROC,3.78,3.780000000000001,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,test_standard,AUROC,74.78,74.78180296508846,exact_at_2dp
-table5_query_style,bm_detr,UniGMR minus Baseline,test_standard,AUROC,3.12,3.121802965088463,exact_at_2dp
-table5_query_style,uvcom,UniGMR,test_standard,AUROC,78.2,78.19972501195599,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,test_standard,AUROC,-0.54,-0.5402749880440041,exact_at_2dp
+table5_query_style,bm_detr,UniGMR minus Baseline,test_standard,AUROC,3.12,3.1200000000000045,exact_at_2dp
+table5_query_style,uvcom,UniGMR,test_standard,AUROC,78.20,78.19972501195599,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,test_standard,AUROC,-0.54,-0.539999999999992,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,question,AUROC,75.13,75.12628527020566,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,question,AUROC,4.77,4.766285270205657,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,question,AUROC,4.77,4.769999999999996,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,question,AUROC,76.53,76.52999461979914,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,question,AUROC,-0.26,-0.26000538020086594,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,question,AUROC,-0.26,-0.2600000000000051,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,question,AUROC,75.52,75.52419595887136,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,question,AUROC,3.02,3.02419595887136,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,question,AUROC,3.02,3.019999999999996,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,question,AUROC,73.31,73.31345648015304,exact_at_2dp
-table5_query_style,bm_detr,UniGMR minus Baseline,question,AUROC,1.75,1.7534564801530337,exact_at_2dp
+table5_query_style,bm_detr,UniGMR minus Baseline,question,AUROC,1.75,1.75,exact_at_2dp
 table5_query_style,uvcom,UniGMR,question,AUROC,78.44,78.44108680057388,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,question,AUROC,3.04,3.041086800573879,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,question,AUROC,3.04,3.039999999999992,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,noun_phrase,AUROC,75.73,75.725206241033,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,AUROC,5.53,5.525206241033004,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,noun_phrase,AUROC,5.53,5.530000000000001,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,noun_phrase,AUROC,76.51,76.51355511716882,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,AUROC,-0.13,-0.12644488283117994,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,noun_phrase,AUROC,-0.13,-0.12999999999999545,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,noun_phrase,AUROC,76.22,76.21988582018174,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,AUROC,3.43,3.429885820181738,exact_at_2dp
-table5_query_style,bm_detr,UniGMR,noun_phrase,AUROC,73.7,73.7009056671449,exact_at_2dp
-table5_query_style,bm_detr,UniGMR minus Baseline,noun_phrase,AUROC,2.12,2.1209056671448963,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,noun_phrase,AUROC,3.43,3.4299999999999926,exact_at_2dp
+table5_query_style,bm_detr,UniGMR,noun_phrase,AUROC,73.70,73.7009056671449,exact_at_2dp
+table5_query_style,bm_detr,UniGMR minus Baseline,noun_phrase,AUROC,2.12,2.1200000000000045,exact_at_2dp
 table5_query_style,uvcom,UniGMR,noun_phrase,AUROC,77.51,77.5137494021999,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,noun_phrase,AUROC,1.65,1.6537494021999066,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,noun_phrase,AUROC,1.65,1.6500000000000057,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,keyword,AUROC,74.03,74.03305834528933,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,keyword,AUROC,2.79,2.7930583452893387,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,keyword,AUROC,2.79,2.7900000000000063,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,keyword,AUROC,76.71,76.71381814921091,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,keyword,AUROC,2.85,2.853818149210909,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,keyword,AUROC,2.85,2.8499999999999943,exact_at_2dp
 table5_query_style,sim_detr,UniGMR,keyword,AUROC,75.16,75.16140602582497,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,keyword,AUROC,1.82,1.8214060258249702,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,keyword,AUROC,1.82,1.8199999999999932,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,keyword,AUROC,73.12,73.1217868244859,exact_at_2dp
-table5_query_style,bm_detr,UniGMR minus Baseline,keyword,AUROC,1.91,1.911786824485901,exact_at_2dp
+table5_query_style,bm_detr,UniGMR minus Baseline,keyword,AUROC,1.91,1.9100000000000108,exact_at_2dp
 table5_query_style,uvcom,UniGMR,keyword,AUROC,77.68,77.68113342898134,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,keyword,AUROC,5.06,5.061133428981336,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,keyword,AUROC,5.06,5.060000000000002,exact_at_2dp
 table5_query_style,moment_detr,UniGMR,verbose,AUROC,61.06,61.061917144906744,exact_at_2dp
-table5_query_style,moment_detr,UniGMR minus Baseline,verbose,AUROC,-8.48,-8.478082855093263,exact_at_2dp
+table5_query_style,moment_detr,UniGMR minus Baseline,verbose,AUROC,-8.48,-8.480000000000004,exact_at_2dp
 table5_query_style,cg_detr,UniGMR,verbose,AUROC,73.13,73.12813845050215,exact_at_2dp
-table5_query_style,cg_detr,UniGMR minus Baseline,verbose,AUROC,2.3,2.298138450502151,exact_at_2dp
-table5_query_style,sim_detr,UniGMR,verbose,AUROC,70.1,70.09841284074605,exact_at_2dp
-table5_query_style,sim_detr,UniGMR minus Baseline,verbose,AUROC,-1.71,-1.711587159253952,exact_at_2dp
+table5_query_style,cg_detr,UniGMR minus Baseline,verbose,AUROC,2.30,2.299999999999997,exact_at_2dp
+table5_query_style,sim_detr,UniGMR,verbose,AUROC,70.10,70.09841284074605,exact_at_2dp
+table5_query_style,sim_detr,UniGMR minus Baseline,verbose,AUROC,-1.71,-1.710000000000008,exact_at_2dp
 table5_query_style,bm_detr,UniGMR,verbose,AUROC,66.05,66.04756994261119,exact_at_2dp
-table5_query_style,bm_detr,UniGMR minus Baseline,verbose,AUROC,-0.57,-0.5724300573888144,exact_at_2dp
+table5_query_style,bm_detr,UniGMR minus Baseline,verbose,AUROC,-0.57,-0.5700000000000074,exact_at_2dp
 table5_query_style,uvcom,UniGMR,verbose,AUROC,72.46,72.4582287183166,exact_at_2dp
-table5_query_style,uvcom,UniGMR minus Baseline,verbose,AUROC,1.71,1.7082287183166045,exact_at_2dp
+table5_query_style,uvcom,UniGMR minus Baseline,verbose,AUROC,1.71,1.7099999999999937,exact_at_2dp

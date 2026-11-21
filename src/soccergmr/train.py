@@ -1,4 +1,12 @@
-"""Two-stage Standard-only training and GEQ fine-tuning. Test labels are never opened here."""
+"""Two-stage Standard-only training runner. Test labels are never opened here.
+
+Note on paper stages:
+- Stage-1 (Baseline / DMMA) training uses `stage='gmr'` (selected by validation mAP).
+- Stage-2 frozen-backbone GEQ training (selected by validation AUROC with 20-epoch patience,
+  Section III-C) is executed via `./reproduce.sh train --method {baseline-geq,dmma-geq}`
+  (`repro/training.py` -> `experiments/geq_selection_20261119/run.py`).
+- The `stage='gmr_geq'` branch below is retained for the historical joint-tuning baseline comparison.
+"""
 import json
 import math
 import signal
