@@ -71,6 +71,8 @@ def _train(config, directory, stage, device, baseline, resume):
     if (directory / 'complete.json').exists():
         completed = json.loads((directory / 'complete.json').read_text())
         if completed.get('status') == 'complete' and (directory / 'best.pt').exists():
+            if completed.get('identity') != identity:
+                raise ValueError(f"Completed run has a different identity: {directory}")
             if sha256(directory / 'best.pt') == completed.get('best_sha256'):
                 print(f"Run in {directory} is already complete.")
                 return completed
@@ -132,7 +134,7 @@ def _train(config, directory, stage, device, baseline, resume):
         )
 
     if resume:
-        saved = ck.load(directory / 'last.pt', stage=stage)
+        saved = ck.load(directory / 'last.pt', identity=identity, stage=stage)
         model.load_state_dict(saved['model'], strict=True)
         optimizer.load_state_dict(saved['optimizer'])
         selector = Selector.from_state(saved['selector'])

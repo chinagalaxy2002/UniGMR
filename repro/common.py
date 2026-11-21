@@ -16,6 +16,8 @@ RECORDED = ASSETS / "recorded"
 DELIVERY = ASSETS / "evidence/delivery"
 DATA = ASSETS / "data"
 FEATURES = DATA / "SoccerGMR_release_data_20261113/features"
+STANDARD_FEATURES = Path(os.environ.get("UNIGMR_STANDARD_FEATURES", FEATURES / "Standard")).expanduser().resolve()
+FULL_FEATURES = Path(os.environ.get("UNIGMR_FULL_FEATURES", FEATURES / "Full")).expanduser().resolve()
 STYLES = ("question", "noun_phrase", "keyword", "verbose")
 TESTS = ("test_standard", "test_full", *STYLES)
 BACKBONES = ("moment_detr", "qd_detr", "cg_detr", "sim_detr", "eatr", "bm_detr", "bam_detr", "uvcom")
@@ -73,7 +75,7 @@ def label(split):
 def feature_root(split):
     if split in STYLES:
         return DATA / "query_style_text_features" / split
-    return FEATURES / ("Full" if split == "test_full" else "Standard")
+    return FULL_FEATURES if split == "test_full" else STANDARD_FEATURES
 
 
 def output_dir(requested, default):
@@ -120,6 +122,10 @@ def model_config(entry, split):
     result["_method"] = "baseline" if str(group).startswith("baseline") else "e9"
     result["architecture"]["use_query_cgp"] = False
     result["protocol"]["workers"] = 0
+    return configure_data(result, split)
+
+
+def configure_data(result, split):
     result["data"]["splits"] = {
         name: str(label(name)) for name in ("stage2_train", "val", *TESTS)
     }
@@ -129,3 +135,14 @@ def model_config(entry, split):
         "full": str(feature_root("test_full")),
     }
     return result
+
+
+def trained_model_config(path, backbone, method):
+    import torch
+
+    saved = torch.load(path, map_location="cpu", weights_only=False)
+    config = saved.get("config", {})
+    family = "baseline" if method.startswith("baseline") else "e9"
+    if saved.get("stage") != "gmr" or config.get("backbone") != backbone or config.get("_method") != family:
+        raise ValueError(f"Expected a trained {backbone}/{family} Stage-1 checkpoint: {path}")
+    return configure_data(config, "val")

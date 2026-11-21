@@ -38,7 +38,13 @@ def main():
     if args.sha256:
         release = DATA / "SoccerGMR_release_data_20261113"
         for file, spec in read(release / "MANIFEST.json")["files"].items():
-            check(release / file, spec["size"], spec["sha256"])
+            parts = Path(file).parts
+            if parts[0] == "features":
+                split = "test_full" if parts[1] == "Full" else "test_standard"
+                path = feature_root(split).joinpath(*parts[2:])
+            else:
+                path = release / file
+            check(path, spec["size"], spec["sha256"])
         for row in rows(DATA / "query_style_text_features/manifest.csv"):
             check(asset(row["artifact"]), row["bytes"], row["sha256"])
     print(f"Verified {len(checkpoints)} checkpoints and {len(splits)} data splits (SHA-256: {args.sha256}).")

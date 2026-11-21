@@ -45,7 +45,7 @@ from torch.utils.data import DataLoader, Dataset
 # ---------------------------------------------------------------------------
 from common import ASSETS, ROOT as REPO_ROOT, RESULTS, feature_root, label, output_dir, rows
 
-GMR_ROOT = Path(os.environ.get("FLASHVTG_GMR_ROOT", REPO_ROOT / "external/generalized-moment-retrieval")).expanduser().resolve()
+GMR_ROOT = Path(os.environ.get("FLASHVTG_GMR_ROOT", REPO_ROOT / "code/flashvtg_gmr_upstream")).expanduser().resolve()
 
 
 for path in (

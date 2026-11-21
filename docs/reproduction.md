@@ -1,6 +1,6 @@
 # Reproduction
 
-Install Python 3.10+ and run `python -m pip install -e '.[report]'`. The reference environment used PyTorch 2.6, torchvision 0.21, NumPy 2.2, and scikit-learn 1.7. Select a PyTorch build for your CUDA runtime. Set `SOCCERGMR_PYTHON` to select a Python interpreter.
+Run `./setup_environment.sh --offline` from the local delivery, or `./setup_environment.sh --online` from a public checkout. The installer uses Python 3.10 and the pinned CUDA 12.4 environment. The reference environment used PyTorch 2.6, torchvision 0.21, NumPy 2.2, and scikit-learn 1.7. Select a PyTorch build for your CUDA runtime. Set `SOCCERGMR_PYTHON` to select a Python interpreter.
 
 ## Results and commands
 
@@ -67,21 +67,16 @@ The [historical training budgets](../results/training_budgets.csv) record fitted
 
 ## FlashVTG-GMR Stage 2
 
-Install `nncore==0.4.7` in the same environment. The FlashVTG runner uses the pinned Soccer-GMR model implementation and the bundled FlashVTG checkpoint and GEQ head. [Upstream FlashVTG-GMR source](https://github.com/dymm9977/generalized-moment-retrieval/tree/ac78df9129a1153e74d4f75ad437a34fd770487b/models/flash_vtg_gmr) · [License](../configs/flashvtg/LICENSE)
+The checkout includes the pinned FlashVTG-GMR source. The environment installer provides `nncore==0.4.7`. [Vendored source and license](../code/flashvtg_gmr_upstream/UPSTREAM.md)
 
 ```bash
-python -m pip install nncore==0.4.7
-git clone --filter=blob:none --no-checkout https://github.com/dymm9977/generalized-moment-retrieval.git external/generalized-moment-retrieval
-git -C external/generalized-moment-retrieval sparse-checkout set models/flash_vtg_gmr
-git -C external/generalized-moment-retrieval checkout ac78df9129a1153e74d4f75ad437a34fd770487b
-
 ./reproduce.sh flashvtg prepare --published-head
 ./reproduce.sh flashvtg smoke --published-head --device cuda:0
 ./reproduce.sh flashvtg test --published-head --device cuda:0
 ./reproduce.sh flashvtg benchmark --published-head --device cuda:0
 ```
 
-Set `FLASHVTG_GMR_ROOT` to use an existing Soccer-GMR checkout. Use a separate output directory to train a fresh head with `flashvtg all --output runs/flashvtg_retrain`. Training freezes the localization model and fits the fusion on Standard validation at `C=0.01`. The test command exports all six test sets and reports G-mIoU@1 and G-mIoU@3. The paper's rank-1 and rank-3 scores are also reproducible on CPU from the archived validation and test predictions. Run `./reproduce.sh flashvtg replay` with the local asset bundle. In the PyTorch 2.6 verification run, fresh noun-phrase mAP was 24.97 versus the archived 24.99. The prediction replay matched the checked paper metrics at two decimals. [Archived results](../results/flashvtg/) · [FlashVTG paper table](../results/tables/table_supp_flashvtg.tex)
+Set `FLASHVTG_GMR_ROOT` to use a separate compatible model checkout. Use a separate output directory to train a fresh head with `flashvtg all --output runs/flashvtg_retrain`. Training freezes the localization model and fits the fusion on Standard validation at `C=0.01`. The test command exports all six test sets and reports G-mIoU@1 and G-mIoU@3. The paper's rank-1 and rank-3 scores are also reproducible on CPU from the archived validation and test predictions. Run `./reproduce.sh flashvtg replay` with the local asset bundle. In the PyTorch 2.6 verification run, fresh noun-phrase mAP was 24.97 versus the archived 24.99. The prediction replay matched the checked paper metrics at two decimals. [Archived results](../results/flashvtg/) · [FlashVTG paper table](../results/tables/table_supp_flashvtg.tex)
 
 ## Archived prediction replay
 
@@ -96,4 +91,4 @@ Set `FLASHVTG_GMR_ROOT` to use an existing Soccer-GMR checkout. Use a separate o
 
 The Video MLLM command evaluates saved predictions for VideoJev, Video-ORA, and TimeLens2. TimeChat, TRACE, Qwen3-VL and the QVHighlights/Charades-STA comparison use reference results. [External result provenance](../results/external_mllm.csv)
 
-Outputs default to `runs/`. Each command accepts `--help`.
+Outputs default to `runs/`. See the [script index](../README.md#script-index) for commands covering environment setup, data preparation, extraction, training and testing.

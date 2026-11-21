@@ -1,0 +1,67 @@
+{
+  "protocol": "soccer_full_lighthouse_standard_bn45_v1",
+  "encoders": {
+    "clip": {
+      "filename": "ViT-B-32.pt",
+      "sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
+    },
+    "slowfast": {
+      "filename": "SLOWFAST_8x8_R50.pkl",
+      "sha256": "8988deb84b65226669eba1a5da6d14fd170dba374891b21439079c90dd80c026"
+    }
+  },
+  "parameters": {
+    "clip_length": 2,
+    "clip_fps": 0.5,
+    "slowfast_fps": 30,
+    "size": 224,
+    "slowfast_batch_size": 45,
+    "bn_statistics": "current_batch_without_running_buffer_updates",
+    "bn_batch_scope": "within one video, chronological chunks of 45",
+    "model_mode": "all modules eval; only BatchNorm3d forward uses current batch statistics",
+    "autograd": "inference_mode",
+    "alignment": "trim both video streams to minimum length",
+    "exact_standard_reproduction": false
+  },
+  "excluded_video_ids": [
+    "AC_Ajaccio_Lens_QsKULW3B_1_1820s_1970s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_1960s_2110s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_2100s_2250s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_2380s_2530s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_2660s_2810s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_560s_710s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_700s_850s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_840s_990s",
+    "AC_Ajaccio_Lens_QsKULW3B_1_980s_1130s",
+    "AC_Milan_Atalanta_0IsFxdGh_2_5500s_5650s",
+    "AC_Milan_Atalanta_fsUWMpBf_1_2800s_2950s",
+    "AC_Milan_Atalanta_fsUWMpBf_2_5500s_5650s",
+    "WC2022_3857254_1_0s_150s",
+    "WC2022_3869254_2_5220s_5370s",
+    "WC2022_3869684_1_1400s_1550s",
+    "WC2022_3869685_1_2240s_2390s"
+  ],
+  "historical_counts": {
+    "train": {
+      "queries": 16868,
+      "positive": 7996,
+      "negative": 8872,
+      "original_queries": 16898,
+      "excluded_queries": 30
+    },
+    "val": {
+      "queries": 2223,
+      "positive": 1123,
+      "negative": 1100,
+      "original_queries": 2235,
+      "excluded_queries": 12
+    },
+    "test": {
+      "queries": 2970,
+      "positive": 1633,
+      "negative": 1337,
+      "original_queries": 2986,
+      "excluded_queries": 16
+    }
+  }
+}

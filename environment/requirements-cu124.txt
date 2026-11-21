@@ -1,0 +1,16 @@
+torch==2.6.0+cu124
+torchvision==0.21.0+cu124
+numpy==2.2.5
+scipy==1.15.3
+scikit-learn==1.7.2
+pandas==2.3.3
+tqdm==4.68.3
+PyYAML==6.0.3
+easydict==1.13
+einops==0.8.1
+matplotlib==3.10.9
+Pillow==12.2.0
+pypdf==6.14.0
+nncore==0.4.7
+setuptools==82.0.1
+wheel==0.47.0
