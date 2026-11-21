@@ -1115,8 +1115,13 @@ def evaluate_all_splits(args):
         )
 
     model.close()
+    score_exports(args.output, criterion, manifest["baseline_checkpoint"], done, split_data)
 
-    # 2. Validation-only 5-fold CV sweep over C + non-negative fusion fit (C=0.01)
+
+def score_exports(output, criterion, baseline_checkpoint, done, split_data):
+    pred_root = output / f"eval_{criterion}" / "predictions"
+    pred_root.mkdir(parents=True, exist_ok=True)
+    # Validation-only 5-fold CV sweep over C + non-negative fusion fit (C=0.01)
     _, p_val_base, y_val = aligned_predictions(split_data["val"]["baseline"], split_data["val"]["truth"])
     _, p_val_geq, _ = aligned_predictions(split_data["val"]["frozen_geq"], split_data["val"]["truth"])
     x_val = np.column_stack((logit_feature(p_val_base), logit_feature(p_val_geq)))
@@ -1231,7 +1236,7 @@ def evaluate_all_splits(args):
                 }
             )
 
-    out_eval = args.output / f"eval_{criterion}"
+    out_eval = output / f"eval_{criterion}"
     write_csv(out_eval / "cv_sweep.csv", cv_rows)
     write_csv(out_eval / "results.csv", eval_rows)
     write_csv(out_eval / "gmiou3_results.csv", rank3_rows)
@@ -1242,7 +1247,7 @@ def evaluate_all_splits(args):
             "criterion": criterion,
             "best_epoch": done["best"][criterion]["epoch"],
             "best_val_metric": done["best"][criterion],
-            "baseline_checkpoint": manifest["baseline_checkpoint"],
+            "baseline_checkpoint": baseline_checkpoint,
             "geq_checkpoint_sha256": done["best"][criterion]["sha256"],
             "fusion": {
                 "C": c_pub,
@@ -1267,7 +1272,7 @@ def evaluate_all_splits(args):
     md_lines = [
         f"# FlashVTG-GMR + UniGMR Stage-2 (Frozen GEQ + Non-Negative Fusion, criterion={criterion})",
         "",
-        f"- **Baseline ckpt**: `{ckpt_path}` (`sha256={base_sha[:12]}`, epoch 71, 10.60M params)",
+        f"- **Baseline ckpt**: `{baseline_checkpoint['path']}` (`sha256={baseline_checkpoint['sha256'][:12]}`, epoch 71, 10.60M params)",
         f"- **Stage-2 GEQ**: depth=3 encoder memories, 2.11M trainable params, best epoch = **{done['best'][criterion]['epoch']}** (`{done['best'][criterion]['metric']} = {done['best'][criterion]['value']:.4f}`)",
         f"- **Validation-fitted Non-Neg Fusion ($C={c_pub}$)**: $w_{{\\text{{base}}}} = {w_base:.4f}$, $w_{{\\text{{geq}}}} = {w_geq:.4f}$, $b = {intercept:.4f}$",
         "",
@@ -1300,6 +1305,40 @@ def evaluate_all_splits(args):
             )
     (out_eval / "report.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"REPORT written to {out_eval / 'report.md'}", flush=True)
+
+
+def cmd_replay(args):
+    done = read_json(PUBLISHED_RUN)
+    archive = read_json(RESULTS / "flashvtg/prediction_sha256.json")
+    checkpoint = next(row for row in rows(RESULTS / "checkpoints.csv") if row["method"] == "flashvtg_baseline")
+    if checkpoint["sha256"] != done["baseline_sha256"]:
+        raise ValueError("FlashVTG baseline provenance differs from the published run")
+    baseline_checkpoint = {"path": checkpoint["artifact"], "sha256": checkpoint["sha256"],
+                           "size_bytes": int(checkpoint["bytes"])}
+    split_hashes = {row["split"]: row["sha256"] for row in rows(REFERENCE_INPUTS_CSV)}
+    split_data = {}
+    for split in ALL_EVAL_SPLITS:
+        if sha256(label(split)) != split_hashes[split]:
+            raise ValueError(f"Label SHA-256 mismatch on {split}")
+        truth = read_jsonl(label(split))
+        predictions = {}
+        for name in ("baseline", "frozen_geq"):
+            relative = f"recorded/flashvtg/predictions/{split}/{name}.jsonl"
+            path = ASSETS / relative
+            if sha256(path) != archive[relative]:
+                raise ValueError(f"Archived prediction SHA-256 mismatch: {path}")
+            predictions[name], _, _ = aligned_predictions(read_jsonl(path), truth)
+        baseline = predictions["baseline"]
+        geq = predictions["frozen_geq"]
+        if any(a["pred_relevant_windows"] != b["pred_relevant_windows"] for a, b in zip(baseline, geq, strict=True)):
+            raise ValueError(f"Archived FlashVTG proposals differ on {split}")
+        split_data[split] = {
+            "truth": truth,
+            **predictions,
+            "ret_base": retrieval_scores(baseline, truth),
+            "multitarget": multitarget_scores(baseline, truth) if split in SPLITS_MAIN else None,
+        }
+    score_exports(args.output, "auroc", baseline_checkpoint, done, split_data)
 
 
 # ---------------------------------------------------------------------------
@@ -1370,7 +1409,7 @@ def cmd_benchmark(args):
 # ---------------------------------------------------------------------------
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "smoke", "train", "test", "benchmark", "all"))
+    parser.add_argument("action", choices=("prepare", "smoke", "train", "test", "replay", "benchmark", "all"))
     parser.add_argument("--baseline-ckpt", type=Path, default=DEFAULT_BASELINE_CKPT)
     parser.add_argument("--flashvtg-cfg", type=Path, default=DEFAULT_FLASHVTG_CFG)
     parser.add_argument("--output", type=Path)
@@ -1380,9 +1419,11 @@ def main():
     args = parser.parse_args()
     if args.published_head and (args.criterion != "auroc" or args.action in ("train", "all")):
         parser.error("--published-head requires the AUROC head and an action other than train or all")
-    if args.action != "prepare" and not (GMR_ROOT / "models/flash_vtg_gmr/model.py").is_file():
+    if args.action == "replay" and args.criterion != "auroc":
+        parser.error("The archived predictions use the AUROC-selected head")
+    if args.action not in ("prepare", "replay") and not (GMR_ROOT / "models/flash_vtg_gmr/model.py").is_file():
         parser.error("Set FLASHVTG_GMR_ROOT to the Soccer-GMR checkout containing models/flash_vtg_gmr")
-    args.output = output_dir(args.output, "flashvtg")
+    args.output = output_dir(args.output, "flashvtg_replay" if args.action == "replay" else "flashvtg")
     torch.set_num_threads(2)
 
     if args.action == "prepare":
@@ -1393,6 +1434,8 @@ def main():
         cmd_train(args)
     elif args.action == "test":
         evaluate_all_splits(args)
+    elif args.action == "replay":
+        cmd_replay(args)
     elif args.action == "benchmark":
         cmd_benchmark(args)
     elif args.action == "all":

@@ -1,0 +1,16 @@
+{
+  "recorded/flashvtg/predictions/keyword/baseline.jsonl": "19e4d65cf2bad8c7f3e80cc375c4a3519f232fdd73d90975df098397db1e1d2f",
+  "recorded/flashvtg/predictions/keyword/frozen_geq.jsonl": "0d7a82e0ede735cb1b45156aabb496ad3d2169162c8ce30abf0370747d912a2a",
+  "recorded/flashvtg/predictions/noun_phrase/baseline.jsonl": "3d70210cb5bbbd9f9c8ebb0732647a8f97091840f90b55cbc8ee1a8aa0022029",
+  "recorded/flashvtg/predictions/noun_phrase/frozen_geq.jsonl": "b6a162d43e2641dd9943c1875d6e19dd6fda87a5717b990ebf6679ca90399b6a",
+  "recorded/flashvtg/predictions/question/baseline.jsonl": "c2488b2aec8f364bbdaab01666a9d29cc3baed5ed7db435ad228dcc6c92d2202",
+  "recorded/flashvtg/predictions/question/frozen_geq.jsonl": "0729337911abddea03c243ab0742bcee1822ebeb97a0e3c11e7c9f52379c93bc",
+  "recorded/flashvtg/predictions/test_full/baseline.jsonl": "e926dddb7459d12b0253ca1e8ecd45065a6cbacb4f3ef1d43c865f33f0901d80",
+  "recorded/flashvtg/predictions/test_full/frozen_geq.jsonl": "fb11617d619d249524fc78d253d8822ebaae24caeccd1033b7df507c06e80b19",
+  "recorded/flashvtg/predictions/test_standard/baseline.jsonl": "e9017d64ebaeaa09cb59f7f1707be1111edeee4929ef6deea4702a781220ca1a",
+  "recorded/flashvtg/predictions/test_standard/frozen_geq.jsonl": "c4636c65f1097f019af4678989496a8437e68bbe3e74c2a2a98610bbf165a28a",
+  "recorded/flashvtg/predictions/val/baseline.jsonl": "f5b2746a21630bf42581875351aad39bab6211e189c6adfcc4ca32aea4227b06",
+  "recorded/flashvtg/predictions/val/frozen_geq.jsonl": "ec6aed898c402b5feaa0944c3f78aa4188c7aa8204ef33d4508e86a74dda2f14",
+  "recorded/flashvtg/predictions/verbose/baseline.jsonl": "5f0afce0bbcd35c26b90421b2ff8d15b2b6d59b1638d27a0f3368c3567adfcb2",
+  "recorded/flashvtg/predictions/verbose/frozen_geq.jsonl": "80b6c6654dc09f25cd379a34c1a221cf5b3e269d52f1628543ef7dac9809d4f6"
+}

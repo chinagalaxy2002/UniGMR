@@ -6,11 +6,11 @@ Install Python 3.10+ and run `python -m pip install -e '.[report]'`. The referen
 
 | Paper result | Entry point |
 | --- | --- |
-| Table I, eight-backbone summary | `./reproduce.sh report`; run `infer` with `baseline`, `dmma`, and `unigmr` for checkpoint inference |
-| Table II and the Verbose ablation | Run `infer` with `baseline-geq` and `dmma-geq`; use `final-tables` for the Replace + Platt rows |
+| Table I, eight-backbone summary | `./reproduce.sh report`. Run `infer` with `baseline`, `dmma`, and `unigmr` for checkpoint inference |
+| Table II and the Verbose ablation | Run `infer` with `baseline-geq` and `dmma-geq`. Use `final-tables` for the Replace + Platt rows |
 | Table III and Figure 3(a) | Read `multitarget` from the `infer` metrics for Baseline and DMMA; inspect the archived [Figure 3(a) scores](../results/fig3a_pred_percent.csv) |
-| Tables IV and X, DMMA factorial ablation | Run `infer --method abc-<mask>`; `final-tables` replays the AC column from saved predictions |
-| Tables V, IX and XIV, FlashVTG Stage 2 | Use `flashvtg prepare` followed by `flashvtg test --published-head` |
+| Tables IV and X, DMMA factorial ablation | Run `infer --method abc-<mask>`. `final-tables` replays the AC column from saved predictions |
+| Tables V, IX and XIV, FlashVTG Stage 2 | Use `flashvtg replay` for the archived scores and `flashvtg test --published-head` for fresh inference |
 | Tables V and IX, Video MLLMs | Run `mllm` to score the archived VideoJev, Video-ORA, and TimeLens2 predictions |
 | Tables VII and VIII, fusion calibration | Run `fusion` to refit the non-negative weights and `appendix-fusion` to compare the archived CV and weight values |
 | Table XI, query-style robustness | Set `--split test_standard question noun_phrase keyword verbose` with `infer` |
@@ -81,13 +81,14 @@ git -C external/generalized-moment-retrieval checkout ac78df9129a1153e74d4f75ad4
 ./reproduce.sh flashvtg benchmark --published-head --device cuda:0
 ```
 
-Set `FLASHVTG_GMR_ROOT` to use an existing Soccer-GMR checkout. Use a separate output directory to train a fresh head with `flashvtg all --output runs/flashvtg_retrain`. Training freezes the localization model and fits the fusion on Standard validation at `C=0.01`. The test command exports all six test sets and reports G-mIoU@1 and G-mIoU@3. [Archived results](../results/flashvtg/) · [FlashVTG paper table](../results/tables/table_supp_flashvtg.tex)
+Set `FLASHVTG_GMR_ROOT` to use an existing Soccer-GMR checkout. Use a separate output directory to train a fresh head with `flashvtg all --output runs/flashvtg_retrain`. Training freezes the localization model and fits the fusion on Standard validation at `C=0.01`. The test command exports all six test sets and reports G-mIoU@1 and G-mIoU@3. The paper's rank-1 and rank-3 scores are also reproducible on CPU from the archived validation and test predictions. Run `./reproduce.sh flashvtg replay` with the local asset bundle. In the PyTorch 2.6 verification run, fresh noun-phrase mAP was 24.97 versus the archived 24.99. The prediction replay matched the checked paper metrics at two decimals. [Archived results](../results/flashvtg/) · [FlashVTG paper table](../results/tables/table_supp_flashvtg.tex)
 
 ## Archived prediction replay
 
 ```bash
 ./reproduce.sh final-tables
 ./reproduce.sh threshold-curves --from-predictions
+./reproduce.sh flashvtg replay
 ./reproduce.sh fusion
 ./reproduce.sh appendix-fusion
 ./reproduce.sh mllm
