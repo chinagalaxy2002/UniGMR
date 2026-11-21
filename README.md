@@ -73,7 +73,9 @@ export UNIGMR_ASSETS=/absolute/path/to/UniGMR-assets
 ./reproduce.sh verify --sha256
 ```
 
-[Checkpoint hashes](results/checkpoints.csv) · [Split hashes](results/data_splits.csv) · [Soccer-GMR dataset](https://github.com/dymm9977/generalized-moment-retrieval) · [Upstream feature archive](https://huggingface.co/datasets/diiiA22B9S/Soccer-GMR)
+Download the paper-matched labels and features from GitHub Releases. Add the `checkpoints/` directory from Google Drive to the same asset root. Drive downloads use the folder's access permissions.
+
+[Paper labels and features](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2) · [92 paper checkpoints](https://drive.google.com/drive/folders/15Iox_5rA0TY_BsLzvHNmkcw8LQNW_nGM) · [Download and verification commands](docs/reproduction.md#download-paper-assets) · [Checkpoint hashes](results/checkpoints.csv) · [Split hashes](results/data_splits.csv)
 
 ### Extract Full-Decodable features from raw videos
 

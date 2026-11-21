@@ -44,6 +44,37 @@ export UNIGMR_ASSETS=/path/to/unigmr-assets
 ./reproduce.sh verify --sha256
 ```
 
+## Download paper assets
+
+The GitHub release provides four archives for Standard features, Full-Decodable features, the four query styles, and the exact label splits. Extract them to the same asset root so the query styles can reuse the Standard video features through their relative links. [Paper data release](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2)
+
+```bash
+export UNIGMR_ASSETS="$PWD/../UniGMR-paper-assets"
+asset_downloads="$(mktemp -d)"
+mkdir -p "$UNIGMR_ASSETS"
+
+gh release download icme-reproduction-20261121.2 --repo chinagalaxy2002/UniGMR \
+  --pattern 'unigmr-data-*.tar.zst' --pattern 'unigmr-data-SHA256SUMS' \
+  --dir "$asset_downloads"
+
+(
+  set -e
+  cd "$asset_downloads"
+  sha256sum --check unigmr-data-SHA256SUMS
+  for archive in unigmr-data-*.tar.zst; do
+    tar --zstd -xf "$archive" -C "$UNIGMR_ASSETS"
+  done
+)
+```
+
+Download the `checkpoints/` directory from Google Drive into `UNIGMR_ASSETS`, retaining the subdirectories. The Drive folder includes `checkpoints.csv` and `SHA256SUMS`. The verification command checks every checkpoint and feature against the paper manifests. Archive replay commands also use the `recorded/` and `evidence/` inputs in the local companion bundle. [Paper checkpoints on Google Drive](https://drive.google.com/drive/folders/15Iox_5rA0TY_BsLzvHNmkcw8LQNW_nGM)
+
+```bash
+./reproduce.sh verify --sha256
+./reproduce.sh infer --backbone moment_detr --method unigmr \
+  --split test_standard test_full --device cuda:0
+```
+
 ## Eight DETR backbones
 
 ```bash
