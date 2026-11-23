@@ -23,9 +23,30 @@ case "${1:-help}" in
     continue-baseline) shift; exec "$python_bin" "$repo/repro/continue_baseline.py" "$@" ;;
     operating-points) shift; exec "$python_bin" "$repo/repro/operating_points.py" "$@" ;;
     fusion) shift; exec "$python_bin" "$repo/repro/fusion.py" "$@" ;;
+    qvm2)
+        shift
+        action="${1:-help}"
+        case "$action" in
+            prepare) entry=prepare_data.py ;;
+            features) entry=features.py ;;
+            train) entry=pipeline.py ;;
+            stage1) entry=run_stage1.py ;;
+            stage2) entry=run_stage2_geq.py ;;
+            test) entry=checkpoint_test.py ;;
+            summarize) entry=evaluate_and_summarize.py ;;
+            rotation-prepare) entry=rotation/prepare.py ;;
+            rotation-eval) entry=rotation/evaluate.py ;;
+            help|-h|--help)
+                printf '%s\n' 'Usage: reproduce.sh qvm2 {prepare|features|train|stage1|stage2|test|summarize|rotation-prepare|rotation-eval} [arguments]'
+                exit 0 ;;
+            *) printf 'Unknown QV-M²-GMR command: %s\n' "$action" >&2; exit 2 ;;
+        esac
+        shift
+        exec "$python_bin" "$repo/repro/qvm2/$entry" "$@"
+        ;;
     mllm) shift; exec "$python_bin" "$repo/repro/mllm.py" "$@" ;;
     help|-h|--help)
-        printf '%s\n' 'Usage: reproduce.sh {report|verify|features|appendix-fusion|final-tables|threshold-curves|flashvtg|latency|infer|train|continue-baseline|operating-points|fusion|mllm} [arguments]'
+        printf '%s\n' 'Usage: reproduce.sh {report|verify|features|appendix-fusion|final-tables|threshold-curves|flashvtg|latency|infer|train|continue-baseline|operating-points|fusion|mllm|qvm2} [arguments]'
         ;;
     *) printf 'Unknown command: %s\n' "$1" >&2; exit 2 ;;
 esac

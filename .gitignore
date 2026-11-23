@@ -27,3 +27,6 @@ runs/
 /external/
 /.runtime/
 /inputs/
+/qvm2-work/
+/checkpoint_backups/
+/rotation20/

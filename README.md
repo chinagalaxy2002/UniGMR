@@ -6,7 +6,7 @@
 
 Locate every relevant moment in a video and reject queries whose events never occur.
 
-[Results](#paper-results) · [Environment](#environment) · [Data and features](#data-and-feature-extraction) · [Training](#training) · [Testing](#checkpoint-inference-and-testing) · [Script index](#script-index)
+[Results](#paper-results) · [Environment](#environment) · [Data and features](#data-and-feature-extraction) · [Training](#training) · [Testing](#checkpoint-inference-and-testing) · [Script index](#script-index) · [QV-M²-GMR](#qv-m²-gmr)
 
 <img src="assets/fig2_unigmr_framework.png" width="900" alt="UniGMR architecture showing DMMA, a frozen localization backbone with GEQ, and calibrated local-global fusion">
 
@@ -18,6 +18,12 @@ Locate every relevant moment in a video and reject queries whose events never oc
 2. **Global Event Query (GEQ)** learns a global presence score over text and multi-layer encoder memories while Stage 1 stays frozen. Non-negative fusion combines the global and local logits using Standard validation queries.
 
 [DMMA implementation](src/soccergmr/modules/interlayer_bind.py) · [GEQ implementation](src/soccergmr/geq.py) · [Published fusion parameters](fusion/)
+
+## QV-M²-GMR
+
+The same repository also supports the QV-M²-GMR extended evaluation. Use `./reproduce.sh qvm2` to rebuild the splits from public annotations, prepare CLIP text features, and train or test Baseline, DMMA, and frozen GEQ across all eight backbones. The QV experiments use their own work directory.
+
+[QV-M²-GMR reproduction](docs/qvm2.md) · [Data and feature preparation](docs/qvm2_data.md) · [Twenty-split analysis](docs/qvm2_rotation.md)
 
 ## Paper results
 

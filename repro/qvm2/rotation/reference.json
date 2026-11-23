@@ -1,0 +1,152 @@
+{
+  "manifest": {
+    "pools": {
+      "id": 349,
+      "ood": 8780
+    },
+    "unique": 3386,
+    "sets": [
+      {
+        "file": "sets/test_01.jsonl",
+        "seed": 2026112300,
+        "id": 320,
+        "ood": 0,
+        "sha256": "1fe656d74353d4298d5b65dcb1f033362c9a4db720b3e109056bf404cef1deea"
+      },
+      {
+        "file": "sets/test_02.jsonl",
+        "seed": 2026112301,
+        "id": 320,
+        "ood": 0,
+        "sha256": "9817bb14267488d868d1b80b2fa6a643f30ef60ee19f42baee743a3beff5fe74"
+      },
+      {
+        "file": "sets/test_03.jsonl",
+        "seed": 2026112302,
+        "id": 320,
+        "ood": 0,
+        "sha256": "5357f3780f092a7dfbdaf75220bdc2387fc0c5b6174cf79ee71b6de1a6d59cb7"
+      },
+      {
+        "file": "sets/test_04.jsonl",
+        "seed": 2026112303,
+        "id": 320,
+        "ood": 0,
+        "sha256": "8aee2fcba39091cba29696d7964b0d3fd1ea328faad5bba8da5b36e6370fcfb1"
+      },
+      {
+        "file": "sets/test_05.jsonl",
+        "seed": 2026112304,
+        "id": 240,
+        "ood": 80,
+        "sha256": "604dd070b3e59303e21e0631aff671f0d167793dd6de9fb6a2feff992f050f71"
+      },
+      {
+        "file": "sets/test_06.jsonl",
+        "seed": 2026112305,
+        "id": 240,
+        "ood": 80,
+        "sha256": "8fb8dca15cd0bb78b76114412b4535868c56cfeda52af1587ab36952ef281124"
+      },
+      {
+        "file": "sets/test_07.jsonl",
+        "seed": 2026112306,
+        "id": 240,
+        "ood": 80,
+        "sha256": "e91c8853ba10037f530ba07c7d3ec17e5fd780937935a90a276454263fc96b49"
+      },
+      {
+        "file": "sets/test_08.jsonl",
+        "seed": 2026112307,
+        "id": 240,
+        "ood": 80,
+        "sha256": "373fdb33e0022b0093df738541ae3f53a34f6e8070238a3fcb4c75b0dfa899e3"
+      },
+      {
+        "file": "sets/test_09.jsonl",
+        "seed": 2026112308,
+        "id": 160,
+        "ood": 160,
+        "sha256": "40f1b33206084a93e15f70890e1eb5bcffaee27c105a01eed55a6086a5594bc6"
+      },
+      {
+        "file": "sets/test_10.jsonl",
+        "seed": 2026112309,
+        "id": 160,
+        "ood": 160,
+        "sha256": "eb09e4325b9ef9298bab24e7783abe80fd14ca0c18af792df7842ee24e7a2cdd"
+      },
+      {
+        "file": "sets/test_11.jsonl",
+        "seed": 2026112310,
+        "id": 160,
+        "ood": 160,
+        "sha256": "e4a0414e9ffe93a33d853d0aaeb4139cd7ba65bfccc50b89c426f3eb73827e47"
+      },
+      {
+        "file": "sets/test_12.jsonl",
+        "seed": 2026112311,
+        "id": 160,
+        "ood": 160,
+        "sha256": "72f82e42cfe58fcf88a665da64947c0424e4bb4ae00b29d5cabdbf2b07ea54e3"
+      },
+      {
+        "file": "sets/test_13.jsonl",
+        "seed": 2026112312,
+        "id": 80,
+        "ood": 240,
+        "sha256": "1a888a2d91c81e3a334fc0eb18dcee1fa30a5670d46f0ac1d65b37cdc585929c"
+      },
+      {
+        "file": "sets/test_14.jsonl",
+        "seed": 2026112313,
+        "id": 80,
+        "ood": 240,
+        "sha256": "ad4165bfd41cb48f3378c184e7043cd2512675520eae8598eef05f9dfceb6dac"
+      },
+      {
+        "file": "sets/test_15.jsonl",
+        "seed": 2026112314,
+        "id": 80,
+        "ood": 240,
+        "sha256": "28e6c45d06297a8341c60dfeabe9e1a59e0e4bf72b323b13389e879e91d7a742"
+      },
+      {
+        "file": "sets/test_16.jsonl",
+        "seed": 2026112315,
+        "id": 80,
+        "ood": 240,
+        "sha256": "71098dd41e628683609b27ca33176c7060288b296c1ec492be0ebe06e3081de6"
+      },
+      {
+        "file": "sets/test_17.jsonl",
+        "seed": 2026112316,
+        "id": 0,
+        "ood": 320,
+        "sha256": "39fcf8f9faf7c577f7aedd319f06fbc4e6fd6d46257a9bce313d0593cb80d154"
+      },
+      {
+        "file": "sets/test_18.jsonl",
+        "seed": 2026112317,
+        "id": 0,
+        "ood": 320,
+        "sha256": "530686585eddf1c21deac38b891bbc1acd45696052ce916b5bfbcde51e4ead76"
+      },
+      {
+        "file": "sets/test_19.jsonl",
+        "seed": 2026112318,
+        "id": 0,
+        "ood": 320,
+        "sha256": "727c5acb0f6301c7dcd77f54f3a037db56e988931d85eb66bac5cd6d562ff558"
+      },
+      {
+        "file": "sets/test_20.jsonl",
+        "seed": 2026112319,
+        "id": 0,
+        "ood": 320,
+        "sha256": "13f608ec5decad31c31db7d2381eecd5894baf40a43f2e0d3cd63f89ae1deb17"
+      }
+    ]
+  },
+  "union_sha256": "c1d99ec5e2c6338bf337daad118140d39e74e249e4a5a39f7b39b29e70fbd1b9"
+}
