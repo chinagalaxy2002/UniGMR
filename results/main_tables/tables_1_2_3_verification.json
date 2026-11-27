@@ -1,0 +1,20 @@
+{
+  "table1": {
+    "checked": 270,
+    "passed": true,
+    "max_diff": 0.0,
+    "mismatches": []
+  },
+  "table3": {
+    "checked": 36,
+    "passed": true,
+    "max_diff": 0.01,
+    "mismatches": []
+  },
+  "table2": {
+    "checked": 32,
+    "passed": true,
+    "max_diff": 0.0,
+    "mismatches": []
+  }
+}

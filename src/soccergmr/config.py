@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[2]
 DEFAULT_PROTOCOL = dict(seed=2023, batch_size=8, eval_batch_size=8, accumulation=1,
     workers=2, max_epochs=200, patience=20, validation_every=1,
     learning_rate=3e-5, weight_decay=1e-4, gradient_clip=0.1,
-    geq_max_epochs=200, geq_patience=10, geq_lr_native=1e-5, geq_lr_head=3e-5,
+    geq_max_epochs=200, geq_patience=20, geq_lr_native=1e-5, geq_lr_head=3e-5,
     thresholds=[0.4, 0.5, 0.6], amp=False)
 
 

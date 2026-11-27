@@ -1,0 +1,163 @@
+{
+  "table": "Table 4 (QV-M2-GMR, 17 video-disjoint splits)",
+  "fusion_weights": {
+    "moment_detr": {
+      "C": 0.01,
+      "w_dmma": 0.2635612278721115,
+      "w_geq": 0.08163383115999255,
+      "intercept": 0.35554477202613616
+    },
+    "cg_detr": {
+      "C": 0.01,
+      "w_dmma": 0.25543410390324944,
+      "w_geq": 0.04470616650077101,
+      "intercept": 0.5423765775770879
+    },
+    "sim_detr": {
+      "C": 0.01,
+      "w_dmma": 0.25174435216790136,
+      "w_geq": 0.06327887040968048,
+      "intercept": 0.899353914275004
+    }
+  },
+  "rows": [
+    {
+      "backbone": "moment_detr",
+      "display": "M-DETR",
+      "method": "Baseline",
+      "mAP": 16.08,
+      "Multi.AP": 12.61,
+      "AUROC": 94.33,
+      "R85_G1": 51.85,
+      "R90_G1": 49.8,
+      "G_AUC": 47.18
+    },
+    {
+      "backbone": "moment_detr",
+      "display": "M-DETR",
+      "method": "+ DMMA",
+      "mAP": 16.81,
+      "Multi.AP": 13.03,
+      "AUROC": 94.82,
+      "R85_G1": 51.64,
+      "R90_G1": 49.86,
+      "G_AUC": 47.43
+    },
+    {
+      "backbone": "moment_detr",
+      "display": "M-DETR",
+      "method": "UniGMR",
+      "mAP": 16.81,
+      "Multi.AP": 13.03,
+      "AUROC": 94.89,
+      "R85_G1": 52.13,
+      "R90_G1": 50.96,
+      "G_AUC": 47.79
+    },
+    {
+      "backbone": "cg_detr",
+      "display": "CG",
+      "method": "Baseline",
+      "mAP": 28.33,
+      "Multi.AP": 24.7,
+      "AUROC": 95.24,
+      "R85_G1": 55.26,
+      "R90_G1": 54.2,
+      "G_AUC": 50.98
+    },
+    {
+      "backbone": "cg_detr",
+      "display": "CG",
+      "method": "+ DMMA",
+      "mAP": 28.73,
+      "Multi.AP": 24.7,
+      "AUROC": 94.47,
+      "R85_G1": 56.25,
+      "R90_G1": 55.32,
+      "G_AUC": 51.9
+    },
+    {
+      "backbone": "cg_detr",
+      "display": "CG",
+      "method": "UniGMR",
+      "mAP": 28.73,
+      "Multi.AP": 24.7,
+      "AUROC": 94.58,
+      "R85_G1": 56.65,
+      "R90_G1": 55.72,
+      "G_AUC": 52.17
+    },
+    {
+      "backbone": "sim_detr",
+      "display": "Sim",
+      "method": "Baseline",
+      "mAP": 31.66,
+      "Multi.AP": 27.91,
+      "AUROC": 95.04,
+      "R85_G1": 57.27,
+      "R90_G1": 56.36,
+      "G_AUC": 53.09
+    },
+    {
+      "backbone": "sim_detr",
+      "display": "Sim",
+      "method": "+ DMMA",
+      "mAP": 33.37,
+      "Multi.AP": 28.32,
+      "AUROC": 96.12,
+      "R85_G1": 58.21,
+      "R90_G1": 57.18,
+      "G_AUC": 54.63
+    },
+    {
+      "backbone": "sim_detr",
+      "display": "Sim",
+      "method": "UniGMR",
+      "mAP": 33.37,
+      "Multi.AP": 28.32,
+      "AUROC": 96.13,
+      "R85_G1": 58.0,
+      "R90_G1": 57.55,
+      "G_AUC": 54.61
+    },
+    {
+      "backbone": "macro",
+      "display": "3-Backbone Macro",
+      "method": "Baseline",
+      "mAP": 25.36,
+      "Multi.AP": 21.74,
+      "AUROC": 94.87,
+      "R85_G1": 54.79,
+      "R90_G1": 53.45,
+      "G_AUC": 50.42
+    },
+    {
+      "backbone": "macro",
+      "display": "3-Backbone Macro",
+      "method": "+ DMMA",
+      "mAP": 26.3,
+      "Multi.AP": 22.02,
+      "AUROC": 95.14,
+      "R85_G1": 55.37,
+      "R90_G1": 54.12,
+      "G_AUC": 51.32
+    },
+    {
+      "backbone": "macro",
+      "display": "3-Backbone Macro",
+      "method": "UniGMR",
+      "mAP": 26.3,
+      "Multi.AP": 22.02,
+      "AUROC": 95.2,
+      "R85_G1": 55.59,
+      "R90_G1": 54.74,
+      "G_AUC": 51.52
+    }
+  ],
+  "verification": {
+    "checked": 30,
+    "passed": true,
+    "max_diff": 0.0,
+    "mismatches": []
+  }
+}

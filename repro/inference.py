@@ -10,13 +10,17 @@ from common import (
 )
 
 
-def load_model(entry, config, device):
+def load_model(entry, config, device, method=None):
     import torch
     from soccergmr.backbones.registry import build, get_spec
     from soccergmr.geq import GEQFull
 
     base, _ = build(config, device)
     saved = torch.load(asset(entry["base"]), map_location="cpu", weights_only=False)
+    if method == "joint-ft":
+        wrapped = GEQFull(base, get_spec(entry["backbone"])).to(device)
+        wrapped.load_state_dict(saved["model"], strict=True)
+        return wrapped.eval()
     base.load_state_dict(saved["model"], strict=True)
     if entry["head"]:
         wrapped = GEQFull(base, get_spec(entry["backbone"])).to(device)
@@ -55,7 +59,7 @@ def evaluate_batches(model, config, split, method, limit, device, legacy_grid=Fa
             localization = outputs.get("native_output", outputs)
             rows = exporter(localization, metas)
             continuous = native_export(localization, metas)
-            if method in ("baseline-geq", "dmma-geq", "unigmr"):
+            if method in ("baseline-geq", "dmma-geq", "unigmr", "joint-ft"):
                 scores = outputs["geq_logit"].reshape(-1).sigmoid().cpu().numpy()
                 if method == "unigmr" and not fit_fusion:
                     fusion = read(ROOT / f"fusion/{backbone}.json")
@@ -90,7 +94,7 @@ def main():
     method = args.method
     entry = table_entry(method.removeprefix("abc-"), args.backbone)
     custom = args.stage1_checkpoint is not None
-    fits_custom_fusion = custom and method == "unigmr"
+    fits_custom_fusion = (custom and method == "unigmr") or (method == "joint-ft")
     needs_head = method in ("baseline-geq", "dmma-geq", "unigmr")
     if args.geq_checkpoint and (not custom or not needs_head):
         parser.error("--geq-checkpoint requires a matching --stage1-checkpoint and a GEQ method")
@@ -100,7 +104,7 @@ def main():
         parser.error("Custom checkpoints require a dedicated --output directory")
     if fits_custom_fusion and args.limit is not None:
         parser.error("Custom fusion requires the full validation split")
-    setup_sources(None if method == "baseline-geq" else entry["base"])
+    setup_sources(None if method in ("baseline-geq", "joint-ft") else entry["base"])
     import numpy as np
     import torch
     if not hasattr(np, "trapezoid"):
@@ -124,7 +128,7 @@ def main():
     if method.startswith("abc-") and not config["architecture"].get("abc_active_modules"):
         config["architecture"]["abc_active_modules"] = method.removeprefix("abc-")
     seed_all(config["protocol"]["seed"])
-    model = load_model(entry, config, args.device)
+    model = load_model(entry, config, args.device, method=method)
     run_name = method
     if args.legacy_grid:
         run_name += "-legacy-grid"

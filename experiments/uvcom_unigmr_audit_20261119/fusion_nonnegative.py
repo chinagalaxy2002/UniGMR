@@ -28,23 +28,32 @@ C = 0.01
 SPLITS = ("test_standard", "test_full", "verbose")
 
 
-def bounded_fit(features, target):
+def bounded_fit(features, target, c=C):
     y = target.astype(float)
 
     def objective(parameters):
         weights, intercept = parameters[:2], parameters[2]
         logit = features @ weights + intercept
         residual = expit(logit) - y
-        loss = np.sum(np.logaddexp(0, logit) - y * logit) + weights @ weights / (2 * C)
-        gradient = np.r_[features.T @ residual + weights / C, residual.sum()]
+        loss = np.sum(np.logaddexp(0, logit) - y * logit) + weights @ weights / (2 * c)
+        gradient = np.r_[features.T @ residual + weights / c, residual.sum()]
         return loss, gradient
 
-    result = minimize(objective, np.zeros(3), method="L-BFGS-B", jac=True,
-                      bounds=[(0, None), (0, None), (None, None)],
-                      options={"ftol": 1e-14, "gtol": 1e-9})
-    if not result.success or not np.isfinite(result.x).all() or np.any(result.x[:2] < 0):
-        raise RuntimeError(f"Nonnegative fusion did not converge: {result.message}")
-    return result.x
+    bounds = [(0, None), (0, None), (None, None)]
+    last_msg = ""
+    for method, opts in (
+        ("L-BFGS-B", {"ftol": 1e-14, "gtol": 1e-9}),
+        ("L-BFGS-B", {"ftol": 1e-10, "gtol": 1e-6}),
+        ("L-BFGS-B", {"ftol": 1e-8, "gtol": 1e-4}),
+        ("SLSQP", {"ftol": 1e-10, "maxiter": 500}),
+    ):
+        result = minimize(objective, np.zeros(3), method=method, jac=True, bounds=bounds, options=opts)
+        if result.success and np.isfinite(result.x).all():
+            x = result.x.copy()
+            x[:2] = np.maximum(x[:2], 0.0)
+            return x
+        last_msg = str(result.message)
+    raise RuntimeError(f"Nonnegative fusion did not converge: {last_msg}")
 
 
 def load_pair(archive, labels, backbone, split):

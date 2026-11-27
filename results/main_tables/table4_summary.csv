@@ -1,0 +1,13 @@
+backbone,display,method,mAP,Multi.AP,AUROC,R85_G1,R90_G1,G_AUC
+moment_detr,M-DETR,Baseline,16.08,12.61,94.33,51.85,49.8,47.18
+moment_detr,M-DETR,+ DMMA,16.81,13.03,94.82,51.64,49.86,47.43
+moment_detr,M-DETR,UniGMR,16.81,13.03,94.89,52.13,50.96,47.79
+cg_detr,CG,Baseline,28.33,24.7,95.24,55.26,54.2,50.98
+cg_detr,CG,+ DMMA,28.73,24.7,94.47,56.25,55.32,51.9
+cg_detr,CG,UniGMR,28.73,24.7,94.58,56.65,55.72,52.17
+sim_detr,Sim,Baseline,31.66,27.91,95.04,57.27,56.36,53.09
+sim_detr,Sim,+ DMMA,33.37,28.32,96.12,58.21,57.18,54.63
+sim_detr,Sim,UniGMR,33.37,28.32,96.13,58.0,57.55,54.61
+macro,3-Backbone Macro,Baseline,25.36,21.74,94.87,54.79,53.45,50.42
+macro,3-Backbone Macro,+ DMMA,26.3,22.02,95.14,55.37,54.12,51.32
+macro,3-Backbone Macro,UniGMR,26.3,22.02,95.2,55.59,54.74,51.52

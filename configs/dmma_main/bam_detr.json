@@ -29,7 +29,7 @@
     "weight_decay": 0.0001,
     "gradient_clip": 0.1,
     "geq_max_epochs": 200,
-    "geq_patience": 10,
+    "geq_patience": 20,
     "geq_lr_native": 1e-05,
     "geq_lr_head": 3e-05,
     "thresholds": [

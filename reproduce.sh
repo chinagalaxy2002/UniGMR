@@ -11,6 +11,7 @@ fi
 export PYTHONDONTWRITEBYTECODE=1
 case "${1:-help}" in
     report) shift; exec "$python_bin" "$repo/repro/report.py" "$@" ;;
+    main-tables) shift; exec "$python_bin" "$repo/repro/main_tables.py" "$@" ;;
     features) shift; exec "$python_bin" "$repo/repro/features.py" "$@" ;;
     verify) shift; exec "$python_bin" "$repo/repro/verify.py" "$@" ;;
     appendix-fusion) shift; exec "$python_bin" "$repo/repro/appendix_fusion.py" "$@" ;;
@@ -33,11 +34,12 @@ case "${1:-help}" in
             stage1) entry=run_stage1.py ;;
             stage2) entry=run_stage2_geq.py ;;
             test) entry=checkpoint_test.py ;;
+            table4) entry=eval_table4.py ;;
             summarize) entry=evaluate_and_summarize.py ;;
             rotation-prepare) entry=rotation/prepare.py ;;
             rotation-eval) entry=rotation/evaluate.py ;;
             help|-h|--help)
-                printf '%s\n' 'Usage: reproduce.sh qvm2 {prepare|features|train|stage1|stage2|test|summarize|rotation-prepare|rotation-eval} [arguments]'
+                printf '%s\n' 'Usage: reproduce.sh qvm2 {prepare|features|train|stage1|stage2|test|table4|summarize|rotation-prepare|rotation-eval} [arguments]'
                 exit 0 ;;
             *) printf 'Unknown QV-M²-GMR command: %s\n' "$action" >&2; exit 2 ;;
         esac
@@ -46,7 +48,7 @@ case "${1:-help}" in
         ;;
     mllm) shift; exec "$python_bin" "$repo/repro/mllm.py" "$@" ;;
     help|-h|--help)
-        printf '%s\n' 'Usage: reproduce.sh {report|verify|features|appendix-fusion|final-tables|threshold-curves|flashvtg|latency|infer|train|continue-baseline|operating-points|fusion|mllm|qvm2} [arguments]'
+        printf '%s\n' 'Usage: reproduce.sh {main-tables|report|verify|features|appendix-fusion|final-tables|threshold-curves|flashvtg|latency|infer|train|continue-baseline|operating-points|fusion|mllm|qvm2} [arguments]'
         ;;
     *) printf 'Unknown command: %s\n' "$1" >&2; exit 2 ;;
 esac

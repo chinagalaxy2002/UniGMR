@@ -27,6 +27,7 @@ METHODS = {
     "baseline-geq": "+ GEQ (AUROC)",
     "dmma": "+ DMMA (main)",
     "dmma-geq": "+ DMMA + GEQ (Replace)",
+    "joint-ft": "UniGMR (Joint FT)",
     "unigmr": "UniGMR",
 }
 MASKS = ("none", "A", "B", "C", "BC", "AC", "AB", "ABC")
@@ -141,8 +142,14 @@ def trained_model_config(path, backbone, method):
     import torch
 
     saved = torch.load(path, map_location="cpu", weights_only=False)
-    config = saved.get("config", {})
+    config = dict(saved.get("config", {}))
     family = "baseline" if method.startswith("baseline") else "e9"
-    if saved.get("stage") != "gmr" or config.get("backbone") != backbone or config.get("_method") != family:
+    saved_method = config.get("_method")
+    if saved_method is None:
+        config["_method"] = family
+        saved_method = family
+    if saved.get("stage") != "gmr" or config.get("backbone") != backbone or saved_method != family:
         raise ValueError(f"Expected a trained {backbone}/{family} Stage-1 checkpoint: {path}")
+    config["architecture"]["use_query_cgp"] = False
+    config["protocol"]["workers"] = 0
     return configure_data(config, "val")

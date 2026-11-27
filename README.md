@@ -4,288 +4,394 @@
 
 **Unified Existence Decoupling and Query Decollapsing for Generalized Moment Retrieval**
 
-Locate every relevant moment in a video and reject queries whose events never occur.
+*End-to-End Reproduction Guide for Main-Paper Tables (Tables 1–5, Pages 1–6 of `UniGMR_ICME2027.pdf`)*
 
-[Results](#paper-results) · [Environment](#environment) · [Data and features](#data-and-feature-extraction) · [Training](#training) · [Testing](#checkpoint-inference-and-testing) · [Script index](#script-index) · [QV-M²-GMR](#qv-m²-gmr)
+[1. Environment](#1-environment-setup) · [2. Datasets & Checkpoints](#2-datasets-and-checkpoints-download) · [3. Quick Verify & Reproduce](#3-verify-and-reproduce-tables-1–5) · [Table 1](#table-1-soccer-gmr-8-backbone-main-comparison) · [Table 2](#table-2-stage-1-dmma-component-ablation) · [Table 3](#table-3-stage-2-geq-fusion-and-joint-ft-ablation) · [Table 4](#table-4-open-domain-qv-m²-gmr-17-splits) · [Table 5](#table-5-efficiency-and-accuracy-vs-video-mllms-and-flashvtg-gmr) · [Script Index](#script-index)
 
-<img src="assets/fig2_unigmr_framework.png" width="900" alt="UniGMR architecture showing DMMA, a frozen localization backbone with GEQ, and calibrated local-global fusion">
+<img src="assets/fig2_unigmr_framework.png" width="900" alt="UniGMR architecture showing Stage-1 DMMA, frozen Stage-2 GEQ, and local-global fusion">
 
 </div>
 
-## Method
+## Overview
 
-1. **Decollapsing Multi-Moment Adapter (DMMA)** diversifies decoder slots before proposal generation. Stage 1 outputs continuous temporal proposals and a local event-presence score.
-2. **Global Event Query (GEQ)** learns a global presence score over text and multi-layer encoder memories while Stage 1 stays frozen. Non-negative fusion combines the global and local logits using Standard validation queries.
+**UniGMR** is a lightweight two-stage plug-in framework for Generalized Moment Retrieval (GMR) across null-set ($n^*{=}0$), single-moment ($n^*{=}1$), and multi-moment ($n^*{>}1$) queries:
 
-[DMMA implementation](src/soccergmr/modules/interlayer_bind.py) · [GEQ implementation](src/soccergmr/geq.py) · [Published fusion parameters](fusion/)
+1. **Stage 1 — Decollapsing Multi-Moment Adapter (DMMA)** ([interlayer_bind.py](src/soccergmr/modules/interlayer_bind.py)): inserted at the first decoder interlayer boundary ($H^{(1)} \mapsto \widetilde{H}^{(1)}$), combining foreground-anchored query-aware temporal re-binding (**RTR / $\mathcal{L}_{\text{bind}}$**), dominant-query regularization (**DQR**), and gradient-isolated slot differentiation (**GSD**).
+2. **Stage 2 — Decoupled Global Event Query (GEQ) & Local–Global Fusion** ([geq.py](src/soccergmr/geq.py), [fusion/](fusion/)): strictly freezes Stage 1 to guarantee zero localization degradation, trains a progressive global presence query over text tokens and multi-layer encoder memories, and fuses global and local existence logits via validation-fitted non-negative $L_2$ logistic regression ($C=0.01$, $w_{\text{dmma}}, w_{\text{geq}} \ge 0$).
 
-## QV-M²-GMR
+All **110 archived main-paper checkpoints** are strictly validation-selected (`test_used = False`), and every discriminative metric in **Tables 1–5** is verified by live inference directly from the packaged checkpoints (**386 / 386 cells PASS**).
 
-The same repository also supports the QV-M²-GMR extended evaluation. Use `./reproduce.sh qvm2` to rebuild the splits from public annotations, prepare CLIP text features, and train or test Baseline, DMMA, and frozen GEQ across all eight backbones. The QV experiments use their own work directory.
+---
 
-[QV-M²-GMR reproduction](docs/qvm2.md) · [Data and feature preparation](docs/qvm2_data.md) · [Twenty-split analysis](docs/qvm2_rotation.md)
+## 1. Environment Setup
 
-## Paper results
-
-Eight-backbone macro averages in percent. R85 uses a validation threshold targeting at least 85% positive recall. Standard has 1,036 test queries and Full-Decodable has 2,970.
-
-| Split | Method | mAP ↑ | AUROC ↑ | R85 G-mIoU@1 ↑ | Cal. G-mIoU@1 AUC ↑ |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Standard | Baseline | 15.82 | 75.28 | 26.89 | 35.66 |
-| Standard | + DMMA | **18.64** | 76.27 | 29.97 | 37.18 |
-| Standard | **UniGMR** | **18.64** | **76.77** | **31.35** | **37.24** |
-| Full-Decodable | Baseline | 14.22 | 80.17 | 26.08 | 34.04 |
-| Full-Decodable | + DMMA | **16.83** | 79.71 | 29.70 | 35.77 |
-| Full-Decodable | **UniGMR** | **16.83** | **81.51** | **30.98** | **35.93** |
-
-DMMA raises multi-target mAP from **16.43 to 20.26** on Standard and from **12.99 to 16.00** on Full-Decodable. UniGMR preserves those localization scores. With FlashVTG-GMR, Stage 2 raises Full-Decodable AUROC from **82.39 to 82.54** while mAP stays at **21.85**.
-
-[Full results report](results/REPORT.md) · [Final paper tables](results/tables/) · [Checkpoint and table mapping](results/table_methods.csv)
-
-## Environment
-
-The reference bundle targets Linux x86_64 with Python 3.10, PyTorch 2.6, torchvision 0.21 and CUDA 12.4. Training and GPU timing require a compatible NVIDIA driver. Install from the root of the local delivery directory.
+The reference environment targets Linux `x86_64`, Python `3.10`, PyTorch `2.6`, torchvision `0.21`, and CUDA `12.4`.
 
 ```bash
+git clone -b main-tables-reproduction https://github.com/chinagalaxy2002/UniGMR.git
+cd UniGMR
+
+# Fresh GitHub clone (installs pinned versions into .venv):
+./setup_environment.sh --online
+# Or from a local offline delivery bundle containing .runtime/:
 ./setup_environment.sh --offline
-./reproduce.sh verify --sha256
-./reproduce.sh report
 ```
 
-For a public GitHub clone, use `./setup_environment.sh --online` with Python 3.10. The offline delivery includes the Python runtime, dependency wheels, feature encoders and FFmpeg under `.runtime/`. `reproduce.sh` uses `.venv/bin/python` automatically. To use an existing environment, set `SOCCERGMR_PYTHON` to its Python executable.
+- `reproduce.sh` automatically uses `.venv/bin/python`. To use an existing Python environment instead, set `export SOCCERGMR_PYTHON=/path/to/python`.
+- Installing `gdown` (`pip install gdown`) or `rclone` plus `zstd` (`apt install zstd` or `conda install zstd`) enables command-line downloads and extraction below.
+- See [environment/README.md](environment/README.md) and [environment/requirements-linux-x86_64-cu124.lock](environment/requirements-linux-x86_64-cu124.lock) for exact package pins.
 
-[Installer](setup_environment.sh) · [Environment guide](environment/README.md) · [Pinned environment](environment/requirements-linux-x86_64-cu124.lock) · [PyTorch installation reference](https://docs.pytorch.org/get-started/previous-versions/)
+---
 
-## Data and feature extraction
+## 2. Datasets and Checkpoints Download
 
-### Use the prepared paper inputs
-
-The delivery root is the default `UNIGMR_ASSETS`. Set that variable to point a GitHub clone to a separately prepared asset bundle.
-
-```text
-UNIGMR_ASSETS/
-├── checkpoints/                           # Stage 1, GEQ, ablation and FlashVTG weights
-├── data/
-│   ├── labels/                            # Standard train/val/test, Full-Decodable test and four styles
-│   ├── SoccerGMR_release_data_20261113/    # CLIP, SlowFast and text arrays
-│   └── query_style_text_features/         # Style-specific text with shared Standard video arrays
-├── evidence/                              # Fusion inputs and provenance
-└── recorded/                              # Archived predictions for exact replays
-```
-
-Keep the code checkout and asset root separate when you do not want large model and feature files inside the Git checkout. The asset tree mirrors the paths in `results/checkpoints.csv` and `results/data_splits.csv`; preserve these directory names when downloading or copying files. Extract each GitHub data archive at the asset root, then copy the Drive `checkpoints/` tree there. `recorded/` and `evidence/` are included in the full local delivery for archived analysis commands.
-
-For raw-video feature extraction, arrange your inputs like this before running `features prepare`. Keep the benchmark video IDs in filenames so each label's `vid` resolves to the matching clip. The feature script writes its own manifests, filtered labels, and sharded outputs under the `--output` directory.
-
-```text
-inputs/
-├── Full/
-│   ├── train.jsonl
-│   ├── val.jsonl
-│   └── test.jsonl
-└── videos/
-    ├── WC2022-GMR/<video_id>.<mp4|mkv|...>
-    ├── SportsMoments-GMR/<video_id>.<mp4|mkv|...>
-    └── SoccerReplay-GMR/<video_id>.<mp4|mkv|...>
-
-runs/features_full/                    # Created by the extraction commands
-├── labels/{train,val,test}.jsonl
-├── clip/<video_id>.npz
-├── slowfast/<video_id>.npz
-├── clip_text/qid<id>.npz
-└── .extraction/                       # Shard manifests and verification record
-```
-
-The bundled features let you reproduce the reported training and inference without raw video. Raw videos are only needed to regenerate video features. Follow [the feature guide](docs/features.md) for the required source annotations, encoder files, preprocessing and extraction checks.
+All large assets (Soccer-GMR features, QV-M²-GMR features, 110 checkpoints, and archived 4B Video MLLM shards) extract into a single asset root `UNIGMR_ASSETS` (which defaults to the repository root if unset).
 
 ```bash
-# Set this for a separate checkout using the prepared asset bundle.
-export UNIGMR_ASSETS=/absolute/path/to/UniGMR-assets
-./reproduce.sh verify --sha256
+export UNIGMR_ASSETS="$PWD"          # or any separate directory outside the git checkout
+DOWNLOAD_DIR="$PWD/../unigmr_downloads"
+mkdir -p "$UNIGMR_ASSETS" "$DOWNLOAD_DIR"
 ```
 
-Download the paper-matched labels and features from GitHub Releases. Add the `checkpoints/` directory from Google Drive to the same asset root. Drive downloads use the folder's access permissions.
+### 2.1 Asset Sources Summary
 
-[Paper labels and features](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2) · [92 paper checkpoints](https://drive.google.com/drive/folders/15Iox_5rA0TY_BsLzvHNmkcw8LQNW_nGM) · [Download and verification commands](docs/reproduction.md#download-paper-assets) · [Checkpoint hashes](results/checkpoints.csv) · [Split hashes](results/data_splits.csv)
+| Asset Package | Covers | Hosting & Link |
+| :--- | :--- | :--- |
+| **Soccer-GMR Labels & Features** (`unigmr-data-*.tar.zst`, ~2.05 GB) | Tables 1, 2, 3, 5 (Standard, Full-Decodable, query styles & labels) | [GitHub Release `icme-reproduction-20261121.2`](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2) |
+| **Main-Paper Checkpoints + QV-M²-GMR Table 4 Eval + Table 5 MLLM Shards** (7.1 GB, 4 archives) | Tables 1–5 (all 110 checkpoints, Table 4 17-split eval data, Table 5 MLLM shards) | [Google Drive: `UniGMR_MainPaper_Reproduction_20261127`](https://drive.google.com/drive/folders/1_vwUpJVhe_f5A3EokSboMO8ZDDa9Na3A) |
+| **QV-M²-GMR Full Training Dataset & 12,562-Clip Feature Bank** (~6.1 GB, optional for retraining) | Table 4 full Stage-1/Stage-2 training from scratch | [Google Drive: `UniGMR_QVM2_GMR_Dataset_20261124`](https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS) |
 
-### Extract Full-Decodable features from raw videos
-
-Place the Full label JSONLs in `inputs/Full` and the corresponding raw clip files under `inputs/videos`. Filenames must match the video ID stem in the labels. The extraction script applies the paper's 16 recorded video exclusions, keeps positive and negative queries, and writes to a fresh output directory. The paper trained on the prepared Standard features and evaluated on newly extracted Full-Decodable features.
-
-```bash
-./reproduce.sh features prepare --labels-dir inputs/Full --video-root inputs/videos \
-  --output runs/features_full --shards 2
-./reproduce.sh features worker --output runs/features_full --shard 0 --device cuda:0
-./reproduce.sh features worker --output runs/features_full --shard 1 --device cuda:1
-./reproduce.sh features verify --output runs/features_full
-```
-
-Run the two workers in separate terminals to use both GPUs concurrently. For a one-video pilot, add `--split test --limit-videos 1` and set `--shards 1` in a separate output directory. To extract text only, put the target JSONL at `inputs/verbose/test.jsonl` and run the same worker and verify commands on the text run.
+### 2.2 Step A — Download Soccer-GMR Labels & Features (GitHub Release)
 
 ```bash
-./reproduce.sh features prepare --labels-dir inputs/verbose --split test \
-  --text-only --output runs/features_verbose
-./reproduce.sh features worker --output runs/features_verbose --device cuda:0
-./reproduce.sh features verify --output runs/features_verbose
-```
+mkdir -p "$DOWNLOAD_DIR/soccergmr_data"
+gh release download icme-reproduction-20261121.2 --repo chinagalaxy2002/UniGMR \
+  --pattern 'unigmr-data-*.tar.zst' --pattern 'unigmr-data-SHA256SUMS' \
+  --dir "$DOWNLOAD_DIR/soccergmr_data"
 
-The extractor uses two-second clips, 224-pixel preprocessing, CLIP ViT-B/32 at 0.5 fps, and SlowFast R50 at 30 fps. SlowFast uses current-batch BatchNorm statistics in chronological batches of 45 clips from one video. The worker preserves encoder state and records per-file hashes. The verification command checks trimmed visual pairs, text shapes, label hashes and worker completion.
-
-```bash
-# Use the regenerated Full-Decodable bank with the existing paper labels.
-UNIGMR_FULL_FEATURES="$PWD/runs/features_full" ./reproduce.sh infer \
-  --backbone moment_detr --method unigmr --split test_full \
-  --device cuda:0 --output runs/regenerated_full_inference
-```
-
-[Extraction protocol and encoder hashes](results/feature_extraction/full_decodable.json) · [Data preparation and feature guide](docs/features.md) · [Extraction source](repro/features.py)
-
-## Training
-
-Use an explicit output directory to keep fresh runs and paper checkpoints separate. The default epoch budgets and validation criteria are recorded per configuration. Stage 1 selects on validation mAP. Stage 2 tracks validation AUROC and BCE and publishes both selected heads.
-
-### Train a DETR model and fit its fusion
-
-```bash
-out=runs/moment_detr_retrain
-./reproduce.sh train --backbone moment_detr --method dmma --device cuda:0 --output "$out"
-
-stage1="$out/moment_detr/dmma/best.pt"
-./reproduce.sh train --backbone moment_detr --method dmma-geq \
-  --stage1-checkpoint "$stage1" --device cuda:0 --output "$out"
-
-head="$out/moment_detr/dmma-geq/runs/moment_detr/best_auroc.pt"
-./reproduce.sh infer --backbone moment_detr --method unigmr \
-  --stage1-checkpoint "$stage1" --geq-checkpoint "$head" \
-  --split test_standard test_full --device cuda:0 --output "$out/eval"
-```
-
-The last command fits non-negative fusion on validation and saves `fusion.json` before scoring the tests. To run the manuscript Stage-1 budget, use `--max-epochs 260 --patience 50`. Use `--max-epochs 1` on both training commands for a one-epoch integration run. To resume an interrupted run, repeat the training command with the same options and append `--resume`.
-
-The training flow follows the method. DMMA first adapts decoder slots to produce more distinct moment proposals and local presence scores. Stage 2 freezes that retriever and trains GEQ to estimate query level event presence from global text and encoder features. Inference combines the local and global presence logits with non-negative weights fitted on validation data. The training commands use the packaged Standard train and validation features, save checkpoints under `runs/`, and select checkpoints from validation metrics. Test splits are scored after training and fusion are set. Historical paper checkpoint selection and budgets are documented in the [training provenance](results/paper_method_training_budgets.csv).
-
-<details>
-<summary>Train baselines, ablations and FlashVTG Stage 2</summary>
-
-```bash
-./reproduce.sh train --backbone moment_detr --method baseline --device cuda:0
-./reproduce.sh train --backbone cg_detr --method abc-AC --device cuda:0
-
-# Train a GEQ head over the packaged Stage-1 checkpoint.
-./reproduce.sh train --backbone moment_detr --method baseline-geq --device cuda:0
-./reproduce.sh train --backbone moment_detr --method dmma-geq --device cuda:0
-
-# One frozen-GEQ optimization step.
-./reproduce.sh train --backbone moment_detr --method dmma-geq --smoke --device cuda:0
-
-# Validate and then run a historical baseline continuation.
-./reproduce.sh continue-baseline --backbone bm_detr --dry-run
-./reproduce.sh continue-baseline --backbone bm_detr --device cuda:0
-./reproduce.sh continue-baseline --backbone uvcom --device cuda:0
-
-# Prepare, train, evaluate and time a new GEQ head on FlashVTG-GMR.
-./reproduce.sh flashvtg all --device cuda:0 --output runs/flashvtg_retrain
-```
-
-FlashVTG's `prepare`, `smoke`, `train`, `test` and `benchmark` actions can also run individually with the same output directory. The released baseline is the frozen input for FlashVTG Stage 2.
-
-</details>
-
-[Configuration files](configs/) · [Training and selection provenance](results/training_budgets.csv) · [Checkpoint-specific budgets](results/paper_method_training_budgets.csv)
-
-## Checkpoint inference and testing
-
-### Published DETR checkpoints
-
-```bash
-./reproduce.sh infer --backbone moment_detr --method unigmr \
-  --split test_standard test_full --device cuda:0
-./reproduce.sh infer --backbone cg_detr --method abc-AC \
-  --split test_standard test_full --device cuda:0
-./reproduce.sh infer --backbone uvcom --method unigmr \
-  --split test_standard question noun_phrase keyword verbose --device cuda:0
-```
-
-<details>
-<summary>Run the eight-backbone main table</summary>
-
-```bash
-for backbone in moment_detr qd_detr cg_detr sim_detr eatr bm_detr bam_detr uvcom; do
-  for method in baseline dmma unigmr; do
-    ./reproduce.sh infer --backbone "$backbone" --method "$method" \
-      --split test_standard test_full --device cuda:0
+(
+  set -e
+  cd "$DOWNLOAD_DIR/soccergmr_data"
+  sha256sum --check unigmr-data-SHA256SUMS
+  for archive in unigmr-data-*.tar.zst; do
+    tar --zstd -xf "$archive" -C "$UNIGMR_ASSETS"
   done
-done
+)
 ```
 
-Use `baseline-geq` and `dmma-geq` for frozen-GEQ ablations. For the factorial ablation, use `abc-none`, `abc-A`, `abc-B`, `abc-C`, `abc-BC`, `abc-AC`, `abc-AB`, or `abc-ABC`. A checkpoint-only smoke test can use `--limit 8`.
+*(Without `gh`, download the five files directly from [GitHub Release `icme-reproduction-20261121.2`](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2). Optional raw-video feature extraction instructions are in [docs/features.md](docs/features.md).)*
 
-</details>
+### 2.3 Step B — Download Main-Paper Checkpoints, Table 4 QV-M²-GMR Eval Suite & Table 5 MLLM Shards (Google Drive)
 
-### Archive replay, figures and timing
+Download the folder [**`UniGMR_MainPaper_Reproduction_20261127`**](https://drive.google.com/drive/folders/1_vwUpJVhe_f5A3EokSboMO8ZDDa9Na3A) (contains 4 `.tar.zst` archives, `SHA256SUMS`, `checkpoints.csv`, and `README.md`):
+
+<!-- GDRIVE_DIRECT_LINKS_START -->
+| File | Size | SHA-256 (prefix) | Contents | Direct Link / Status |
+| :--- | ---: | :--- | :--- | :--- |
+| `unigmr-checkpoints-soccergmr-20261127.tar.zst` | 5.5 GB | `e43057d528ff` | 98 Soccer-GMR checkpoints (Tables 1, 2, 3, 5) | *Uploading to Drive folder (link auto-updated on completion)* |
+| `unigmr-checkpoints-qvm2-20261127.tar.zst` | 493 MB | `c4b66bb1515d` | 12 QV-M²-GMR checkpoints (Table 4) | *Uploading to Drive folder (link auto-updated on completion)* |
+| `unigmr-data-qvm2-table4-eval-20261127.tar.zst` | 1.2 GB | `83072347339d` | QV-M²-GMR Table 4 17 disjoint splits & val/test features (`data/qvm2_gmr/`) | *Uploading to Drive folder (link auto-updated on completion)* |
+| `unigmr-recorded-mllm-table5-20261127.tar.zst` | 15 MB | `81717a2fbcdc` | 4B Video MLLM shards (`recorded/video_mllm/`, `evidence/external_mllm/`) | *Uploaded — in Drive folder* |
+| `SHA256SUMS` | 442 B | — | Archive SHA-256 checksums | *Uploaded — in Drive folder* |
+| `checkpoints.csv` | 17 KB | — | Per-checkpoint SHA-256 manifest (110 weights) | *Uploaded — in Drive folder* |
+<!-- GDRIVE_DIRECT_LINKS_END -->
 
 ```bash
-./reproduce.sh final-tables
-./reproduce.sh operating-points
-./reproduce.sh fusion --uvcom-r85
-./reproduce.sh appendix-fusion
-./reproduce.sh mllm --model all --split all
-./reproduce.sh threshold-curves --format pdf png
-./reproduce.sh threshold-curves --from-predictions
-./reproduce.sh flashvtg replay
+# Option 1: Download the entire Google Drive folder via gdown
+mkdir -p "$DOWNLOAD_DIR/main_bundle"
+gdown --folder "https://drive.google.com/drive/folders/1_vwUpJVhe_f5A3EokSboMO8ZDDa9Na3A" \
+  -O "$DOWNLOAD_DIR/main_bundle"
 
-./reproduce.sh latency --backbone moment_detr --device cuda:0 --output runs/latency
-./reproduce.sh flashvtg prepare --published-head
-./reproduce.sh flashvtg smoke --published-head --device cuda:0
-./reproduce.sh flashvtg test --published-head --device cuda:0
-./reproduce.sh flashvtg benchmark --published-head --device cuda:0
+# Option 2: Or download via rclone / browser into "$DOWNLOAD_DIR/main_bundle"
+# Verify SHA-256 checksums and extract into UNIGMR_ASSETS:
+(
+  set -e
+  cd "$DOWNLOAD_DIR/main_bundle"
+  sha256sum --check SHA256SUMS
+  for archive in unigmr-*.tar.zst; do
+    tar --zstd -xf "$archive" -C "$UNIGMR_ASSETS"
+  done
+)
 ```
 
-The FlashVTG source ships with the repository. The replay command evaluates archived predictions on CPU. The Video MLLM replay covers VideoJev-4B, Video-ORA-4B and TimeLens2-4B.
+### 2.4 Step C (Optional) — Full QV-M²-GMR Training Dataset (For Retraining Table 4 from Scratch)
 
-[Detailed reproduction notes](docs/reproduction.md) · [External result provenance](results/external_mllm.csv) · [Figure 4](assets/fig4_threshold_curves.pdf) · [Figure 5](assets/fig5_threshold_curves.pdf)
+To **evaluate and reproduce Table 4 from the archived checkpoints**, Step B above (`data/qvm2_gmr/`) is already sufficient. If you additionally want to **retrain QV-M²-GMR Stage 1 / Stage 2 from scratch**, download the full 12,562-clip pre-extracted feature bank from [**`UniGMR_QVM2_GMR_Dataset_20261124`**](https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS):
 
-## Script index
+```bash
+mkdir -p "$DOWNLOAD_DIR/qvm2_full_train"
+gdown --folder "https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS" \
+  -O "$DOWNLOAD_DIR/qvm2_full_train"
 
-Run these commands from the repository root. Most result-producing commands write to `runs/` and accept a separate `--output`.
+(
+  set -e
+  cd "$DOWNLOAD_DIR/qvm2_full_train"
+  sha256sum --check QVM2_GMR_SHA256SUMS
+  for archive in UniGMR_qvm2_*.tar.zst; do
+    tar --zstd -xf "$archive" -C "$PWD"
+  done
+)
+```
 
-| Script | Example command | Output or purpose |
-| --- | --- | --- |
-| [setup_environment.sh](setup_environment.sh) | `./setup_environment.sh --offline` | Install the pinned environment in `.venv` |
-| [reproduce.sh](reproduce.sh) | `./reproduce.sh --help` | List the runnable entry points |
-| [verify.py](repro/verify.py) | `./reproduce.sh verify --sha256` | Verify paper inputs and feature coverage |
-| [features.py](repro/features.py) | `./reproduce.sh features --help` | Prepare labels, extract features and verify the new bank |
-| [training.py](repro/training.py) | `./reproduce.sh train --backbone moment_detr --method dmma` | Stage 1, frozen GEQ and ablation checkpoints |
-| [continue_baseline.py](repro/continue_baseline.py) | `./reproduce.sh continue-baseline --backbone bm_detr --dry-run` | Validate or resume a historical baseline branch |
-| [inference.py](repro/inference.py) | `./reproduce.sh infer --backbone moment_detr --method unigmr` | Predictions and per-split metrics under `runs/inference/` |
-| [report.py](repro/report.py) | `./reproduce.sh report` | Print the published eight-backbone macro summary |
-| [final_tables.py](repro/final_tables.py) | `./reproduce.sh final-tables` | Recompute the Replace + Platt and DMMA AC results |
-| [operating_points.py](repro/operating_points.py) | `./reproduce.sh operating-points` | Per-backbone and macro gating, ECE and Platt scores |
-| [fusion.py](repro/fusion.py) | `./reproduce.sh fusion --uvcom-r85` | Fit non-negative fusion and run the optional UVCOM sweep |
-| [appendix_fusion.py](repro/appendix_fusion.py) | `./reproduce.sh appendix-fusion` | Check the appendix CV and fusion weight values |
-| [threshold_curves.py](repro/threshold_curves.py) | `./reproduce.sh threshold-curves --from-predictions` | Per-threshold CSVs, AUCs and Figures 4 and 5 |
-| [flashvtg.py](repro/flashvtg.py) | `./reproduce.sh flashvtg replay` | FlashVTG preparation, training, inference, replay and timing |
-| [mllm.py](repro/mllm.py) | `./reproduce.sh mllm --model VideoJev-4B --split full` | Score recorded video-MLLM prediction shards |
-| [latency.py](repro/latency.py) | `./reproduce.sh latency --backbone moment_detr --output runs/latency` | Matched DETR inference timing |
+*(Raw `.mp4` videos are not needed because pre-extracted CLIP and SlowFast features are included. See [docs/qvm2_data.md](docs/qvm2_data.md) if rebuilding features from upstream QV-M² + Moment of Untruth annotations.)*
 
-[common.py](repro/common.py) defines the shared paths, configuration and checkpoint mappings. [localization.py](repro/localization.py) implements continuous-window export and multi-target scoring for the inference runner. The support scripts below run through the same public entry points.
+---
 
-<details>
-<summary>Experiment and evaluation source files</summary>
+## 3. Verify and Reproduce Tables 1–5
 
-| Source file | Command |
-| --- | --- |
-| [GEQ training and selection](experiments/geq_selection_20261119/run.py) | `./reproduce.sh train --backbone moment_detr --method dmma-geq` |
-| [Frozen DMMA runner](experiments/frozen_dmma_geq_20261119/stage2.py) · [Prediction support](experiments/frozen_dmma_geq_20261119/testing.py) | `./reproduce.sh train --backbone moment_detr --method dmma-geq` |
-| [Frozen baseline runner](experiments/frozen_baseline_geq_20261119/baseline.py) · [Archive support](experiments/frozen_baseline_geq_20261119/archive.py) | `./reproduce.sh train --backbone bm_detr --method baseline-geq` |
-| [Threshold fitting and scoring](experiments/geq_operating_points_20261119/metrics.py) | `./reproduce.sh operating-points` |
-| [Non-negative fusion](experiments/uvcom_unigmr_audit_20261119/fusion_nonnegative.py) · [UVCOM R85 cross-validation](experiments/uvcom_unigmr_audit_20261119/fusion_r85_cv.py) | `./reproduce.sh fusion --uvcom-r85` |
-| [Table evaluation](reproduction/drive_clean_reproduction_20261114/scripts/evaluate_reorganized_tables.py) | `./reproduce.sh flashvtg replay` |
-| [Historical fixed-checkpoint runner](reproduction/drive_clean_reproduction_20261114/scripts/run_fixed_inference.py) | Use the current `./reproduce.sh infer --backbone moment_detr --method unigmr` |
-| [Video MLLM scorer](code/video_mllm/evaluate_benchmark_results.py) | `./reproduce.sh mllm --model all --split all` |
+Once Steps 1 and 2 are complete, verify every checkpoint and feature hash, then reproduce all five main-paper tables in a single command:
 
-</details>
+```bash
+# 1. Verify SHA-256 of all 110 archived checkpoints and 8 Soccer-GMR splits
+./reproduce.sh verify --sha256
+
+# 2. Live checkpoint inference & cell-by-cell verification for ALL 5 main-paper tables
+./reproduce.sh main-tables --tables 1 2 3 4 5 \
+  --devices cuda:0 cuda:1 --jobs-per-device 4 --verify --save-results
+```
+
+*(Single GPU: `--devices cuda:0 --jobs-per-device 2`.)*
+
+### Verified Main-Paper Table Map
+
+| Paper Table | Benchmark & Scope | Archived Checkpoints | Verification Status | Verified Outputs |
+| :--- | :--- | :--- | :---: | :--- |
+| **Table 1** (`tab:main_8backbones`) | Soccer-GMR 8 DETR backbones × 3 methods + Macro (Std & Full) | `checkpoints/baseline_original/`, `checkpoints/dmma_main/`, `checkpoints/dmma_geq_auroc/`, `fusion/` | **PASS** (270/270, `max_diff=0.00`) | [table1_main.md](results/main_tables/table1_main.md) · [CSV](results/main_tables/table1_main.csv) |
+| **Table 2** (`tab:dmma_abc_ablation`) | Stage-1 DMMA $2^3$ component ablation (8-backbone macro) | `checkpoints/baseline_original/`, `checkpoints/dmma_abc/{A,B,C,AB,AC,BC}/`, `checkpoints/dmma_main/` | **PASS** (32/32, `max_diff=0.00`) | [table2_dmma_abc.md](results/main_tables/table2_dmma_abc.md) · [CSV](results/main_tables/table2_dmma_abc.csv) |
+| **Table 3** (`tab:geq_operating_points`) | Stage-2 GEQ, local–global fusion, and Joint FT ablation | `checkpoints/baseline_geq_auroc/`, `checkpoints/dmma_geq_auroc/`, `checkpoints/dmma_joint_ft/` | **PASS** (36/36, `max_diff=0.01`) | [table3_geq_ablation.md](results/main_tables/table3_geq_ablation.md) · [CSV](results/main_tables/table3_geq_ablation.csv) |
+| **Table 4** (`tab:qvm2_main`) | Open-domain QV-M²-GMR across 17 video-disjoint ID/OOD splits (`R90 G@1`) | `checkpoints/qvm2/{stage1,stage2}/{moment_detr,cg_detr,sim_detr}/{baseline,dmma}/best.pt` | **PASS** (30/30, `max_diff=0.00`) | [table4.md](results/main_tables/table4.md) · [CSV](results/main_tables/table4_summary.csv) |
+| **Table 5** (`tab:mllm_comparison`) | Generative Video MLLMs, FlashVTG-GMR (+Stage-2), and DETR+UniGMR | `checkpoints/flashvtg/`, `checkpoints/dmma_main/`, `checkpoints/dmma_geq_auroc/`, `recorded/video_mllm/` | **PASS** (18/18, `max_diff=0.00`) | [table5_mllm_efficiency.md](results/main_tables/table5_mllm_efficiency.md) · [CSV](results/main_tables/table5_mllm_efficiency.csv) |
+
+Full verification log: [results/main_tables/README.md](results/main_tables/README.md) · Checkpoint manifest: [results/checkpoints.csv](results/checkpoints.csv) · Method mapping: [results/table_methods.csv](results/table_methods.csv).
+
+---
+
+## 4. Per-Table Reproduction Guide (Tables 1–5)
+
+### Table 1: Soccer-GMR 8-Backbone Main Comparison
+
+Evaluates `Baseline`, `+ DMMA`, and `UniGMR` across 8 DETR backbones (`moment_detr`, `qd_detr`, `cg_detr`, `sim_detr`, `eatr`, `bm_detr`, `bam_detr`, `uvcom`) on **Standard** (1,036 queries) and **Full-Decodable** (2,970 queries). `G@1` is validation-calibrated `R85 G-mIoU@1` ($\text{TPR}\ge 85\%$); `G-AUC` is threshold-integrated calibrated `G-mIoU@1 AUC`.
+
+**8-Backbone Macro Results (%):**
+
+| Split | Method | mAP ↑ | Multi.AP ↑ | AUROC ↑ | G@1 (R85) ↑ | G-AUC ↑ |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Standard | Baseline | 13.69 | 14.37 | 74.17 | 24.72 | 34.81 |
+| Standard | + DMMA | **17.70** | **19.46** | 76.25 | 29.16 | 36.99 |
+| Standard | **UniGMR** | **17.70** | **19.46** | **76.94** | **31.90** | **37.05** |
+| Full-Decodable | Baseline | 12.21 | 11.19 | 80.24 | 23.85 | 33.18 |
+| Full-Decodable | + DMMA | **16.40** | **15.18** | 79.98 | 29.36 | 35.75 |
+| Full-Decodable | **UniGMR** | **16.40** | **15.18** | **82.24** | **31.51** | **35.96** |
+
+- **Reproduce & verify Table 1 from checkpoints**:
+  ```bash
+  ./reproduce.sh main-tables --tables 1 --devices cuda:0 cuda:1 --jobs-per-device 4 --verify
+  ```
+- **Single-backbone checkpoint inference**:
+  ```bash
+  ./reproduce.sh infer --backbone moment_detr --method unigmr \
+    --split test_standard test_full --device cuda:0
+  ```
+- **Retrain from scratch (optional)**:
+  ```bash
+  out=runs/retrain_table1
+  ./reproduce.sh train --backbone moment_detr --method baseline --device cuda:0 --output "$out"
+  ./reproduce.sh train --backbone moment_detr --method dmma --device cuda:0 --output "$out"
+
+  stage1="$out/moment_detr/dmma/best.pt"
+  ./reproduce.sh train --backbone moment_detr --method dmma-geq \
+    --stage1-checkpoint "$stage1" --device cuda:0 --output "$out"
+
+  head="$out/moment_detr/dmma-geq/runs/moment_detr/best_auroc.pt"
+  ./reproduce.sh infer --backbone moment_detr --method unigmr \
+    --stage1-checkpoint "$stage1" --geq-checkpoint "$head" \
+    --split test_standard test_full --device cuda:0 --output "$out/eval"
+  ```
+
+---
+
+### Table 2: Stage-1 DMMA Component Ablation
+
+$2^3$ factorial ablation of **RTR ($\mathcal{L}_{\text{bind}}$)**, **DQR**, and **GSD** across all 8 backbones on Soccer-GMR. In `checkpoints/dmma_abc/`, module letters map as **`A` = RTR ($\mathcal{L}_{\text{bind}}$)**, **`B` = GSD**, **`C` = DQR**.
+
+**8-Backbone Macro Results (%):**
+
+| RTR ($\mathcal{L}_{\text{bind}}$) | DQR | GSD | Archived Variant | Std mAP | Std Multi.AP | Full mAP | Full Multi.AP |
+| :---: | :---: | :---: | :--- | ---: | ---: | ---: | ---: |
+| -- | -- | -- | `baseline_original` | 13.69 | 14.37 | 12.21 | 11.19 |
+| -- | ✓ | -- | `dmma_abc/C` | 12.55 | 12.17 | 11.27 | 9.54 |
+| -- | -- | ✓ | `dmma_abc/B` | 10.12 | 9.85 | 9.20 | 7.74 |
+| -- | ✓ | ✓ | `dmma_abc/BC` | 9.08 | 8.44 | 8.15 | 6.83 |
+| ✓ | -- | -- | `dmma_abc/A` | 15.05 | 15.08 | 13.56 | 11.79 |
+| ✓ | ✓ | -- | `dmma_abc/AC` | 15.02 | 14.54 | 14.15 | 12.73 |
+| ✓ | -- | ✓ | `dmma_abc/AB` | 15.79 | 17.17 | 14.40 | 13.44 |
+| ✓ | ✓ | ✓ | `dmma_main` (Full DMMA) | **17.70** | **19.46** | **16.40** | **15.18** |
+
+- **Protocol note**: All 6 partial ablations (`A, B, C, AB, AC, BC`) share identical Stage-1 hyperparameters (`AdamW`, `bs=8`, `lr=3e-5`, `wd=1e-4`, `max_epochs=200`, `seed=2023`, `Val mAP` selection) with `patience=20` across all 8 backbones; `Full DMMA` uses `patience=50` on `moment_detr/qd_detr/cg_detr` and `patience=20` on the remaining 5 backbones.
+- **Reproduce & verify Table 2 from checkpoints**:
+  ```bash
+  ./reproduce.sh main-tables --tables 2 --devices cuda:0 cuda:1 --jobs-per-device 4 --verify
+  ```
+- **Single-variant inference / retraining**:
+  ```bash
+  ./reproduce.sh infer --backbone cg_detr --method abc-AC --split test_standard test_full --device cuda:0
+  ./reproduce.sh train --backbone cg_detr --method abc-AC --device cuda:0 --output runs/retrain_table2
+  ```
+
+---
+
+### Table 3: Stage-2 GEQ, Fusion, and Joint FT Ablation
+
+Compares terminal-decoder existence heads, standalone frozen GEQ, end-to-end joint fine-tuning (`UniGMR (Joint FT)`), and frozen two-stage local–global fusion (`UniGMR (Ours)`) across all 8 backbones.
+
+**8-Backbone Macro Results (%):**
+
+| Method | Std AUROC | Std G@1 | Std G-AUC | Full AUROC | Full G@1 | Full G-AUC |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline (GMR) | 74.17 | 24.72 | 34.81 | 80.24 | 23.85 | 33.18 |
+| Baseline + GEQ | 74.38 | 27.34 | 34.87 | 81.51 | 26.53 | 33.39 |
+| + DMMA (Stage 1) | 76.25 | 29.16 | 36.99 | 79.98 | 29.36 | 35.75 |
+| + GEQ (Frozen) | 76.59 | 31.14 | 36.32 | **82.27** | 30.87 | 35.22 |
+| UniGMR (Joint FT) | 76.22 | 30.15 | 37.04 | 81.20 | 29.96 | 35.70 |
+| **UniGMR (Ours)** | **76.94** | **31.90** | **37.05** | 82.24 | **31.51** | **35.96** |
+
+- **Protocol note**: All frozen Stage-2 GEQ rows (`Baseline + GEQ`, `+ GEQ (Frozen)`, `UniGMR`) strictly freeze Stage 1 and select by `Val AUROC` (`patience=20`). `UniGMR (Joint FT)` unfreezes Stage 1 (`lr_native=1e-5`, `lr_head=3e-5`, `stage='gmr_geq'`, selected by `min Val Orc-gap (%)`), followed by validation-fitted non-negative fusion.
+- **Reproduce & verify Table 3 from checkpoints**:
+  ```bash
+  ./reproduce.sh main-tables --tables 3 --devices cuda:0 cuda:1 --jobs-per-device 4 --verify
+  ```
+- **Single-backbone inference / retraining**:
+  ```bash
+  ./reproduce.sh infer --backbone moment_detr --method baseline-geq --split test_standard test_full --device cuda:0
+  ./reproduce.sh infer --backbone moment_detr --method dmma-geq --split test_standard test_full --device cuda:0
+  ./reproduce.sh infer --backbone moment_detr --method joint-ft --split test_standard test_full --device cuda:0
+
+  ./reproduce.sh train --backbone moment_detr --method baseline-geq --device cuda:0 --output runs/retrain_table3
+  ./reproduce.sh train --backbone moment_detr --method joint-ft --device cuda:0 --output runs/retrain_table3
+  ```
+
+---
+
+### Table 4: Open-Domain QV-M²-GMR (17 Splits)
+
+Evaluates `Baseline`, `+ DMMA`, and `UniGMR` on **QV-M²-GMR** across 3 DETR backbones (`moment_detr`, `cg_detr`, `sim_detr`) over **17 strictly video-disjoint ID/OOD negative splits** (1 fixed 100% ID split + 4 consecutive seeds each for 75%/50%/25%/0% ID; zero train/val video overlap). Given high baseline AUROC (~95%), Table 4 reports **`R90 G@1`** at validation-selected $\text{TPR}\ge 90\%$.
+
+**Results (17-Split Mean, %):**
+
+| Model / Macro | Method | mAP ↑ | Multi.AP ↑ | AUROC ↑ | R90 G@1 ↑ | G-AUC ↑ |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| M-DETR | UniGMR | **16.81** (+0.73) | **13.03** (+0.42) | **94.89** (+0.56) | **50.96** (+1.16) | **47.79** (+0.61) |
+| CG | UniGMR | **28.73** (+0.40) | **24.70** (+0.00) | 94.58 (-0.66) | **55.72** (+1.52) | **52.17** (+1.18) |
+| Sim | UniGMR | **33.37** (+1.71) | **28.32** (+0.41) | **96.13** (+1.09) | **57.55** (+1.19) | **54.61** (+1.52) |
+| **3-Backbone Macro** | Baseline | 25.36 | 21.74 | 94.87 | 53.45 | 50.42 |
+| **3-Backbone Macro** | + DMMA | **26.30** | **22.02** | 95.14 | 54.12 | 51.32 |
+| **3-Backbone Macro** | **UniGMR** | **26.30** (+0.94) | **22.02** (+0.28) | **95.20** (+0.33) | **54.74** (+1.29) | **51.52** (+1.10) |
+
+- **Reproduce & verify Table 4 from checkpoints** (uses `checkpoints/qvm2/` and `data/qvm2_gmr/` from Step 2.3):
+  ```bash
+  ./reproduce.sh qvm2 table4 --devices cuda:0 cuda:1 --jobs-per-device 3 --verify
+  # Or via the unified runner:
+  ./reproduce.sh main-tables --tables 4 --devices cuda:0 cuda:1 --jobs-per-device 3 --verify
+  ```
+- **Retrain Stage 1 / Stage 2 on QV-M²-GMR (optional, requires Step 2.4 full training bank)**:
+  ```bash
+  ./reproduce.sh qvm2 stage1 --exp-root runs/qvm2_gmr --backbone moment_detr --method dmma --device cuda:0
+  ./reproduce.sh qvm2 stage2 --exp-root runs/qvm2_gmr --backbone moment_detr --method dmma --device cuda:0
+  ```
+
+---
+
+### Table 5: Efficiency and Accuracy vs. Video MLLMs and FlashVTG-GMR
+
+Compares discriminative DETR+UniGMR models and non-DETR `FlashVTG-GMR` (+Stage-2) against general 4B–32B Video MLLMs and 4B temporal grounding specialists on Soccer-GMR **Standard** (1,036 queries; single RTX 3090 GPU latency at batch size 1 over pre-extracted features).
+
+**Verified Non-Cited Rows (Standard Split, %):**
+
+| Method | Params | Paper Latency | AUROC ↑ | mAP ↑ | Provenance |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| VideoJev-4B | 4,000M | >7,500 ms | 64.18 | 1.98 | Archived shard replay (`recorded/video_mllm/`) |
+| Video-ORA-4B | 4,000M | >11,000 ms | 62.44 | 1.61 | Archived shard replay (`recorded/video_mllm/`) |
+| TimeLens2-4B | 4,000M | >14,000 ms | 58.79 | 1.79 | Archived shard replay (`recorded/video_mllm/`) |
+| FlashVTG-GMR | 10.60M | 21.6 ms | 76.49 | **26.29** | Live checkpoint (`checkpoints/flashvtg/baseline.ckpt`) |
+| FlashVTG-GMR+**Stage-2** | 12.71M | 23.9 ms | 76.77 | **26.29** | Live checkpoint (`checkpoints/flashvtg/best_auroc.pt`) |
+| M-DETR+**UniGMR** | 7.46M | 15.5 ms | 75.90 | 13.35 | Live checkpoint (Table 1 pair) |
+| CG+**UniGMR** | 15.78M | 35.7 ms | 77.51 | 18.76 | Live checkpoint (Table 1 pair) |
+| Sim+**UniGMR** | 13.71M | 42.8 ms | 77.46 | 21.34 | Live checkpoint (Table 1 pair) |
+| BAM+**UniGMR** | 17.66M | 86.5 ms | **78.34** | 24.21 | Live checkpoint (Table 1 pair) |
+
+*(General MLLM rows `TimeChat-7B`, `TRACE-7B`, `Qwen3-VL-4B/8B/32B (ZS)`, and `Qwen3-VL-4B (GRPO)` are cited from [Ding et al., 2026]; provenance is recorded in [results/external_mllm.csv](results/external_mllm.csv).)*
+
+- **Reproduce & verify Table 5**:
+  ```bash
+  ./reproduce.sh main-tables --tables 5 --devices cuda:0 --verify
+  ```
+- **Run individual components or retrain FlashVTG Stage-2**:
+  ```bash
+  ./reproduce.sh mllm --model all --split standard
+  ./reproduce.sh flashvtg prepare --published-head
+  ./reproduce.sh flashvtg test --published-head --device cuda:0
+  ./reproduce.sh flashvtg benchmark --published-head --device cuda:0
+  ./reproduce.sh flashvtg all --device cuda:0 --output runs/flashvtg_retrain   # optional retrain
+  for bb in moment_detr cg_detr sim_detr bam_detr; do
+    ./reproduce.sh latency --backbone "$bb" --device cuda:0 --output runs/latency
+  done
+  ```
+
+---
+
+## Asset Directory Layout
+
+```text
+UNIGMR_ASSETS/                             # Defaults to repository root
+├── checkpoints/                           # 110 verified checkpoints (Google Drive bundle)
+│   ├── baseline_original/<bb>/            # Table 1, 2, 3 Baseline checkpoints (8)
+│   ├── baseline_geq_auroc/<bb>/           # Table 3 Baseline+GEQ heads (8)
+│   ├── dmma_main/<bb>/best.pt             # Table 1, 2, 3, 5 pure Val-Best DMMA (8)
+│   ├── dmma_geq_auroc/<bb>/best_head.pt   # Table 1, 3, 5 frozen DMMA+GEQ heads (8)
+│   ├── dmma_abc/{none,A,B,C,AB,AC,BC}/    # Table 2 DMMA component ablations (56)
+│   ├── dmma_joint_ft/<bb>/best.pt         # Table 3 Joint FT checkpoints (8)
+│   ├── qvm2/{stage1,stage2}/<bb>/<m>/     # Table 4 QV-M²-GMR checkpoints (12)
+│   └── flashvtg/{baseline.ckpt,best_auroc.pt} # Table 5 FlashVTG-GMR checkpoints (2)
+├── fusion/<bb>.json                       # Table 1, 3, 5 validation-fitted fusion weights (8, in Git)
+├── configs/                               # Per-backbone Stage-1, Stage-2, ABC, Joint FT & FlashVTG configs (in Git)
+├── data/
+│   ├── labels/                            # Soccer-GMR splits (GitHub Release)
+│   ├── SoccerGMR_release_data_20261113/   # Soccer-GMR CLIP, SlowFast, text arrays (GitHub Release)
+│   └── qvm2_gmr/                          # Table 4 annotations, 17 disjoint splits & eval features (Google Drive)
+├── recorded/video_mllm/                   # Table 5 archived 4B Video MLLM shards (Google Drive)
+├── evidence/external_mllm/                # Table 5 reference MLLM summaries (Google Drive)
+├── repro/                                 # Unified reproduction, training & evaluation scripts (in Git)
+└── results/
+    ├── main_tables/                       # Machine-verified Tables 1–5 (MD, CSV, JSON, in Git)
+    ├── checkpoints.csv                    # SHA-256 & byte manifest for all 110 checkpoints (in Git)
+    ├── table_methods.csv                  # Method-to-checkpoint mapping (in Git)
+    └── paper_method_training_budgets.csv  # Training budgets & Val-selection provenance (in Git)
+```
+
+---
+
+## Script Index
+
+All commands run from the repository root via `./reproduce.sh`.
+
+| Script | Example Command | Purpose |
+| :--- | :--- | :--- |
+| [setup_environment.sh](setup_environment.sh) | `./setup_environment.sh --online` | Install the pinned Python/PyTorch environment in `.venv` |
+| [verify.py](repro/verify.py) | `./reproduce.sh verify --sha256` | Verify SHA-256 hashes of all 110 checkpoints and 8 data splits |
+| [main_tables.py](repro/main_tables.py) | `./reproduce.sh main-tables --tables 1 2 3 4 5 --verify` | Live checkpoint reproduction & cell-level verification for Tables 1–5 |
+| [eval_table4.py](repro/qvm2/eval_table4.py) | `./reproduce.sh qvm2 table4 --verify` | Live checkpoint evaluation for Table 4 (QV-M²-GMR 17 disjoint splits) |
+| [training.py](repro/training.py) | `./reproduce.sh train --backbone moment_detr --method dmma` | Train Soccer-GMR Stage 1 (`baseline`, `dmma`, `abc-*`), Stage 2 (`baseline-geq`, `dmma-geq`), or `joint-ft` |
+| [inference.py](repro/inference.py) | `./reproduce.sh infer --backbone moment_detr --method unigmr` | Single-backbone checkpoint inference and metric scoring on Soccer-GMR |
+| [qvm2/pipeline.py](repro/qvm2/pipeline.py) | `./reproduce.sh qvm2 stage1 --exp-root runs/qvm2_gmr --backbone moment_detr --method dmma` | Train Stage 1 / Stage 2 models on QV-M²-GMR |
+| [flashvtg.py](repro/flashvtg.py) | `./reproduce.sh flashvtg test --published-head --device cuda:0` | Prepare, train, evaluate, and benchmark FlashVTG-GMR + Stage-2 (Table 5) |
+| [mllm.py](repro/mllm.py) | `./reproduce.sh mllm --model all --split standard` | Score archived 4B Video MLLM prediction shards (Table 5) |
+| [latency.py](repro/latency.py) | `./reproduce.sh latency --backbone moment_detr --device cuda:0 --output runs/latency` | Single-GPU latency and parameter benchmark for DETR+UniGMR (Table 5) |
+| [features.py](repro/features.py) | `./reproduce.sh features --help` | Optional raw-video CLIP/SlowFast feature extraction |
+
+*(Additional supplementary/appendix helpers remain available via `./reproduce.sh --help`.)*
+
+---
 
 ## License
 
-UniGMR code is released under the MIT License. The vendored backbones and feature extractors retain their own licenses and notices. [Project license](LICENSE) · [FlashVTG notices](code/flashvtg_gmr_upstream/UPSTREAM.md) · [Lighthouse and CLIP notices](code/feature_extraction/UPSTREAM.md)
+UniGMR code is released under the [MIT License](LICENSE). Vendored backbones, FlashVTG-GMR, and feature extraction utilities retain their respective upstream licenses ([FlashVTG notices](code/flashvtg_gmr_upstream/UPSTREAM.md), [Lighthouse/CLIP notices](code/feature_extraction/UPSTREAM.md)).
