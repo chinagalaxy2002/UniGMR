@@ -1,0 +1,30 @@
+\begin{tabularx}{\textwidth}{@{}lXrrrrr@{}}
+\toprule
+\rowcolor{HeaderGray}
+ & & & \textbf{R85} & \textbf{R90} & \multicolumn{2}{c}{\textbf{Calibration}} \\
+\cmidrule(lr){4-4}\cmidrule(lr){5-5}\cmidrule(lr){6-7}
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \textbf{Negative Mix Tier} & \textbf{AUROC} $\uparrow$ & \textbf{G@1} $\uparrow$ & \textbf{G@1} $\uparrow$ & \textbf{ECE} $\downarrow$ & \textbf{G-AUC} $\uparrow$ \\
+\midrule
+M-DETR & 100\% ID (1 split) & \textbf{96.11}\posdelta{+0.62} & \textbf{53.52}\posdelta{+0.34} & \textbf{53.01}\posdelta{+1.36} & \textbf{3.65}\posdelta{-7.44} & \textbf{49.84}\posdelta{+1.29} \\
+ & 75\% ID / 25\% OOD & \textbf{95.73}\textsubscript{$\pm$0.64}\posdelta{+0.63} & \textbf{53.45}\textsubscript{$\pm$0.90}\posdelta{+0.50} & \textbf{52.38}\textsubscript{$\pm$1.27}\posdelta{+1.12} & \textbf{4.12}\textsubscript{$\pm$0.95}\posdelta{-7.24} & \textbf{49.33}\textsubscript{$\pm$1.07}\posdelta{+1.08} \\
+ & 50\% ID / 50\% OOD & \textbf{95.07}\textsubscript{$\pm$0.20}\posdelta{+0.54} & \textbf{52.31}\textsubscript{$\pm$0.20}\posdelta{+0.54} & \textbf{51.29}\textsubscript{$\pm$0.44}\posdelta{+1.44} & \textbf{5.15}\textsubscript{$\pm$0.33}\posdelta{-7.08} & \textbf{48.10}\textsubscript{$\pm$0.28}\posdelta{+0.91} \\
+ & 25\% ID / 75\% OOD & \textbf{94.48}\textsubscript{$\pm$0.45}\posdelta{+0.56} & 51.38\textsubscript{$\pm$0.88}\negdelta{-0.05} & \textbf{50.04}\textsubscript{$\pm$0.69}\posdelta{+0.93} & \textbf{6.21}\textsubscript{$\pm$0.82}\posdelta{-6.26} & \textbf{46.84}\textsubscript{$\pm$0.58}\posdelta{+0.16} \\
+ & 0\% ID / 100\% OOD & \textbf{93.98}\textsubscript{$\pm$0.66}\posdelta{+0.51} & \textbf{51.02}\textsubscript{$\pm$1.01}\posdelta{+0.11} & \textbf{49.61}\textsubscript{$\pm$1.37}\posdelta{+1.09} & \textbf{6.57}\textsubscript{$\pm$1.02}\posdelta{-6.22} & \textbf{46.37}\textsubscript{$\pm$0.79}\posdelta{+0.12} \\
+\rowcolor{OursBlue}  & \textbf{17-Split Mean} & \textbf{94.89}\posdelta{+0.56} & \textbf{52.13}\posdelta{+0.28} & \textbf{50.96}\posdelta{+1.16} & \textbf{5.40}\posdelta{-6.75} & \textbf{47.79}\posdelta{+0.61} \\
+\midrule
+CG & 100\% ID (1 split) & 95.22\negdelta{-0.76} & \textbf{56.85}\posdelta{+0.82} & \textbf{56.55}\posdelta{+1.55} & \textbf{4.67}\posdelta{-5.07} & \textbf{53.35}\posdelta{+1.18} \\
+ & 75\% ID / 25\% OOD & 94.99\textsubscript{$\pm$0.60}\negdelta{-0.88} & \textbf{56.73}\textsubscript{$\pm$0.68}\posdelta{+0.55} & \textbf{56.27}\textsubscript{$\pm$0.98}\posdelta{+1.04} & \textbf{4.45}\textsubscript{$\pm$0.88}\posdelta{-5.04} & \textbf{53.07}\textsubscript{$\pm$1.04}\posdelta{+0.75} \\
+ & 50\% ID / 50\% OOD & 94.86\textsubscript{$\pm$0.45}\negdelta{-0.36} & \textbf{56.89}\textsubscript{$\pm$0.72}\posdelta{+1.56} & \textbf{55.96}\textsubscript{$\pm$0.52}\posdelta{+1.79} & \textbf{4.63}\textsubscript{$\pm$0.74}\posdelta{-5.75} & \textbf{52.44}\textsubscript{$\pm$0.32}\posdelta{+1.49} \\
+ & 25\% ID / 75\% OOD & 94.17\textsubscript{$\pm$0.59}\negdelta{-0.89} & \textbf{56.23}\textsubscript{$\pm$0.88}\posdelta{+1.36} & \textbf{55.38}\textsubscript{$\pm$0.59}\posdelta{+1.20} & \textbf{4.86}\textsubscript{$\pm$0.66}\posdelta{-5.71} & \textbf{51.51}\textsubscript{$\pm$0.52}\posdelta{+0.91} \\
+ & 0\% ID / 100\% OOD & 94.13\textsubscript{$\pm$0.31}\negdelta{-0.52} & \textbf{56.69}\textsubscript{$\pm$0.80}\posdelta{+2.22} & \textbf{55.06}\textsubscript{$\pm$0.87}\posdelta{+2.05} & \textbf{5.05}\textsubscript{$\pm$0.68}\posdelta{-6.58} & \textbf{51.35}\textsubscript{$\pm$0.48}\posdelta{+1.59} \\
+\rowcolor{OursBlue}  & \textbf{17-Split Mean} & 94.58\negdelta{-0.66} & \textbf{56.65}\posdelta{+1.39} & \textbf{55.72}\posdelta{+1.52} & \textbf{4.74}\posdelta{-5.73} & \textbf{52.17}\posdelta{+1.18} \\
+\midrule
+Sim & 100\% ID (1 split) & \textbf{97.24}\posdelta{+0.28} & 58.74\negdelta{-0.53} & 58.59\negdelta{-0.18} & \textbf{3.85}\posdelta{-2.68} & 55.73\negdelta{-0.16} \\
+ & 75\% ID / 25\% OOD & \textbf{96.65}\textsubscript{$\pm$0.21}\posdelta{+1.02} & \textbf{58.31}\textsubscript{$\pm$0.56}\posdelta{+0.37} & \textbf{57.96}\textsubscript{$\pm$0.86}\posdelta{+0.64} & \textbf{4.53}\textsubscript{$\pm$0.86}\posdelta{-3.39} & \textbf{55.28}\textsubscript{$\pm$0.56}\posdelta{+0.95} \\
+ & 50\% ID / 50\% OOD & \textbf{96.28}\textsubscript{$\pm$0.49}\posdelta{+0.68} & \textbf{58.11}\textsubscript{$\pm$0.71}\posdelta{+0.29} & \textbf{57.61}\textsubscript{$\pm$0.78}\posdelta{+0.80} & \textbf{4.76}\textsubscript{$\pm$0.86}\posdelta{-3.97} & \textbf{54.53}\textsubscript{$\pm$0.98}\posdelta{+1.06} \\
+ & 25\% ID / 75\% OOD & \textbf{95.52}\textsubscript{$\pm$0.38}\posdelta{+1.18} & \textbf{57.72}\textsubscript{$\pm$0.55}\posdelta{+1.34} & \textbf{57.02}\textsubscript{$\pm$0.73}\posdelta{+1.81} & \textbf{5.15}\textsubscript{$\pm$0.79}\posdelta{-4.82} & \textbf{53.99}\textsubscript{$\pm$0.32}\posdelta{+1.86} \\
+ & 0\% ID / 100\% OOD & \textbf{95.80}\textsubscript{$\pm$0.76}\posdelta{+1.70} & \textbf{57.68}\textsubscript{$\pm$1.03}\posdelta{+1.23} & \textbf{57.34}\textsubscript{$\pm$0.66}\posdelta{+1.85} & \textbf{5.18}\textsubscript{$\pm$1.02}\posdelta{-4.62} & \textbf{54.37}\textsubscript{$\pm$0.54}\posdelta{+2.63} \\
+\rowcolor{OursBlue}  & \textbf{17-Split Mean} & \textbf{96.13}\posdelta{+1.09} & \textbf{58.00}\posdelta{+0.73} & \textbf{57.55}\posdelta{+1.19} & \textbf{4.84}\posdelta{-4.11} & \textbf{54.61}\posdelta{+1.52} \\
+\bottomrule
+\end{tabularx}

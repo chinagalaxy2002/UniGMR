@@ -1,23 +1,24 @@
-\begin{tabular}{@{}llrrrrr@{}}
+\begin{tabularx}{\columnwidth}{@{}lXrrrrr@{}}
 \toprule
-Metric & Style (Len.) & M-DETR & CG-DETR & Sim-DETR & BM-DETR & UVCOM \\
+\rowcolor{HeaderGray}
+\textbf{Met.} & \textbf{Style (Len.)} & \thdr{M-}{DETR} & \thdr{CG-}{DETR} & \thdr{Sim-}{DETR} & \thdr{BM-}{DETR} & \textbf{UVCOM} \\
 \midrule
-mAP & Orig. (7.4) & \textbf{13.35}\scriptsize\,(+7.43) & \textbf{19.38}\scriptsize\,(+0.36) & \textbf{21.69}\scriptsize\,(+1.39) & \textbf{14.23}\scriptsize\,(+7.04) & \textbf{21.29}\scriptsize\,(+0.36) \\
-(\% $\uparrow$) & Quest. (6.8) & \textbf{13.26}\scriptsize\,(+6.70) & \textbf{19.20}\scriptsize\,(+1.63) & \textbf{21.92}\scriptsize\,(+2.13) & \textbf{14.96}\scriptsize\,(+7.88) & \textbf{21.09}\scriptsize\,(+0.14) \\
- & Noun (6.0) & \textbf{12.85}\scriptsize\,(+7.28) & \textbf{18.26}\scriptsize\,(+0.52) & \textbf{21.09}\scriptsize\,(+1.87) & \textbf{14.40}\scriptsize\,(+7.43) & 20.35\scriptsize\,(-1.15) \\
- & Keyw. (2.0) & \textbf{12.97}\scriptsize\,(+6.41) & \textbf{15.63}\scriptsize\,(+1.02) & \textbf{21.05}\scriptsize\,(+0.90) & \textbf{11.48}\scriptsize\,(+4.64) & \textbf{20.03}\scriptsize\,(+1.81) \\
- & Verb. (27.6) & \textbf{10.62}\scriptsize\,(+6.84) & \textbf{16.17}\scriptsize\,(+0.03) & \textbf{18.33}\scriptsize\,(+0.69) & \textbf{11.34}\scriptsize\,(+8.06) & \textbf{17.61}\scriptsize\,(+1.60) \\
+mAP & Orig. (7.4) & \tcell{\textbf{13.35}}{\posdelta{+7.43}} & \tcell{18.76}{\negdelta{-0.26}} & \tcell{\textbf{21.34}}{\posdelta{+1.04}} & \tcell{\textbf{10.72}}{\posdelta{+6.72}} & \tcell{\textbf{19.29}}{\posdelta{+12.17}} \\
+(\% $\uparrow$) & Quest. (6.8) & \tcell{\textbf{13.26}}{\posdelta{+6.70}} & \tcell{\textbf{19.56}}{\posdelta{+1.99}} & \tcell{\textbf{21.29}}{\posdelta{+1.50}} & \tcell{\textbf{9.41}}{\posdelta{+5.35}} & \tcell{\textbf{18.40}}{\posdelta{+10.95}} \\
+  & Noun (6.0) & \tcell{\textbf{12.85}}{\posdelta{+7.28}} & \tcell{\textbf{18.81}}{\posdelta{+1.07}} & \tcell{\textbf{20.23}}{\posdelta{+1.01}} & \tcell{\textbf{9.48}}{\posdelta{+5.48}} & \tcell{\textbf{18.47}}{\posdelta{+10.31}} \\
+  & Keyw. (2.0) & \tcell{\textbf{12.97}}{\posdelta{+6.41}} & \tcell{\textbf{16.44}}{\posdelta{+1.83}} & \tcell{\textbf{20.32}}{\posdelta{+0.17}} & \tcell{\textbf{7.65}}{\posdelta{+3.83}} & \tcell{\textbf{18.43}}{\posdelta{+11.13}} \\
+  & Verb. (27.6) & \tcell{\textbf{10.62}}{\posdelta{+6.84}} & \tcell{\textbf{17.34}}{\posdelta{+1.20}} & \tcell{\textbf{18.09}}{\posdelta{+0.45}} & \tcell{\textbf{9.24}}{\posdelta{+6.17}} & \tcell{\textbf{15.38}}{\posdelta{+8.51}} \\
 \midrule
-mR+@5 & Orig. (7.4) & \textbf{3.71}\scriptsize\,(+2.94) & 11.42\scriptsize\,(-1.18) & \textbf{15.82}\scriptsize\,(+4.26) & \textbf{5.49}\scriptsize\,(+4.32) & \textbf{17.30}\scriptsize\,(+4.59) \\
-(\% $\uparrow$) & Quest. (6.8) & \textbf{4.68}\scriptsize\,(+3.96) & \textbf{9.02}\scriptsize\,(+0.54) & \textbf{15.42}\scriptsize\,(+5.46) & \textbf{5.24}\scriptsize\,(+3.98) & \textbf{16.49}\scriptsize\,(+5.67) \\
- & Noun (6.0) & \textbf{4.37}\scriptsize\,(+3.81) & \textbf{10.60}\scriptsize\,(+0.83) & \textbf{17.04}\scriptsize\,(+7.31) & \textbf{6.30}\scriptsize\,(+4.75) & \textbf{16.63}\scriptsize\,(+3.48) \\
- & Keyw. (2.0) & \textbf{6.08}\scriptsize\,(+5.58) & \textbf{7.10}\scriptsize\,(+0.69) & \textbf{13.89}\scriptsize\,(+2.70) & \textbf{2.89}\scriptsize\,(+1.53) & \textbf{14.35}\scriptsize\,(+5.17) \\
- & Verb. (27.6) & \textbf{4.74}\scriptsize\,(+4.06) & 9.71\scriptsize\,(-2.57) & \textbf{15.91}\scriptsize\,(+6.74) & \textbf{5.76}\scriptsize\,(+4.27) & \textbf{11.76}\scriptsize\,(+0.29) \\
+mR+@5 & Orig. (7.4) & \tcell{\textbf{3.71}}{\posdelta{+2.94}} & \tcell{11.79}{\negdelta{-0.81}} & \tcell{\textbf{14.07}}{\posdelta{+2.51}} & \tcell{\textbf{6.79}}{\posdelta{+6.35}} & \tcell{\textbf{12.01}}{\posdelta{+10.62}} \\
+(\% $\uparrow$) & Quest. (6.8) & \tcell{\textbf{4.68}}{\posdelta{+3.96}} & \tcell{\textbf{11.45}}{\posdelta{+2.97}} & \tcell{\textbf{13.29}}{\posdelta{+3.33}} & \tcell{\textbf{3.62}}{\posdelta{+2.62}} & \tcell{\textbf{11.86}}{\posdelta{+10.24}} \\
+  & Noun (6.0) & \tcell{\textbf{4.37}}{\posdelta{+3.81}} & \tcell{\textbf{12.66}}{\posdelta{+2.89}} & \tcell{\textbf{13.81}}{\posdelta{+4.08}} & \tcell{\textbf{3.49}}{\posdelta{+2.49}} & \tcell{\textbf{13.25}}{\posdelta{+11.56}} \\
+  & Keyw. (2.0) & \tcell{\textbf{6.08}}{\posdelta{+5.58}} & \tcell{5.56}{\negdelta{-0.85}} & \tcell{\textbf{13.67}}{\posdelta{+2.48}} & \tcell{\textbf{2.00}}{\posdelta{+1.08}} & \tcell{\textbf{11.90}}{\posdelta{+10.34}} \\
+  & Verb. (27.6) & \tcell{\textbf{4.74}}{\posdelta{+4.06}} & \tcell{\textbf{13.44}}{\posdelta{+1.16}} & \tcell{\textbf{15.65}}{\posdelta{+6.48}} & \tcell{\textbf{4.01}}{\posdelta{+3.04}} & \tcell{\textbf{10.68}}{\posdelta{+8.65}} \\
 \midrule
-AUROC & Orig. (7.4) & \textbf{75.90}\scriptsize\,(+5.70) & \textbf{76.99}\scriptsize\,(+0.59) & \textbf{76.75}\scriptsize\,(+3.78) & \textbf{74.78}\scriptsize\,(+3.12) & 78.20\scriptsize\,(-0.54) \\
-(\% $\uparrow$) & Quest. (6.8) & \textbf{75.13}\scriptsize\,(+4.77) & 76.53\scriptsize\,(-0.26) & \textbf{75.52}\scriptsize\,(+3.02) & \textbf{73.31}\scriptsize\,(+1.75) & \textbf{78.44}\scriptsize\,(+3.04) \\
- & Noun (6.0) & \textbf{75.73}\scriptsize\,(+5.53) & 76.51\scriptsize\,(-0.13) & \textbf{76.22}\scriptsize\,(+3.43) & \textbf{73.70}\scriptsize\,(+2.12) & \textbf{77.51}\scriptsize\,(+1.65) \\
- & Keyw. (2.0) & \textbf{74.03}\scriptsize\,(+2.79) & \textbf{76.71}\scriptsize\,(+2.85) & \textbf{75.16}\scriptsize\,(+1.82) & \textbf{73.12}\scriptsize\,(+1.91) & \textbf{77.68}\scriptsize\,(+5.06) \\
- & Verb. (27.6) & 61.06\scriptsize\,(-8.48) & \textbf{73.13}\scriptsize\,(+2.30) & 70.10\scriptsize\,(-1.71) & 66.05\scriptsize\,(-0.57) & \textbf{72.46}\scriptsize\,(+1.71) \\
+AUROC & Orig. (7.4) & \tcell{\textbf{75.90}}{\posdelta{+5.70}} & \tcell{\textbf{77.51}}{\posdelta{+1.11}} & \tcell{\textbf{77.46}}{\posdelta{+4.49}} & \tcell{\textbf{74.78}}{\posdelta{+3.23}} & \tcell{\textbf{79.11}}{\posdelta{+9.08}} \\
+(\% $\uparrow$) & Quest. (6.8) & \tcell{\textbf{75.13}}{\posdelta{+4.76}} & \tcell{76.62}{\negdelta{-0.17}} & \tcell{\textbf{74.49}}{\posdelta{+1.99}} & \tcell{\textbf{72.97}}{\posdelta{+1.12}} & \tcell{\textbf{77.85}}{\posdelta{+6.95}} \\
+  & Noun (6.0) & \tcell{\textbf{75.73}}{\posdelta{+5.52}} & \tcell{\textbf{77.17}}{\posdelta{+0.53}} & \tcell{\textbf{75.69}}{\posdelta{+2.90}} & \tcell{\textbf{73.84}}{\posdelta{+2.22}} & \tcell{\textbf{77.21}}{\posdelta{+6.38}} \\
+  & Keyw. (2.0) & \tcell{\textbf{74.03}}{\posdelta{+2.80}} & \tcell{\textbf{77.10}}{\posdelta{+3.24}} & \tcell{\textbf{74.90}}{\posdelta{+1.56}} & \tcell{\textbf{72.98}}{\posdelta{+1.21}} & \tcell{\textbf{75.94}}{\posdelta{+4.17}} \\
+  & Verb. (27.6) & \tcell{61.06}{\negdelta{-8.48}} & \tcell{\textbf{73.54}}{\posdelta{+2.71}} & \tcell{67.20}{\negdelta{-4.60}} & \tcell{63.21}{\negdelta{-8.61}} & \tcell{\textbf{70.71}}{\posdelta{+1.06}} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}

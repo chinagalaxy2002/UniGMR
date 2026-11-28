@@ -1,43 +1,41 @@
-\begin{tabular}{@{}llrrrrrrrr@{}}
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
 \toprule
- & & \multicolumn{4}{c}{\textbf{Standard Split} (1,036 queries)} & \multicolumn{4}{c}{\textbf{Full-Decodable Split} (2,970 queries)} \\
-\cmidrule(lr){3-6} \cmidrule(lr){7-10}
-Backbone & Method & mAP $\uparrow$ & AUROC $\uparrow$ & R85 G@1 $\uparrow$ & Cal.\ G@1 AUC $\uparrow$ & mAP $\uparrow$ & AUROC $\uparrow$ & R85 G@1 $\uparrow$ & Cal.\ G@1 AUC $\uparrow$ \\
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \textbf{Method} & \multicolumn{5}{c}{\textbf{Standard Split} (1,036 queries)} & \multicolumn{5}{c}{\textbf{Full-Decodable Split} (2,970 queries)} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-12}
+\rowcolor{HeaderGray}
+ & & \multicolumn{2}{c}{\textit{Localization}} & \multicolumn{3}{c}{\textit{Verification \& End-to-End}} & \multicolumn{2}{c}{\textit{Localization}} & \multicolumn{3}{c}{\textit{Verification \& End-to-End}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-7} \cmidrule(lr){8-9} \cmidrule(lr){10-12}
+\rowcolor{HeaderGray}
+ & & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{AUROC} $\uparrow$ & \textbf{G@1} $\uparrow$ & \textbf{G-AUC} $\uparrow$ & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{AUROC} $\uparrow$ & \textbf{G@1} $\uparrow$ & \textbf{G-AUC} $\uparrow$ \\
 \midrule
-Moment-DETR~\cite{lei2021moment} & Baseline & 5.92 & 70.20 & 14.08 & 30.77 & 5.04 & 78.91 & 11.97 & 28.65 \\
- & + DMMA & \textbf{13.35} & 74.93 & 27.61 & \textbf{35.60} & \textbf{12.99} & 79.12 & 27.37 & \textbf{34.59} \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{13.35}\scriptsize\,(+7.43) & \textbf{75.90}\scriptsize\,(+5.70) & \textbf{28.42}\scriptsize\,(+14.34) & 35.40\scriptsize\,(+4.63) & \textbf{12.99}\scriptsize\,(+7.95) & \textbf{80.57}\scriptsize\,(+1.66) & \textbf{28.37}\scriptsize\,(+16.40) & 34.30\scriptsize\,(+5.65) \\
-\addlinespace[1.5pt]
-QD-DETR~\cite{moon2023qd} & Baseline & 13.71 & \textbf{77.01} & 26.57 & 36.10 & 12.37 & 81.75 & 26.71 & 34.57 \\
- & + DMMA & \textbf{17.41} & 75.25 & 30.59 & 37.16 & \textbf{14.57} & 82.54 & 29.94 & 35.62 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{17.41}\scriptsize\,(+3.70) & 76.44\scriptsize\,(-0.57) & \textbf{33.32}\scriptsize\,(+6.75) & \textbf{37.55}\scriptsize\,(+1.45) & \textbf{14.57}\scriptsize\,(+2.20) & \textbf{83.11}\scriptsize\,(+1.36) & \textbf{32.12}\scriptsize\,(+5.41) & \textbf{35.94}\scriptsize\,(+1.37) \\
-\addlinespace[1.5pt]
-CG-DETR~\cite{moon2023cg} & Baseline & 19.02 & 76.40 & 27.67 & 37.18 & 14.84 & 81.81 & 29.94 & 35.79 \\
- & + DMMA & \textbf{19.38} & \textbf{77.47} & \textbf{30.30} & \textbf{37.50} & \textbf{17.12} & 81.20 & \textbf{30.65} & 36.24 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{19.38}\scriptsize\,(+0.36) & 76.99\scriptsize\,(+0.59) & 29.85\scriptsize\,(+2.18) & 37.43\scriptsize\,(+0.25) & \textbf{17.12}\scriptsize\,(+2.28) & \textbf{82.75}\scriptsize\,(+0.94) & 30.57\scriptsize\,(+0.63) & \textbf{36.26}\scriptsize\,(+0.47) \\
-\addlinespace[1.5pt]
-Sim-DETR~\cite{chen2023sim} & Baseline & 20.30 & 72.97 & 26.99 & 35.68 & 19.47 & 78.87 & 26.54 & 34.28 \\
- & + DMMA & \textbf{21.69} & 75.27 & 29.33 & 37.14 & \textbf{20.31} & 78.32 & 28.61 & 35.41 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{21.69}\scriptsize\,(+1.39) & \textbf{76.75}\scriptsize\,(+3.78) & \textbf{31.19}\scriptsize\,(+4.20) & \textbf{37.47}\scriptsize\,(+1.79) & \textbf{20.31}\scriptsize\,(+0.84) & \textbf{81.02}\scriptsize\,(+2.15) & \textbf{31.60}\scriptsize\,(+5.06) & \textbf{36.15}\scriptsize\,(+1.87) \\
-\addlinespace[1.5pt]
-EaTR~\cite{jang2023eatr} & Baseline & 16.22 & 76.56 & 30.17 & 36.59 & 15.28 & 81.54 & 30.11 & 35.47 \\
- & + DMMA & \textbf{17.54} & 76.70 & 31.61 & \textbf{36.90} & \textbf{15.59} & 82.36 & 30.96 & 35.48 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{17.54}\scriptsize\,(+1.32) & \textbf{76.72}\scriptsize\,(+0.16) & \textbf{32.39}\scriptsize\,(+2.22) & 36.84\scriptsize\,(+0.25) & \textbf{15.59}\scriptsize\,(+0.31) & \textbf{83.32}\scriptsize\,(+1.78) & \textbf{31.20}\scriptsize\,(+1.09) & \textbf{35.56}\scriptsize\,(+0.09) \\
-\addlinespace[1.5pt]
-BM-DETR~\cite{zhang2024bm} & Baseline & 7.19 & 71.66 & 24.64 & 32.49 & 6.93 & 78.96 & 21.27 & 30.69 \\
- & + DMMA & \textbf{14.23} & 73.38 & 27.40 & \textbf{35.96} & \textbf{12.38} & 80.15 & 27.03 & 34.26 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{14.23}\scriptsize\,(+7.04) & \textbf{74.78}\scriptsize\,(+3.12) & \textbf{30.43}\scriptsize\,(+5.79) & 35.95\scriptsize\,(+3.46) & \textbf{12.38}\scriptsize\,(+5.45) & \textbf{82.54}\scriptsize\,(+3.58) & \textbf{29.57}\scriptsize\,(+8.30) & \textbf{34.37}\scriptsize\,(+3.68) \\
-\addlinespace[1.5pt]
-BAM-DETR~\cite{li2024bam} & Baseline & 23.25 & 78.66 & \textbf{35.78} & \textbf{39.31} & 20.62 & 80.99 & 33.91 & 37.41 \\
- & + DMMA & \textbf{24.21} & \textbf{78.96} & 33.42 & 38.72 & \textbf{22.17} & 79.03 & 33.80 & 37.67 \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{24.21}\scriptsize\,(+0.96) & 78.34\scriptsize\,(-0.32) & 35.73\scriptsize\,(-0.05) & 38.81\scriptsize\,(-0.50) & \textbf{22.17}\scriptsize\,(+1.55) & \textbf{83.75}\scriptsize\,(+2.76) & \textbf{35.15}\scriptsize\,(+1.24) & \textbf{37.95}\scriptsize\,(+0.54) \\
-\addlinespace[1.5pt]
-UVCOM~\cite{xiao2024uvcom} & Baseline & 20.93 & \textbf{78.74} & 29.19 & 37.13 & 19.22 & \textbf{78.52} & 28.18 & 35.42 \\
- & + DMMA & \textbf{21.29} & 78.20 & \textbf{29.47} & \textbf{38.51} & \textbf{19.48} & 74.98 & \textbf{29.24} & \textbf{36.89} \\
-\rowcolor{gray!10} & \textbf{UniGMR} & \textbf{21.29}\scriptsize\,(+0.36) & 78.20\scriptsize\,(-0.54) & \textbf{29.47}\scriptsize\,(+0.28) & \textbf{38.51}\scriptsize\,(+1.38) & \textbf{19.48}\scriptsize\,(+0.26) & 74.97\scriptsize\,(-3.55) & \textbf{29.24}\scriptsize\,(+1.06) & \textbf{36.89}\scriptsize\,(+1.47) \\
+M-DETR~\cite{lei2021moment} & Baseline & 5.92 & 5.17 & 70.20 & 14.08 & 30.77 & 5.04 & 4.17 & 78.91 & 11.97 & 28.65 \\
+  & + DMMA & \textbf{13.35} & \textbf{13.81} & 74.93 & 27.61 & \textbf{35.60} & \textbf{12.99} & \textbf{11.69} & 79.12 & 27.37 & \textbf{34.59} \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{13.35}\posdelta{+7.43} & \textbf{13.81}\posdelta{+8.64} & \textbf{75.90}\posdelta{+5.70} & \textbf{28.42}\posdelta{+14.34} & 35.40\posdelta{+4.63} & \textbf{12.99}\posdelta{+7.95} & \textbf{11.69}\posdelta{+7.52} & \textbf{80.57}\posdelta{+1.66} & \textbf{28.37}\posdelta{+16.40} & 34.30\posdelta{+5.65} \\
+QD~\cite{moon2023qd} & Baseline & 13.71 & 15.54 & \textbf{77.01} & 26.57 & 36.10 & 12.37 & \textbf{11.16} & 81.75 & 26.71 & 34.57 \\
+  & + DMMA & \textbf{16.77} & \textbf{18.38} & 75.27 & 30.06 & 36.72 & \textbf{14.96} & 10.99 & 81.78 & 29.27 & 35.46 \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{16.77}\posdelta{+3.06} & \textbf{18.38}\posdelta{+2.84} & 76.33\negdelta{-0.69} & \textbf{31.39}\posdelta{+4.82} & \textbf{37.09}\posdelta{+0.99} & \textbf{14.96}\posdelta{+2.59} & 10.99\negdelta{-0.17} & \textbf{83.09}\posdelta{+1.35} & \textbf{31.42}\posdelta{+4.72} & \textbf{35.78}\posdelta{+1.21} \\
+CG~\cite{moon2023cg} & Baseline & \textbf{19.02} & \textbf{21.24} & 76.40 & 27.67 & 37.18 & 14.84 & 13.64 & 81.81 & 29.94 & 35.79 \\
+  & + DMMA & 18.76 & 21.10 & 77.50 & 30.68 & \textbf{38.47} & \textbf{17.41} & \textbf{15.26} & 81.24 & 31.58 & 37.12 \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & 18.76\negdelta{-0.26} & 21.10\negdelta{-0.14} & \textbf{77.51}\posdelta{+1.11} & \textbf{32.63}\posdelta{+4.96} & 38.26\posdelta{+1.08} & \textbf{17.41}\posdelta{+2.57} & \textbf{15.26}\posdelta{+1.62} & \textbf{82.95}\posdelta{+1.14} & \textbf{32.26}\posdelta{+2.32} & \textbf{37.17}\posdelta{+1.38} \\
+Sim~\cite{chen2023sim} & Baseline & 20.30 & 20.49 & 72.97 & 26.99 & 35.68 & 19.47 & \textbf{19.17} & 78.87 & 26.54 & 34.28 \\
+  & + DMMA & \textbf{21.34} & \textbf{22.04} & 74.70 & 26.85 & 37.03 & \textbf{20.46} & 18.89 & 79.47 & 27.22 & 35.53 \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{21.34}\posdelta{+1.04} & \textbf{22.04}\posdelta{+1.55} & \textbf{77.46}\posdelta{+4.49} & \textbf{32.98}\posdelta{+5.99} & \textbf{37.63}\posdelta{+1.95} & \textbf{20.46}\posdelta{+0.99} & 18.89\negdelta{-0.28} & \textbf{82.59}\posdelta{+3.72} & \textbf{33.55}\posdelta{+7.01} & \textbf{36.76}\posdelta{+2.48} \\
+EaTR~\cite{jang2023eatr} & Baseline & 16.22 & 18.71 & 76.56 & 30.17 & 36.59 & \textbf{15.28} & \textbf{15.47} & 81.54 & 30.11 & 35.47 \\
+  & + DMMA & \textbf{17.17} & \textbf{19.92} & \textbf{77.21} & 29.16 & \textbf{37.08} & 15.25 & 14.84 & 82.55 & 29.65 & \textbf{35.77} \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{17.17}\posdelta{+0.95} & \textbf{19.92}\posdelta{+1.21} & 76.07\negdelta{-0.49} & \textbf{31.28}\posdelta{+1.11} & 36.72\posdelta{+0.13} & 15.25\negdelta{-0.03} & 14.84\negdelta{-0.63} & \textbf{83.43}\posdelta{+1.89} & \textbf{31.40}\posdelta{+1.28} & 35.70\posdelta{+0.24} \\
+BM~\cite{zhang2024bm} & Baseline & 4.00 & 3.59 & 71.55 & 15.64 & 31.60 & 3.65 & 3.12 & 79.11 & 13.37 & 29.58 \\
+  & + DMMA & \textbf{10.72} & \textbf{12.70} & 72.73 & 23.71 & 34.03 & \textbf{9.54} & \textbf{9.00} & 80.12 & 24.01 & 32.70 \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{10.72}\posdelta{+6.72} & \textbf{12.70}\posdelta{+9.11} & \textbf{74.78}\posdelta{+3.23} & \textbf{25.98}\posdelta{+10.34} & \textbf{34.13}\posdelta{+2.53} & \textbf{9.54}\posdelta{+5.89} & \textbf{9.00}\posdelta{+5.88} & \textbf{82.40}\posdelta{+3.28} & \textbf{25.53}\posdelta{+12.17} & \textbf{32.88}\posdelta{+3.29} \\
+BAM~\cite{li2024bam} & Baseline & 23.25 & 23.31 & 78.66 & \textbf{35.78} & \textbf{39.31} & 20.62 & 17.87 & 80.99 & 33.91 & 37.41 \\
+  & + DMMA & \textbf{24.21} & \textbf{27.22} & \textbf{78.96} & 33.42 & 38.72 & \textbf{22.17} & \textbf{21.83} & 79.03 & 33.80 & 37.67 \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{24.21}\posdelta{+0.96} & \textbf{27.22}\posdelta{+3.91} & 78.34\negdelta{-0.31} & 35.73\negdelta{-0.05} & 38.81\negdelta{-0.50} & \textbf{22.17}\posdelta{+1.55} & \textbf{21.83}\posdelta{+3.96} & \textbf{83.75}\posdelta{+2.77} & \textbf{35.15}\posdelta{+1.23} & \textbf{37.95}\posdelta{+0.54} \\
+UVCOM~\cite{xiao2024uvcom} & Baseline & 7.12 & 6.93 & 70.03 & 20.83 & 31.22 & 6.40 & 4.91 & 78.98 & 18.28 & 29.68 \\
+  & + DMMA & \textbf{19.29} & \textbf{20.54} & 78.69 & 31.80 & 38.26 & \textbf{18.40} & \textbf{18.94} & 76.53 & 32.01 & \textbf{37.17} \\
+\rowcolor{OursSubtle}   & \textbf{UniGMR} & \textbf{19.29}\posdelta{+12.17} & \textbf{20.54}\posdelta{+13.61} & \textbf{79.11}\posdelta{+9.08} & \textbf{36.75}\posdelta{+15.92} & \textbf{38.36}\posdelta{+7.14} & \textbf{18.40}\posdelta{+12.00} & \textbf{18.94}\posdelta{+14.03} & \textbf{79.12}\posdelta{+0.14} & \textbf{34.41}\posdelta{+16.13} & 37.13\posdelta{+7.46} \\
 \midrule
-8-Backbone Macro & Baseline & 15.82 & 75.28 & 26.89 & 35.66 & 14.22 & 80.17 & 26.08 & 34.04 \\
- & + DMMA & \textbf{18.64} & 76.27 & 29.97 & 37.18 & \textbf{16.83} & 79.71 & 29.70 & 35.77 \\
-\rowcolor{blue!8} & \textbf{UniGMR} & \textbf{18.64}\scriptsize\,(+2.82) & \textbf{76.77}\scriptsize\,(+1.49) & \textbf{31.35}\scriptsize\,(+4.46) & \textbf{37.24}\scriptsize\,(+1.58) & \textbf{16.83}\scriptsize\,(+2.61) & \textbf{81.51}\scriptsize\,(+1.34) & \textbf{30.98}\scriptsize\,(+4.90) & \textbf{35.93}\scriptsize\,(+1.89) \\
+8-Backbone & Baseline & 13.69 & 14.37 & 74.17 & 24.72 & 34.81 & 12.21 & 11.19 & 80.24 & 23.85 & 33.18 \\
+Macro & + DMMA & \textbf{17.70} & \textbf{19.46} & 76.25 & 29.16 & 36.99 & \textbf{16.40} & \textbf{15.18} & 79.98 & 29.36 & 35.75 \\
+\rowcolor{OursBlue}   & \textbf{UniGMR} & \textbf{17.70}\posdelta{+4.01} & \textbf{19.46}\posdelta{+5.09} & \textbf{76.94}\posdelta{+2.76} & \textbf{31.90}\posdelta{+7.18} & \textbf{37.05}\posdelta{+2.24} & \textbf{16.40}\posdelta{+4.19} & \textbf{15.18}\posdelta{+3.99} & \textbf{82.24}\posdelta{+1.99} & \textbf{31.51}\posdelta{+7.66} & \textbf{35.96}\posdelta{+2.78} \\
 \bottomrule
 \end{tabular}

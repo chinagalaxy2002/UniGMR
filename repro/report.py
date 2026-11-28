@@ -1,22 +1,29 @@
-"""Render the published Soccer-GMR macro results using the committed CSV."""
+"""Render the published Soccer-GMR Table 1 macro results from results/main_tables/."""
 
 from common import RESULTS, rows
 
-METRICS = ("mAP", "AUROC", "r85_gmiou1", "cal_gmiou1_auc")
+METRICS = (
+    ("mAP", "std_mAP", "full_mAP"),
+    ("Multi.AP", "std_MultiAP", "full_MultiAP"),
+    ("AUROC", "std_AUROC", "full_AUROC"),
+    ("G@1 (R85)", "std_G1", "full_G1"),
+    ("G-AUC", "std_GAUC", "full_GAUC"),
+)
 METHODS = ("Baseline", "+ DMMA", "UniGMR")
-SPLITS = {"test_standard": "Standard", "test_full": "Full-Decodable"}
 
 
 def main():
-    audit = rows(RESULTS / "table_replay_audit.csv")
-    macro = {(row["split"], row["method"], row["metric"]): float(row["latex"])
-             for row in audit if row["table"] == "table1_main" and row["backbone"] == "macro"}
-    print("| Split | Method | mAP | AUROC | R85 G-mIoU@1 | Cal. G-mIoU@1 AUC |")
-    print("| --- | --- | ---: | ---: | ---: | ---: |")
-    for split, name in SPLITS.items():
+    table1 = rows(RESULTS / "main_tables/table1_main.csv")
+    macro = {row["method"]: row for row in table1 if row["backbone"] == "macro"}
+    header = " | ".join(label for label, _, _ in METRICS)
+    align = " | ".join("---:" for _ in METRICS)
+    print(f"| Split | Method | {header} |")
+    print(f"| --- | --- | {align} |")
+    for split_name, key_idx in (("Standard", 1), ("Full-Decodable", 2)):
         for method in METHODS:
-            values = " | ".join(f"{macro[split, method, metric]:.2f}" for metric in METRICS)
-            print(f"| {name} | {method} | {values} |")
+            row = macro[method]
+            values = " | ".join(f"{float(row[metric[key_idx]]):.2f}" for metric in METRICS)
+            print(f"| {split_name} | {method} | {values} |")
 
 
 if __name__ == "__main__":

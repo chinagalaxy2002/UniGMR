@@ -1,22 +1,19 @@
-\begin{tabular}{@{}lcccrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}cccrrrr@{}}
 \toprule
-Configuration & RTR & GSD & DQR & Std mAP $\uparrow$ & Full mAP $\uparrow$ \\
+\rowcolor{HeaderGray}
+\textbf{RTR} & & & \multicolumn{2}{c}{\textbf{Standard Split}} & \multicolumn{2}{c}{\textbf{Full-Decodable}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\rowcolor{HeaderGray}
+($\mathcal{L}_{\text{bind}}$) & \textbf{DQR} & \textbf{GSD} & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ \\
 \midrule
-Baseline & -- & -- & -- & 15.82 & 14.22 \\
-Adapter Shell & -- & -- & -- & 10.43 & 9.79 \\
-\midrule
-RTR only & \checkmark & -- & -- & 15.05 & 13.56 \\
-GSD only & -- & \checkmark & -- & 10.12 & 9.20 \\
-DQR only & -- & -- & \checkmark & 12.55 & 11.27 \\
-\midrule
-GSD + DQR & -- & \checkmark & \checkmark & 9.08 & 8.15 \\
-RTR + DQR & \checkmark & -- & \checkmark & 15.02 & 14.15 \\
-RTR + GSD & \checkmark & \checkmark & -- & 15.79 & 14.40 \\
-\rowcolor{blue!8} \textbf{Full DMMA} & \checkmark & \checkmark & \checkmark & \textbf{18.64} & \textbf{16.83} \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Drop from Full DMMA ($\text{Full} - \text{w/o } X$)}} & \textit{$\Delta$Std (pp)} & \textit{$\Delta$Full (pp)} \\
-\multicolumn{4}{@{}l}{w/o RTR (+ $\mathcal{L}_{\text{bind}}$)} & \textbf{+9.56} & \textbf{+8.68} \\
-\multicolumn{4}{@{}l}{w/o GSD} & \textbf{+3.62} & \textbf{+2.67} \\
-\multicolumn{4}{@{}l}{w/o DQR} & \textbf{+2.85} & \textbf{+2.42} \\
+-- & -- & -- & 13.69 & 14.37 & 12.21 & 11.19 \\
+-- & \checkmark & -- & 12.55 & 12.17 & 11.27 & 9.54 \\
+-- & -- & \checkmark & 10.12 & 9.85 & 9.20 & 7.74 \\
+-- & \checkmark & \checkmark & 9.08 & 8.44 & 8.15 & 6.83 \\
+\cmidrule(lr){1-7}
+\checkmark & -- & -- & 15.05 & 15.08 & 13.56 & 11.79 \\
+\checkmark & \checkmark & -- & 15.02 & 14.54 & 14.15 & 12.73 \\
+\checkmark & -- & \checkmark & 15.79 & 17.17 & 14.40 & 13.44 \\
+\rowcolor{OursBlue} \checkmark & \checkmark & \checkmark & \textbf{17.70} & \textbf{19.46} & \textbf{16.40} & \textbf{15.18} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}

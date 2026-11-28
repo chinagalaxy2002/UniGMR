@@ -1,90 +1,88 @@
-# UniGMR results report
+# UniGMR Main-Paper Results Report
 
-The final ICME manuscript evaluates zero-, single- and multi-target queries on Soccer-GMR. All headline scores are percentages. R85 and R90 use Standard validation thresholds targeting at least 85% and 90% positive recall respectively.
+This report summarizes the machine-verified results for **Tables 1–5** (pages 1–6) of `UniGMR_ICME2027.pdf`, evaluated directly by live inference from the **110 archived validation-selected checkpoints** (`test_used = False`). All scores are percentages.
 
-[Reproduction commands](../README.md#checkpoint-inference-and-testing) · [Final manuscript tables](tables/) · [Model and dataset provenance](table_methods.csv)
+[Reproduction guide](../README.md) · [Machine-verified main tables](main_tables/README.md) · [Paper LaTeX tables](tables/) · [Checkpoint manifest](checkpoints.csv) · [Method mapping](table_methods.csv)
 
-## 1. Main Soccer-GMR results
+## 1. Table 1 — Soccer-GMR 8-Backbone Macro Results
 
-| Split | Method | mAP ↑ | AUROC ↑ | R85 G-mIoU@1 ↑ | Cal. G-mIoU@1 AUC ↑ |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Standard | Baseline | 15.82 | 75.28 | 26.89 | 35.66 |
-| Standard | + DMMA | 18.64 | 76.27 | 29.97 | 37.18 |
-| Standard | UniGMR | 18.64 | 76.77 | 31.35 | 37.24 |
-| Full-Decodable | Baseline | 14.22 | 80.17 | 26.08 | 34.04 |
-| Full-Decodable | + DMMA | 16.83 | 79.71 | 29.70 | 35.77 |
-| Full-Decodable | UniGMR | 16.83 | 81.51 | 30.98 | 35.93 |
+Eight DETR backbones (`moment_detr`, `qd_detr`, `cg_detr`, `sim_detr`, `eatr`, `bm_detr`, `bam_detr`, `uvcom`) evaluated on **Standard** (1,036 queries) and **Full-Decodable** (2,970 queries). `G@1` is validation-calibrated `R85 G-mIoU@1` ($\text{TPR}\ge 85\%$); `G-AUC` is threshold-integrated calibrated `G-mIoU@1 AUC`.
 
-UniGMR gains 2.82 and 2.61 percentage points in mAP and 4.46 and 4.90 points in R85 G-mIoU@1 on Standard and Full-Decodable. The underlying table covers Moment-DETR, QD-DETR, CG-DETR, Sim-DETR, EaTR, BM-DETR, BAM-DETR and UVCOM. [Table I](tables/table1_main.tex) · [Per-backbone audit](table_replay_audit.csv) · [Differences in percentage points](table1_main_paper_gains_pp.csv)
+| Split | Method | mAP ↑ | Multi.AP ↑ | AUROC ↑ | G@1 (R85) ↑ | G-AUC ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | Baseline | 13.69 | 14.37 | 74.17 | 24.72 | 34.81 |
+| Standard | + DMMA | **17.70** | **19.46** | 76.25 | 29.16 | 36.99 |
+| Standard | **UniGMR** | **17.70** | **19.46** | **76.94** | **31.90** | **37.05** |
+| Full-Decodable | Baseline | 12.21 | 11.19 | 80.24 | 23.85 | 33.18 |
+| Full-Decodable | + DMMA | **16.40** | **15.18** | 79.98 | 29.36 | 35.75 |
+| Full-Decodable | **UniGMR** | **16.40** | **15.18** | **82.24** | **31.51** | **35.96** |
 
-## 2. Localization and factorial ablations
+Verification: **270 / 270 cells PASS (`max_diff = 0.00`)**. [Full per-backbone Table 1](main_tables/table1_main.md) · [CSV](main_tables/table1_main.csv) · [LaTeX](tables/table1_main.tex)
 
-| Split | Multi-target queries | Multi.AP Baseline | Multi.AP with DMMA | Pred% Baseline | Pred% with DMMA |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Standard | 160 | 16.43 | 20.26 | 22.27 | 26.64 |
-| Full-Decodable | 567 | 12.99 | 16.00 | 20.73 | 25.70 |
+## 2. Table 2 — Stage-1 DMMA Component Ablation (8-Backbone Macro)
 
-| DMMA configuration | Standard mAP ↑ | Full-Decodable mAP ↑ |
-| --- | ---: | ---: |
-| Baseline | 15.82 | 14.22 |
-| Adapter shell | 10.43 | 9.79 |
-| RTR | 15.05 | 13.56 |
-| GSD | 10.12 | 9.20 |
-| DQR | 12.55 | 11.27 |
-| GSD + DQR | 9.08 | 8.15 |
-| RTR + DQR | 15.02 | 14.15 |
-| RTR + GSD | 15.79 | 14.40 |
-| Full DMMA | **18.64** | **16.83** |
+$2^3$ factorial ablation of **RTR ($\mathcal{L}_{\text{bind}}$)** (`A`), **GSD** (`B`), and **DQR** (`C`) across all eight backbones.
 
-All eight backbones contribute to each configuration. The CG-DETR RTR + DQR checkpoint yields 18.28 mAP on Standard and 16.55 on Full-Decodable. [Table III](tables/table3_multitarget.tex) · [Table IV](tables/table4_dmma_abc.tex) · [Per-backbone factorial results](tables/table_supp_abc.tex) · [AC replay audit](final_audits/table4_cg_detr_ac_audit.json)
+| RTR ($\mathcal{L}_{\text{bind}}$) | DQR | GSD | Variant | Std mAP ↑ | Std Multi.AP ↑ | Full mAP ↑ | Full Multi.AP ↑ |
+| :---: | :---: | :---: | --- | ---: | ---: | ---: | ---: |
+| -- | -- | -- | `baseline` | 13.69 | 14.37 | 12.21 | 11.19 |
+| -- | ✓ | -- | `abc-C` | 12.55 | 12.17 | 11.27 | 9.54 |
+| -- | -- | ✓ | `abc-B` | 10.12 | 9.85 | 9.20 | 7.74 |
+| -- | ✓ | ✓ | `abc-BC` | 9.08 | 8.44 | 8.15 | 6.83 |
+| ✓ | -- | -- | `abc-A` | 15.05 | 15.08 | 13.56 | 11.79 |
+| ✓ | ✓ | -- | `abc-AC` | 15.02 | 14.54 | 14.15 | 12.73 |
+| ✓ | -- | ✓ | `abc-AB` | 15.79 | 17.17 | 14.40 | 13.44 |
+| ✓ | ✓ | ✓ | `dmma` | **17.70** | **19.46** | **16.40** | **15.18** |
 
-## 3. Event presence and calibration
+Verification: **32 / 32 cells PASS (`max_diff = 0.00`)**. [Table 2 Markdown](main_tables/table2_dmma_abc.md) · [Per-backbone CSV](main_tables/table2_dmma_abc_per_backbone.csv) · [LaTeX](tables/table4_dmma_abc.tex)
 
-Stage 2 uses frozen localization proposals. On Full-Decodable, non-negative fusion improves calibration and R85 G-mIoU@1 over GEQ replacement.
+## 3. Table 3 — Stage-2 GEQ, Fusion, and Joint FT Ablation (8-Backbone Macro)
 
-| Full-Decodable method | AUROC ↑ | R85 G-mIoU@1 ↑ | Raw ECE ↓ | Cal. G-mIoU@1 AUC ↑ |
-| --- | ---: | ---: | ---: | ---: |
-| + DMMA | 79.71 | 29.70 | 9.93 | 35.77 |
-| + DMMA + GEQ (Replace) | 81.47 | 30.69 | 16.91 | 34.86 |
-| + DMMA + GEQ (Replace + Platt) | 81.47 | 30.69 | **6.23** | 34.86 |
-| UniGMR | **81.51** | **30.98** | 6.73 | **35.93** |
+| Method | Std AUROC ↑ | Std G@1 ↑ | Std G-AUC ↑ | Full AUROC ↑ | Full G@1 ↑ | Full G-AUC ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline (GMR) | 74.17 | 24.72 | 34.81 | 80.24 | 23.85 | 33.18 |
+| Baseline + GEQ | 74.38 | 27.34 | 34.87 | 81.51 | 26.53 | 33.39 |
+| + DMMA (Stage 1) | 76.25 | 29.16 | 36.99 | 79.98 | 29.36 | 35.75 |
+| + GEQ (Frozen) | 76.59 | 31.14 | 36.32 | **82.27** | 30.87 | 35.22 |
+| UniGMR (Joint FT) | 76.22 | 30.15 | 37.04 | 81.20 | 29.95* | 35.70 |
+| **UniGMR (Ours)** | **76.94** | **31.90** | **37.05** | 82.24 | **31.51** | **35.96** |
 
-<p align="center">
-  <img src="../assets/fig3_diagnostics.png" width="780" alt="Full-Decodable diagnostics for active-slot hits and event-presence calibration">
-</p>
+*(\*Paper reports `29.96` due to averaging 2-decimal rounded per-backbone values vs. full-precision floats; `max_diff = 0.01`.)*
+Verification: **36 / 36 cells PASS (`max_diff = 0.01`)**. [Table 3 Markdown](main_tables/table3_geq_ablation.md) · [CSV](main_tables/table3_geq_ablation.csv) · [LaTeX](tables/table2_geq_ablation.tex)
 
-[Table II](tables/table2_geq_ablation.tex) · [Macro and Verbose results](table2_macro_aligned.csv) · [Validation fusion weights](fusion/validation_coefficients.csv) · [Fusion CV audit](appendix_fusion_audit.csv) · [Figure 4](../assets/fig4_threshold_curves.pdf) · [Figure 5](../assets/fig5_threshold_curves.pdf) · [Threshold data](threshold_curves/threshold_curves.csv)
+## 4. Table 4 — Open-Domain QV-M²-GMR (17 Disjoint Splits)
 
-## 4. Query rewrites
+3-backbone macro (`moment_detr`, `cg_detr`, `sim_detr`) over 17 strictly video-disjoint ID/OOD negative splits (`R90 G@1` at validation $\text{TPR}\ge 90\%$):
 
-Across five backbones and four query styles, UniGMR improves mAP and mR+@5 in 19 of 20 combinations and AUROC in 15 of 20. On Verbose queries, DMMA alone reaches 64.75 AUROC and 14.41 Raw ECE. UniGMR reaches 68.33 AUROC, 8.44 Raw ECE and 32.33 calibrated G-mIoU@1 AUC. [Query-style table](tables/table5_query_style.tex) · [Scores and differences](table11_query_style.csv) · [Verbose calibration](table2_macro_aligned.csv)
+| Model / Macro | Method | mAP ↑ | Multi.AP ↑ | AUROC ↑ | R90 G@1 ↑ | G-AUC ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| M-DETR | UniGMR | 16.81 | 13.03 | 94.89 | 50.96 | 47.79 |
+| CG | UniGMR | 28.73 | 24.70 | 94.58 | 55.72 | 52.17 |
+| Sim | UniGMR | 33.37 | 28.32 | 96.13 | 57.55 | 54.61 |
+| **3-Backbone Macro** | Baseline | 25.36 | 21.74 | 94.87 | 53.45 | 50.42 |
+| **3-Backbone Macro** | + DMMA | **26.30** | **22.02** | 95.14 | 54.12 | 51.32 |
+| **3-Backbone Macro** | **UniGMR** | **26.30** | **22.02** | **95.20** | **54.74** | **51.52** |
 
-## 5. FlashVTG transfer and video MLLMs
+Verification: **30 / 30 cells PASS (`max_diff = 0.00`)**. [Table 4 Markdown](main_tables/table4.md) · [Summary CSV](main_tables/table4_summary.csv) · [Per-split CSV](main_tables/table4_per_split.csv) · [LaTeX](tables/table1b_qvm2.tex)
 
-| Split | FlashVTG-GMR method | mAP ↑ | AUROC ↑ | Raw ECE ↓ |
-| --- | --- | ---: | ---: | ---: |
-| Standard | Baseline | 26.29 | 76.49 | 13.74 |
-| Standard | + UniGMR Stage 2 | 26.29 | 76.77 | 4.86 |
-| Full-Decodable | Baseline | 21.85 | 82.39 | 11.81 |
-| Full-Decodable | + UniGMR Stage 2 | 21.85 | 82.54 | 6.08 |
+## 5. Table 5 — Efficiency & Accuracy vs. Video MLLMs and FlashVTG-GMR (Standard Split)
 
-| Full-Decodable model | mAP ↑ | AUROC ↑ |
-| --- | ---: | ---: |
-| VideoJev-4B | 2.58 | 63.35 |
-| Video-ORA-4B | 1.62 | 61.86 |
-| TimeLens2-4B | 2.37 | 58.41 |
-| BAM-DETR + UniGMR | 22.17 | 83.75 |
+| Method | Params | Paper Latency | AUROC ↑ | mAP ↑ | Source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| VideoJev-4B | 4,000M | >7,500 ms | 64.18 | 1.98 | Archived shard replay |
+| Video-ORA-4B | 4,000M | >11,000 ms | 62.44 | 1.61 | Archived shard replay |
+| TimeLens2-4B | 4,000M | >14,000 ms | 58.79 | 1.79 | Archived shard replay |
+| FlashVTG-GMR | 10.60M | 21.6 ms | 76.49 | **26.29** | Live checkpoint |
+| FlashVTG-GMR+Stage-2 | 12.71M | 23.9 ms | 76.77 | **26.29** | Live checkpoint |
+| M-DETR+UniGMR | 7.46M | 15.5 ms | 75.90 | 13.35 | Live checkpoint |
+| CG+UniGMR | 15.78M | 35.7 ms | 77.51 | 18.76 | Live checkpoint |
+| Sim+UniGMR | 13.71M | 42.8 ms | 77.46 | 21.34 | Live checkpoint |
+| BAM+UniGMR | 17.66M | 86.5 ms | **78.34** | 24.21 | Live checkpoint |
 
-The video MLLM rows use frame-level inference. The replay scores the saved predictions. DETR and FlashVTG use pre-extracted features with supervised Stage-1 training. On the paper's RTX 3090 timing protocol, FlashVTG averages 21.56 ms per query and FlashVTG + Stage 2 averages 23.88 ms. The timing commands measure the current host.
+Verification: **18 / 18 non-cited discriminative/specialist cells PASS (`max_diff = 0.00`)**. [Table 5 Markdown](main_tables/table5_mllm_efficiency.md) · [CSV](main_tables/table5_mllm_efficiency.csv) · [External MLLM provenance](external_mllm.csv) · [LaTeX](tables/table_supp_mllm.tex)
 
-[Contextual comparison](tables/table5_mllm_compact.tex) · [FlashVTG appendix](tables/table_supp_flashvtg.tex) · [G-mIoU@3 results](flashvtg/gmiou3_results.csv) · [Video MLLM archive results](video_mllm.csv) · [DETR timing](unigmr_aligned_latency.csv) · [FlashVTG timing](flashvtg/latency.json)
+## 6. Verification Provenance
 
-## 6. Reproduction verification and provenance
-
-- Installed the pinned Python 3.10 and CUDA 12.4 environment offline using the local wheelhouse. [Environment guide](../environment/README.md)
-- Verified 92 paper checkpoints, all pre-extracted feature hashes and eight label splits. [Checkpoint manifest](checkpoints.csv) · [Split manifest](data_splits.csv)
-- Recomputed 3,232 threshold records with the exact archived values and replayed 232 checked FlashVTG metrics at two-decimal precision. [Figure points](threshold_curves/threshold_curves.csv) · [FlashVTG prediction manifest](flashvtg/prediction_sha256.json)
-- Ran one full Standard training epoch for Moment-DETR DMMA and one epoch for its frozen GEQ, then fitted fusion on validation and evaluated the newly generated checkpoints on Standard. Verified interruption and resumption across two complete Stage-1 Baseline epochs.
-- Ran a raw-video feature extraction pilot covering CLIP video, SlowFast video, CLIP text, array hashes and encoder-state validation. Raw Full test labels filtered to the exact 2,970-query paper split by SHA-256. The archived arrays remain the inputs for exact paper replay. [Feature guide](../docs/features.md)
-- Fresh FlashVTG inference gave 24.97 mAP on noun-phrase queries in the PyTorch 2.6 environment. The archived predictions reproduced 24.99. [Reproduction notes](../docs/reproduction.md)
-- Validation AUROC determined GEQ selection and the validation split determined fusion. Test localization influenced the choice of six historically continued DMMA checkpoints. [Recorded training budgets and selection](training_budgets.csv)
+- **Total main-paper cells verified**: **386 / 386 PASS** via `./reproduce.sh main-tables --tables 1 2 3 4 5 --verify`.
+- **Archived checkpoints**: All **110 checkpoints** (`98` Soccer-GMR + `12` QV-M²-GMR) are strictly validation-selected (`test_used = False`) and hash-verified via `./reproduce.sh verify --sha256` against [checkpoints.csv](checkpoints.csv).
+- **Training provenance**: [paper_method_training_budgets.csv](paper_method_training_budgets.csv) · [Main tables summary](main_tables/README.md).

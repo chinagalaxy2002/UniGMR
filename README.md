@@ -86,14 +86,14 @@ gh release download icme-reproduction-20261121.2 --repo chinagalaxy2002/UniGMR \
 Download the folder [**`UniGMR_MainPaper_Reproduction_20261127`**](https://drive.google.com/drive/folders/1_vwUpJVhe_f5A3EokSboMO8ZDDa9Na3A) (contains 4 `.tar.zst` archives, `SHA256SUMS`, `checkpoints.csv`, and `README.md`):
 
 <!-- GDRIVE_DIRECT_LINKS_START -->
-| File | Size | SHA-256 (prefix) | Contents | Direct Link / Status |
+| File | Size | SHA-256 (prefix) | Contents | Direct Link |
 | :--- | ---: | :--- | :--- | :--- |
-| `unigmr-checkpoints-soccergmr-20261127.tar.zst` | 5.5 GB | `e43057d528ff` | 98 Soccer-GMR checkpoints (Tables 1, 2, 3, 5) | *Uploading to Drive folder (link auto-updated on completion)* |
-| `unigmr-checkpoints-qvm2-20261127.tar.zst` | 493 MB | `c4b66bb1515d` | 12 QV-M²-GMR checkpoints (Table 4) | *Uploading to Drive folder (link auto-updated on completion)* |
-| `unigmr-data-qvm2-table4-eval-20261127.tar.zst` | 1.2 GB | `83072347339d` | QV-M²-GMR Table 4 17 disjoint splits & val/test features (`data/qvm2_gmr/`) | *Uploading to Drive folder (link auto-updated on completion)* |
-| `unigmr-recorded-mllm-table5-20261127.tar.zst` | 15 MB | `81717a2fbcdc` | 4B Video MLLM shards (`recorded/video_mllm/`, `evidence/external_mllm/`) | *Uploaded — in Drive folder* |
-| `SHA256SUMS` | 442 B | — | Archive SHA-256 checksums | *Uploaded — in Drive folder* |
-| `checkpoints.csv` | 17 KB | — | Per-checkpoint SHA-256 manifest (110 weights) | *Uploaded — in Drive folder* |
+| `unigmr-checkpoints-soccergmr-20261127.tar.zst` | 5.4 GiB | `d18131b10f03` | 98 Soccer-GMR checkpoints (Tables 1, 2, 3, 5) | [Download](https://drive.google.com/file/d/1vkl4_9JOEzvKuV9xOpAvYjxvlSgiqr54/view?usp=sharing) |
+| `unigmr-checkpoints-qvm2-20261127.tar.zst` | 493 MiB | `c4b66bb1515d` | 12 QV-M²-GMR checkpoints (Table 4) | [Download](https://drive.google.com/file/d/1Seele4QQn49UjNH7zlTJT3u-R4vKkrr4/view?usp=sharing) |
+| `unigmr-data-qvm2-table4-eval-20261127.tar.zst` | 1.1 GiB | `83072347339d` | QV-M²-GMR Table 4 17 disjoint splits & val/test features (`data/qvm2_gmr/`) | [Download](https://drive.google.com/file/d/11CsZ36F4OEsIOlvwt7wOkMcQg7GtkuPZ/view?usp=sharing) |
+| `unigmr-recorded-mllm-table5-20261127.tar.zst` | 14 MiB | `81717a2fbcdc` | 4B Video MLLM shards (`recorded/video_mllm/`, `evidence/external_mllm/`) | [Download](https://drive.google.com/file/d/1gu0_H8QAhAzKFMPX8GN0sKcbwCEdxfmA/view?usp=sharing) |
+| `SHA256SUMS` | 442 B | — | Archive SHA-256 checksums | [Download](https://drive.google.com/file/d/1olIGOfqmaDPAwVaRQPGgouIdIfAWCic5/view?usp=sharing) |
+| `checkpoints.csv` | 17 KB | — | Per-checkpoint SHA-256 manifest (110 weights) | [Download](https://drive.google.com/file/d/1serC3wEt9aSh7wpEMlvDnXTecmUw2gwt/view?usp=sharing) |
 <!-- GDRIVE_DIRECT_LINKS_END -->
 
 ```bash
@@ -119,6 +119,7 @@ gdown --folder "https://drive.google.com/drive/folders/1_vwUpJVhe_f5A3EokSboMO8Z
 To **evaluate and reproduce Table 4 from the archived checkpoints**, Step B above (`data/qvm2_gmr/`) is already sufficient. If you additionally want to **retrain QV-M²-GMR Stage 1 / Stage 2 from scratch**, download the full 12,562-clip pre-extracted feature bank from [**`UniGMR_QVM2_GMR_Dataset_20261124`**](https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS):
 
 ```bash
+REPO_ROOT="$PWD"
 mkdir -p "$DOWNLOAD_DIR/qvm2_full_train"
 gdown --folder "https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS" \
   -O "$DOWNLOAD_DIR/qvm2_full_train"
@@ -128,7 +129,7 @@ gdown --folder "https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSG
   cd "$DOWNLOAD_DIR/qvm2_full_train"
   sha256sum --check QVM2_GMR_SHA256SUMS
   for archive in UniGMR_qvm2_*.tar.zst; do
-    tar --zstd -xf "$archive" -C "$PWD"
+    tar --zstd -xf "$archive" -C "$REPO_ROOT"
   done
 )
 ```

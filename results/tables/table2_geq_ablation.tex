@@ -1,23 +1,16 @@
-\begin{tabular}{@{}ll*{9}{r}@{}}
+\begin{tabularx}{\columnwidth}{@{}Xrrrrrr@{}}
 \toprule
- & & & \multicolumn{3}{c}{\textbf{High-Recall} ($\text{TPR}\ge 85\%$)} & \multicolumn{3}{c}{\textbf{High-Recall} ($\text{TPR}\ge 90\%$)} & & \\
-\cmidrule(lr){4-6}\cmidrule(lr){7-9}
-Split & Method & AUROC $\uparrow$ & G@1 $\uparrow$ & TNR $\uparrow$ & TPR & G@1 $\uparrow$ & TNR $\uparrow$ & TPR & Raw ECE $\downarrow$ & Cal.\ G@1 AUC $\uparrow$ \\
+\rowcolor{HeaderGray}
+ & \multicolumn{3}{c}{\textbf{Standard Split}} & \multicolumn{3}{c}{\textbf{Full-Decodable}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\rowcolor{HeaderGray}
+\textbf{Method} & \textbf{AUROC} & \textbf{G@1} & \textbf{G-AUC} & \textbf{AUROC} & \textbf{G@1} & \textbf{G-AUC} \\
 \midrule
-Standard
- & Baseline & 75.28 & 26.89 & 34.78 & 85.68 & 22.83 & 25.56 & 90.00 & 6.68 & 35.66 \\
- & + GEQ & 75.86 & 29.11 & 40.07 & 83.64 & 24.57 & 29.80 & 88.86 & 11.97 & 35.38 \\
- & + DMMA & 76.27 & 29.97 & 37.75 & 85.32 & 26.43 & 29.65 & 90.51 & 8.86 & 37.18 \\
- & + DMMA + GEQ (Replace) & 76.33 & 31.05 & 40.68 & 84.44 & 27.26 & \textbf{31.78} & 88.74 & 18.46 & 36.17 \\
- & + DMMA + GEQ (Replace + Platt) & 76.33 & 31.05 & 40.68 & 84.44 & 27.26 & \textbf{31.78} & 88.74 & 6.46 & 36.17 \\
-\rowcolor{blue!8} & \textbf{UniGMR} & \textbf{76.77} & \textbf{31.35} & \textbf{41.01} & 84.88 & \textbf{27.36} & 31.68 & 89.77 & \textbf{5.88} & \textbf{37.24} \\
-\midrule
-Full-Decodable
- & Baseline & 80.17 & 26.08 & 35.41 & 88.28 & 22.59 & 26.96 & 92.11 & 8.61 & 34.04 \\
- & + GEQ & \textbf{81.95} & 28.20 & 40.44 & 88.53 & 24.38 & 31.41 & 92.04 & 12.93 & 33.86 \\
- & + DMMA & 79.71 & 29.70 & 40.48 & 86.45 & 26.31 & 32.23 & 90.58 & 9.93 & 35.77 \\
- & + DMMA + GEQ (Replace) & 81.47 & 30.69 & 42.75 & 88.10 & 27.32 & 34.59 & 91.48 & 16.91 & 34.86 \\
- & + DMMA + GEQ (Replace + Platt) & 81.47 & 30.69 & 42.75 & 88.10 & 27.32 & 34.59 & 91.48 & \textbf{6.23} & 34.86 \\
-\rowcolor{blue!8} & \textbf{UniGMR} & 81.51 & \textbf{30.98} & \textbf{43.32} & 87.68 & \textbf{27.49} & \textbf{34.84} & 91.36 & 6.73 & \textbf{35.93} \\
+Baseline (GMR~\cite{song2024gmr}) & 74.17 & 24.72 & 34.81 & 80.24 & 23.85 & 33.18 \\
+Baseline + GEQ & 74.38 & 27.34 & 34.87 & 81.51 & 26.53 & 33.39 \\
++ DMMA (Stage 1) & 76.25 & 29.16 & 36.99 & 79.98 & 29.36 & 35.75 \\
++ GEQ (Frozen) & 76.59 & 31.14 & 36.32 & \textbf{82.27} & 30.87 & 35.22 \\
+UniGMR (Joint FT) & 76.22 & 30.15 & 37.04 & 81.20 & 29.96 & 35.70 \\
+\rowcolor{OursBlue} \textbf{UniGMR (Ours)} & \textbf{76.94} & \textbf{31.90} & \textbf{37.05} & 82.24 & \textbf{31.51} & \textbf{35.96} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}

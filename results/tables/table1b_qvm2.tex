@@ -1,0 +1,19 @@
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\rowcolor{HeaderGray}
+ & \multicolumn{2}{c}{\textit{Localization}} & \multicolumn{3}{c}{\textit{Verification \& End-to-End}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-6}
+\rowcolor{HeaderGray}
+\textbf{Model} & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{AUROC} $\uparrow$ & \textbf{R90 G@1} $\uparrow$ & \textbf{G-AUC} $\uparrow$ \\
+\midrule
+M-DETR~\cite{lei2021moment} & \textbf{16.81}\posdelta{+0.73} & \textbf{13.03}\posdelta{+0.42} & \textbf{94.89}\posdelta{+0.56} & \textbf{50.96}\posdelta{+1.16} & \textbf{47.79}\posdelta{+0.61} \\
+CG~\cite{moon2023cg} & \textbf{28.73}\posdelta{+0.40} & \textbf{24.70}\neutdelta{+0.00} & 94.58\negdelta{-0.66} & \textbf{55.72}\posdelta{+1.52} & \textbf{52.17}\posdelta{+1.18} \\
+Sim~\cite{chen2023sim} & \textbf{33.37}\posdelta{+1.71} & \textbf{28.32}\posdelta{+0.41} & \textbf{96.13}\posdelta{+1.09} & \textbf{57.55}\posdelta{+1.19} & \textbf{54.61}\posdelta{+1.52} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{6}{@{}l}{\textit{3-Backbone Macro Average}} \\
+Baseline & 25.36 & 21.74 & 94.87 & 53.45 & 50.42 \\
++ DMMA & \textbf{26.30} & \textbf{22.02} & 95.14 & 54.12 & 51.32 \\
+\rowcolor{OursBlue} \textbf{UniGMR} & \textbf{26.30}\posdelta{+0.94} & \textbf{22.02}\posdelta{+0.28} & \textbf{95.20}\posdelta{+0.33} & \textbf{54.74}\posdelta{+1.29} & \textbf{51.52}\posdelta{+1.10} \\
+\bottomrule
+\end{tabular*}

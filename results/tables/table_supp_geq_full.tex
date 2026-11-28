@@ -1,0 +1,17 @@
+\begin{tabularx}{\textwidth}{@{}l*{9}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+ & & \multicolumn{3}{c}{\textbf{High-Recall R85} ($\text{TPR}\ge 85\%$)} & \multicolumn{3}{c}{\textbf{High-Recall R90} ($\text{TPR}\ge 90\%$)} & \multicolumn{2}{c}{\cellcolor{TokenOrange}\textbf{Calibration}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+\rowcolor{HeaderGray}
+\textbf{Method (Full-Decodable)} & \textbf{AUROC} $\uparrow$ & \textbf{G@1} $\uparrow$ & \textbf{TNR} $\uparrow$ & \textbf{TPR} & \textbf{G@1} $\uparrow$ & \textbf{TNR} $\uparrow$ & \textbf{TPR} & \cellcolor{TokenOrange}\textbf{ECE} $\downarrow$ & \cellcolor{TokenOrange}\textbf{G-AUC} $\uparrow$ \\
+\midrule
+Baseline & 80.24 & 23.85 & 32.58 & 88.90 & 20.68 & 24.99 & 92.31 & \cellcolor{TokenOrange}6.61 & \cellcolor{TokenOrange}33.18 \\
+Baseline + GEQ & 81.51 & 26.53 & 38.89 & 87.94 & 22.56 & 29.58 & 91.60 & \cellcolor{TokenOrange}10.49 & \cellcolor{TokenOrange}33.39 \\
++ DMMA (Stage 1) & 79.98 & 29.36 & 40.29 & 86.72 & 26.49 & 33.27 & 90.15 & \cellcolor{TokenOrange}8.60 & \cellcolor{TokenOrange}35.75 \\
+GEQ-only (Frozen) & \textbf{82.27} & 30.87 & 43.51 & 88.38 & 27.10 & 34.40 & 92.00 & \cellcolor{TokenOrange}13.82 & \cellcolor{TokenOrange}35.22 \\
+GEQ-only + Platt & \textbf{82.27} & 30.87 & 43.51 & 88.38 & 27.10 & 34.40 & 92.00 & \cellcolor{TokenOrange}\textbf{6.37} & \cellcolor{TokenOrange}35.22 \\
+UniGMR (Joint FT) & 81.20 & 29.96 & 41.42 & 87.84 & 26.28 & 33.42 & 91.18 & \cellcolor{TokenOrange}7.29 & \cellcolor{TokenOrange}35.70 \\
+\rowcolor{OursBlue} \textbf{UniGMR (Ours)} & 82.24 & \textbf{31.51} & \textbf{44.97} & 87.74 & \textbf{27.76} & \textbf{35.89} & 91.53 & \cellcolor{TokenOrange}6.49 & \cellcolor{TokenOrange}\textbf{35.96} \\
+\bottomrule
+\end{tabularx}

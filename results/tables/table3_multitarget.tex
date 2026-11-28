@@ -1,21 +1,20 @@
-\begin{tabular}{@{}lrrrrrrrr@{}}
+\begin{tabularx}{\columnwidth}{@{}Xrrrrrr@{}}
 \toprule
- & \multicolumn{4}{c}{\textbf{Standard} ($N{=}160$)} & \multicolumn{4}{c}{\textbf{Full-Decodable} ($N{=}567$)} \\
-\cmidrule(lr){2-5} \cmidrule(lr){6-9}
- & \multicolumn{2}{c}{Multi.AP $\uparrow$} & \multicolumn{2}{c}{Pred\% $\uparrow$} & \multicolumn{2}{c}{Multi.AP $\uparrow$} & \multicolumn{2}{c}{Pred\% $\uparrow$} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
-Backbone & Base & Ours & Base & Ours & Base & Ours & Base & Ours \\
+\rowcolor{HeaderGray}
+ & \multicolumn{3}{c}{\textbf{Standard} ($N{=}160$)} & \multicolumn{3}{c}{\textbf{Full-Dec.} ($N{=}567$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \textbf{M.AP} $\uparrow$ & \textbf{Pred\%} $\uparrow$ & \textbf{Cov\%} $\uparrow$ & \textbf{M.AP} $\uparrow$ & \textbf{Pred\%} $\uparrow$ & \textbf{Cov\%} $\uparrow$ \\
 \midrule
-Moment-DETR & 5.17  & \textbf{13.81} & 9.15  & \textbf{20.12} & 4.17  & \textbf{11.69} & 7.75  & \textbf{20.30} \\
-QD-DETR     & 15.54 & \textbf{18.18} & 18.98 & \textbf{21.86} & 11.16 & \textbf{11.33} & 18.67 & \textbf{20.84} \\
-CG-DETR     & 21.24 & \textbf{22.13} & 25.37 & \textbf{27.03} & 13.64 & \textbf{15.75} & 22.35 & \textbf{26.60} \\
-Sim-DETR    & 20.49 & \textbf{23.55} & 32.12 & \textbf{38.00} & 19.17 & \textbf{20.92} & 33.83 & \textbf{34.18} \\
-EaTR        & 18.71 & \textbf{19.72} & 23.36 & \textbf{25.59} & 15.47 & \textbf{16.17} & 22.21 & \textbf{24.90} \\
-BM-DETR     & 4.91  & \textbf{12.41} & 8.79  & \textbf{12.96} & 4.54  & \textbf{9.73}  & 8.22  & \textbf{13.30} \\
-BAM-DETR    & 23.31 & \textbf{27.22} & 32.34 & \textbf{34.63} & 17.87 & \textbf{21.83} & 27.15 & \textbf{32.95} \\
-UVCOM       & 22.06  & \textbf{25.05} & 28.02  & \textbf{32.97} & 17.89  & \textbf{20.61} & 25.68  & \textbf{32.51} \\
+M-DETR & \tcell{\textbf{13.81}}{\posdelta{+8.64}} & \tcell{\textbf{20.12}}{\posdelta{+10.97}} & \tcell{\textbf{33.88}}{\posdelta{+10.11}} & \tcell{\textbf{11.69}}{\posdelta{+7.52}} & \tcell{\textbf{20.30}}{\posdelta{+12.55}} & \tcell{\textbf{26.51}}{\posdelta{+8.99}} \\
+QD & \tcell{\textbf{18.38}}{\posdelta{+2.84}} & \tcell{\textbf{21.49}}{\posdelta{+2.51}} & \tcell{48.63}{\negdelta{-5.74}} & \tcell{10.99}{\negdelta{-0.17}} & \tcell{\textbf{20.57}}{\posdelta{+1.90}} & \tcell{27.67}{\negdelta{-4.42}} \\
+CG & \tcell{21.10}{\negdelta{-0.14}} & \tcell{\textbf{26.22}}{\posdelta{+0.85}} & \tcell{50.82}{\negdelta{-4.64}} & \tcell{\textbf{15.26}}{\posdelta{+1.62}} & \tcell{\textbf{24.39}}{\posdelta{+2.04}} & \tcell{31.86}{\negdelta{-1.16}} \\
+Sim & \tcell{\textbf{22.04}}{\posdelta{+1.55}} & \tcell{\textbf{34.70}}{\posdelta{+2.58}} & \tcell{\textbf{50.27}}{\posdelta{+10.66}} & \tcell{18.89}{\negdelta{-0.28}} & \tcell{28.76}{\negdelta{-5.08}} & \tcell{\textbf{41.70}}{\posdelta{+5.19}} \\
+EaTR & \tcell{\textbf{19.92}}{\posdelta{+1.21}} & \tcell{\textbf{24.43}}{\posdelta{+1.06}} & \tcell{53.28}{\negdelta{-1.91}} & \tcell{14.84}{\negdelta{-0.63}} & \tcell{\textbf{22.32}}{\posdelta{+0.11}} & \tcell{37.44}{\negdelta{-3.80}} \\
+BM & \tcell{\textbf{12.70}}{\posdelta{+9.11}} & \tcell{\textbf{13.17}}{\posdelta{+6.26}} & \tcell{\textbf{54.65}}{\posdelta{+32.51}} & \tcell{\textbf{9.00}}{\posdelta{+5.88}} & \tcell{\textbf{13.21}}{\posdelta{+7.05}} & \tcell{\textbf{35.89}}{\posdelta{+24.26}} \\
+BAM & \tcell{\textbf{27.22}}{\posdelta{+3.91}} & \tcell{\textbf{34.63}}{\posdelta{+2.29}} & \tcell{\textbf{60.38}}{\posdelta{+5.19}} & \tcell{\textbf{21.83}}{\posdelta{+3.96}} & \tcell{\textbf{32.95}}{\posdelta{+5.79}} & \tcell{\textbf{45.97}}{\posdelta{+1.32}} \\
+UVCOM & \tcell{\textbf{20.54}}{\posdelta{+13.61}} & \tcell{\textbf{28.54}}{\posdelta{+20.49}} & \tcell{\textbf{56.01}}{\posdelta{+24.59}} & \tcell{\textbf{18.94}}{\posdelta{+14.03}} & \tcell{\textbf{25.87}}{\posdelta{+18.07}} & \tcell{\textbf{49.15}}{\posdelta{+22.32}} \\
 \midrule
-\rowcolor{gray!10} 8-Backbone Macro & 16.43 & \textbf{20.26} & 22.27 & \textbf{26.64} & 12.99 & \textbf{16.00} & 20.73 & \textbf{25.70} \\
-\rowcolor{blue!8} \textbf{Gain ($\Delta$, pp)} & \multicolumn{2}{r}{\textbf{+3.83}} & \multicolumn{2}{r}{\textbf{+4.37}} & \multicolumn{2}{r}{\textbf{+3.01}} & \multicolumn{2}{r}{\textbf{+4.97}} \\
+\rowcolor{OursBlue} \textbf{Macro} & \tcell{\textbf{19.46}}{\posdelta{+5.09}} & \tcell{\textbf{25.41}}{\posdelta{+5.88}} & \tcell{\textbf{50.99}}{\posdelta{+8.85}} & \tcell{\textbf{15.18}}{\posdelta{+3.99}} & \tcell{\textbf{23.54}}{\posdelta{+5.30}} & \tcell{\textbf{37.02}}{\posdelta{+6.59}} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}

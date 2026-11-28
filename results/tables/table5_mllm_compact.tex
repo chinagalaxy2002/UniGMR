@@ -1,6 +1,7 @@
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabularx}{\columnwidth}{@{}Xrrrr@{}}
 \toprule
-Method (Full-Decodable) & Params & Latency & AUROC & mAP \\
+\rowcolor{HeaderGray}
+\textbf{Method (Full-Decodable)} & \textbf{Params} & \textbf{Latency} & \textbf{AUROC} & \textbf{mAP} \\
 \midrule
 Qwen3-VL-32B (ZS)~\cite{bai2025qwen3vl} & 32B & $>2,400$ ms & 57.75 & 2.76 \\
 VideoJev-4B (ZS)~\cite{videojev2026} & 4B & $>7,500$ ms & 63.35 & 2.58 \\
@@ -10,7 +11,7 @@ TimeLens2-4B (ZS)~\cite{zhu2026timelens2} & 4B & $>14,000$ ms & 58.41 & 2.37 \\
 FlashVTG-GMR~\cite{cao2025flashvtg,song2024gmr} & 10.60M & 21.6 ms & 82.39 & 21.85 \\
 FlashVTG-GMR + \textbf{Stage-2} & 12.71M & 23.9 ms & 82.54 & 21.85 \\
 \midrule
-\rowcolor{gray!10} Moment-DETR + \textbf{UniGMR} & 7.46M & 15.8 ms & 80.57 & 12.99 \\
-\rowcolor{blue!8} BAM-DETR + \textbf{UniGMR} & 17.66M & 84.6 ms & \textbf{83.75} & \textbf{22.17} \\
+\rowcolor{OursSubtle} Moment-DETR + \textbf{UniGMR} & 7.46M & 15.8 ms & 80.57 & 12.99 \\
+\rowcolor{OursBlue} BAM-DETR + \textbf{UniGMR} & 17.66M & 84.6 ms & \textbf{83.75} & \textbf{22.17} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
