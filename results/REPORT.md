@@ -1,6 +1,6 @@
 # UniGMR Main-Paper Results Report
 
-This report summarizes the machine-verified results for **Tables 1–5** (pages 1–6) of `UniGMR_ICME2027.pdf`, evaluated directly by live inference from the **110 archived validation-selected checkpoints** (`test_used = False`). All scores are percentages.
+This report summarizes the machine-verified results for the main-paper tables of the UniGMR manuscript, evaluated directly by live inference from the archived validation-selected checkpoints (`test_used = False`). All scores are percentages.
 
 [Reproduction guide](../README.md) · [Machine-verified main tables](main_tables/README.md) · [Paper LaTeX tables](tables/) · [Checkpoint manifest](checkpoints.csv) · [Method mapping](table_methods.csv)
 

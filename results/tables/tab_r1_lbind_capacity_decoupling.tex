@@ -1,0 +1,37 @@
+\begin{tabularx}{\textwidth}{@{}llccr*{8}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \textbf{Method} & \textbf{Arch.} & $\mathcal{L}_{\text{bind}}$ & \textbf{$\Delta$Params} & \multicolumn{4}{c}{\textbf{Standard Split} (1,036 queries)} & \multicolumn{4}{c}{\textbf{Full-Decodable Split} (2,970 queries)} \\
+\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\rowcolor{HeaderGray}
+ & & & & & \textbf{mAP} & \thdr{Multi.}{AP} & \thdr{GT-}{Cov\%} & \thdr{Slot}{Prec\%} & \textbf{mAP} & \thdr{Multi.}{AP} & \thdr{GT-}{Cov\%} & \thdr{Slot}{Prec\%} \\
+\midrule
+Moment-DETR & Baseline & -- & -- & +0.00M & 5.92 & 5.17 & 23.77 & 8.93 & 5.04 & 4.17 & 17.52 & 7.54 \\
+ & MLP Adapter & MLP & -- & +0.99M & 6.71 & 6.10 & 22.13 & 8.80 & 5.73 & 4.29 & 11.55 & 7.18 \\
+ & RTR w/o $\mathcal{L}_{\text{bind}}$ & RTR & -- & +0.99M & 6.28 & 6.76 & 26.78 & 9.07 & 5.57 & 4.81 & 15.50 & 7.63 \\
+ & DMMA w/o $\mathcal{L}_{\text{bind}}$ & DMMA & -- & +0.99M & 6.59 & 6.36 & 18.85 & 10.14 & 5.90 & 5.40 & 16.36 & 9.05 \\
+ & Baseline + Native $\mathcal{L}_{\text{bind}}$ & -- & \checkmark & +0.00M & \textbf{14.22} & 11.33 & 33.33 & 15.29 & 12.74 & 10.26 & 24.88 & 15.64 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & DMMA & \checkmark & +0.99M & 13.35 & \textbf{13.81} & \textbf{33.88} & \textbf{17.84} & \textbf{12.99} & \textbf{11.69} & \textbf{26.51} & \textbf{18.52} \\
+\midrule
+QD-DETR & Baseline & -- & -- & +0.00M & 15.47 & 17.20 & 51.64 & 18.03 & 13.36 & 11.80 & \textbf{31.94} & 17.48 \\
+ & MLP Adapter & MLP & -- & +0.99M & 15.78 & \textbf{18.71} & \textbf{51.91} & 17.69 & 12.84 & 11.30 & 29.07 & 16.90 \\
+ & RTR w/o $\mathcal{L}_{\text{bind}}$ & RTR & -- & +0.99M & 15.54 & 18.63 & 50.55 & \textbf{21.22} & 13.27 & \textbf{11.88} & 29.15 & \textbf{19.96} \\
+ & DMMA w/o $\mathcal{L}_{\text{bind}}$ & DMMA & -- & +0.99M & 15.63 & 16.63 & 43.99 & 19.35 & 13.24 & 11.49 & 26.12 & 18.48 \\
+ & Baseline + Native $\mathcal{L}_{\text{bind}}$ & -- & \checkmark & +0.00M & 16.08 & 16.14 & 46.45 & 16.61 & 13.00 & 10.09 & 25.74 & 16.40 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & DMMA & \checkmark & +0.99M & \textbf{16.77} & 18.38 & 48.63 & 18.60 & \textbf{14.96} & 10.99 & 27.67 & 18.16 \\
+\midrule
+BAM-DETR & Baseline & -- & -- & +0.00M & 21.98 & 22.33 & \textbf{59.02} & 26.04 & 19.31 & 16.75 & 42.17 & 22.64 \\
+ & MLP Adapter & MLP & -- & +0.99M & 22.01 & 22.79 & 50.82 & 27.04 & 20.19 & 18.14 & 41.16 & 21.77 \\
+ & RTR w/o $\mathcal{L}_{\text{bind}}$ & RTR & -- & +0.99M & 19.50 & 17.93 & 53.83 & 23.10 & 16.96 & 12.72 & 39.22 & 17.28 \\
+ & DMMA w/o $\mathcal{L}_{\text{bind}}$ & DMMA & -- & +0.99M & 22.90 & 22.58 & 55.19 & 26.54 & 20.30 & 16.30 & 40.78 & 19.61 \\
+ & Baseline + Native $\mathcal{L}_{\text{bind}}$ & -- & \checkmark & +0.00M & 22.08 & 23.72 & 53.83 & \textbf{32.48} & 20.89 & \textbf{20.95} & \textbf{49.30} & \textbf{25.06} \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & DMMA & \checkmark & +0.99M & \textbf{23.76} & \textbf{24.94} & 51.91 & 27.00 & \textbf{22.00} & 20.00 & 43.41 & 22.40 \\
+\midrule
+\textbf{3-BB Macro} & Baseline & -- & -- & +0.00M & 14.46 & 14.90 & \textbf{44.81} & 17.67 & 12.57 & 10.91 & 30.54 & 15.89 \\
+ & MLP Adapter & MLP & -- & +0.99M & 14.83 & 15.87 & 41.62 & 17.84 & 12.92 & 11.24 & 27.26 & 15.28 \\
+ & RTR w/o $\mathcal{L}_{\text{bind}}$ & RTR & -- & +0.99M & 13.77 & 14.44 & 43.72 & 17.80 & 11.93 & 9.80 & 27.96 & 14.96 \\
+ & DMMA w/o $\mathcal{L}_{\text{bind}}$ & DMMA & -- & +0.99M & 15.04 & 15.19 & 39.34 & 18.68 & 13.15 & 11.06 & 27.75 & 15.71 \\
+ & Baseline + Native $\mathcal{L}_{\text{bind}}$ & -- & \checkmark & +0.00M & 17.46 & 17.06 & 44.54 & \textbf{21.46} & 15.54 & 13.77 & \textbf{33.31} & 19.03 \\
+\rowcolor{OursBlue}  & \textbf{Full DMMA} & DMMA & \checkmark & +0.99M & \tcell{\textbf{17.96}}{\posdelta{+3.50}} & \tcell{\textbf{19.04}}{\posdelta{+4.14}} & \tcell{\textbf{44.81}}{\neutdelta{+0.00}} & \tcell{21.14}{\posdelta{+3.47}} & \tcell{\textbf{16.65}}{\posdelta{+4.08}} & \tcell{\textbf{14.23}}{\posdelta{+3.32}} & \tcell{32.53}{\posdelta{+1.99}} & \tcell{\textbf{19.69}}{\posdelta{+3.81}} \\
+\bottomrule
+\end{tabularx}

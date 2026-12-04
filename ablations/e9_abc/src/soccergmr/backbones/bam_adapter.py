@@ -15,6 +15,12 @@ class BAMModel(nn.Module):
         hidden_dim = getattr(native, "hidden_dim", 256)
         num_queries = getattr(options, "num_queries", 10) if options is not None else 10
         self.query_cgp = build_interlayer_adapter(options, hidden_dim=hidden_dim, num_queries=num_queries)
+        self._query_cgp_active = (
+            self.query_cgp is not None
+            and getattr(self.query_cgp, "active_modules", "ABC") != "none"
+        )
+        # Keep the adapter alias for compatibility with saved no-op checkpoints;
+        # the decoder skips it when every component is disabled.
         self.native.transformer.decoder.interlayer_adapter = self.query_cgp
 
     def _capture(self, module, args):
@@ -25,7 +31,7 @@ class BAMModel(nn.Module):
         src_txt = inputs.get("src_txt")
         src_txt_mask = inputs.get("src_txt_mask")
         src_vid_mask = inputs.get("src_vid_mask")
-        if self.query_cgp is not None and src_txt is not None:
+        if self._query_cgp_active and src_txt is not None:
             self.query_cgp.clear_diagnostics()
             txt_proj = self.native.input_txt_proj(src_txt)
             semantic_mask = src_txt_mask.bool()
@@ -33,6 +39,13 @@ class BAMModel(nn.Module):
             query_semantic = (txt_proj * semantic_mask.unsqueeze(-1).to(txt_proj.dtype)).sum(dim=1) / semantic_count.to(txt_proj.dtype)
             self.native.transformer.decoder.interlayer_adapter_kwargs = {
                 "query_semantic": query_semantic,
+                "video_length": src_vid.shape[1],
+            }
+            # BAM rotates the already projected text batch to make its
+            # synthetic negatives, so rotate the pooled semantics identically.
+            query_semantic_neg = torch.cat([query_semantic[1:], query_semantic[:1]], dim=0)
+            self.native.transformer.decoder.interlayer_adapter_kwargs_neg = {
+                "query_semantic": query_semantic_neg,
                 "video_length": src_vid.shape[1],
             }
         self._decoder_features = None

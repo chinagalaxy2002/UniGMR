@@ -68,9 +68,9 @@ def evaluate_batches(model, config, split, method, limit, device, legacy_grid=Fa
                 score_key = "pred_exist_score_geq" if fit_fusion else "pred_exist_score"
                 for row, score in zip(rows, scores, strict=True):
                     row[score_key] = float(score)
-            elif method.startswith("abc-"):
-                for row, continuous_row in zip(rows, continuous, strict=True):
-                    row["pred_exist_score"] = max(window[2] for window in continuous_row["pred_relevant_windows"])
+            # ABC ablations still have the native existence head. Preserve the
+            # score emitted by export(); replacing it with the best window score
+            # measures localization confidence and can corrupt AUROC/G-mIoU.
             predictions.extend(rows)
             native.extend(continuous)
     return predictions, native, data.data[:count]

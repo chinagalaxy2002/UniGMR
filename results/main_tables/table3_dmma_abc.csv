@@ -1,0 +1,10 @@
+RTR,DQR,GSD,variant,std_mAP,std_MultiAP,full_mAP,full_MultiAP
+--,--,--,baseline,14.84,16.19,13.17,12.07
+--,--,--,abc-none,13.66,14.42,12.21,10.75
+--,yes,--,abc-C,15.72,16.34,14.14,12.81
+--,--,yes,abc-B,15.21,15.6,13.5,11.65
+--,yes,yes,abc-BC,14.8,16.23,13.19,11.97
+yes,--,--,abc-A,15.74,16.24,14.25,12.65
+yes,yes,--,abc-AC,16.19,16.15,15.12,13.57
+yes,--,yes,abc-AB,15.79,17.17,14.4,13.44
+yes,yes,yes,abc-ABC,17.64,19.18,16.38,14.95

@@ -1,6 +1,6 @@
 split,mask,mAP
 test_standard,Base,15.8175
-test_standard,none,10.43
+test_standard,none,11.02125
 test_standard,A,15.05
 test_standard,B,10.12
 test_standard,C,12.55
@@ -9,7 +9,7 @@ test_standard,AC,15.0163
 test_standard,AB,15.79
 test_standard,ABC,18.6375
 test_full,Base,14.22125
-test_full,none,9.79
+test_full,none,10.17375
 test_full,A,13.56
 test_full,B,9.2
 test_full,C,11.27

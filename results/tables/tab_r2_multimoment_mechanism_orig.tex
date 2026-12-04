@@ -1,0 +1,44 @@
+\begin{tabularx}{\textwidth}{@{}ll*{7}{R}*{7}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+ & & \multicolumn{7}{c}{\textbf{Standard Split} (1,036 queries; 160 multi-target, 2.29 GT/query)} & \multicolumn{7}{c}{\textbf{Full-Decodable Split} (2,970 queries; 567 multi-target, 2.28 GT/query)} \\
+\cmidrule(lr){3-9}\cmidrule(lr){10-16}
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \textbf{Method / Variant} & \thdr{Act.}{Slots} & \thdr{Slot}{Prec\%} & \thdr{Same}{Dup\%} & \thdr{Bg}{Miss\%} & \thdr{Multi.}{AP} & \thdr{Oracle}{No Dup.} & \thdr{Oracle}{No Bg.} & \thdr{Act.}{Slots} & \thdr{Slot}{Prec\%} & \thdr{Same}{Dup\%} & \thdr{Bg}{Miss\%} & \thdr{Multi.}{AP} & \thdr{Oracle}{No Dup.} & \thdr{Oracle}{No Bg.} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{16}{@{}l}{\textit{(a) Per-Backbone \& Macro Active-Slot 3-Way Decomposition ($\text{SlotPrec\%} + \text{Same Dup\%} + \text{BgMiss\%} = 100\%$), \texttt{-SA+QD} Comparison, and Stage-1 Oracle Audit}} \\
+Moment-DETR & Baseline & 5.74 & 8.93 & 0.22 & 90.85 & 5.17 & 5.13 & 15.09 & 4.96 & 7.54 & 0.21 & 92.25 & 4.17 & 4.15 & 11.73 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 10.00 & 7.75 & 0.50 & 91.75 & 5.39 & 5.31 & 15.73 & 7.38 & 7.38 & 0.45 & 92.17 & 5.36 & 5.30 & 15.41 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.10 & \textbf{17.84} & 2.29 & \textbf{79.88} & \textbf{13.81} & 13.18 & \textbf{26.23} & 3.08 & \textbf{18.52} & 1.77 & \textbf{79.70} & \textbf{11.69} & 11.16 & \textbf{21.92} \\
+\cmidrule(lr){1-16}
+QD-DETR & Baseline & 6.17 & 18.03 & 2.74 & 79.23 & 17.20 & 16.32 & 29.23 & 3.92 & 17.48 & 2.16 & 80.36 & 11.80 & 11.34 & 19.99 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 8.71 & 15.36 & 5.24 & 79.40 & \textbf{20.65} & 18.91 & \textbf{32.33} & 6.33 & 13.40 & 6.55 & 80.06 & \textbf{12.92} & 11.84 & \textbf{22.98} \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 5.61 & \textbf{18.60} & 2.90 & \textbf{78.51} & 18.38 & 17.73 & 29.99 & 3.29 & \textbf{18.16} & 2.41 & \textbf{79.43} & 10.99 & 10.69 & 19.31 \\
+\cmidrule(lr){1-16}
+CG-DETR & Baseline & 6.02 & 20.04 & 3.53 & 76.43 & 18.38 & 17.45 & 29.92 & 3.45 & 18.28 & 2.91 & 78.80 & 11.28 & 10.79 & 18.00 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 8.16 & 14.79 & 2.61 & 82.61 & 16.15 & 15.80 & 27.38 & 5.56 & 14.21 & 3.33 & 82.46 & 12.26 & 11.75 & 21.71 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.98 & \textbf{22.33} & 3.89 & \textbf{73.78} & \textbf{21.10} & 20.07 & \textbf{32.07} & 3.27 & \textbf{21.05} & 3.35 & \textbf{75.61} & \textbf{15.26} & 14.58 & \textbf{24.69} \\
+\cmidrule(lr){1-16}
+BAM-DETR & Baseline & 4.94 & 26.04 & 5.06 & 68.90 & 22.33 & 21.67 & 32.40 & 4.05 & \textbf{22.64} & 5.57 & 71.79 & 16.75 & 16.43 & 26.19 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 4.79 & 22.03 & 2.74 & 75.23 & 16.96 & 16.88 & 26.25 & 5.17 & 16.22 & 3.48 & 80.30 & 13.60 & 13.37 & 22.06 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.31 & \textbf{27.00} & 6.97 & \textbf{66.04} & \textbf{24.94} & 24.39 & \textbf{38.41} & 4.30 & 22.40 & 7.47 & \textbf{70.14} & \textbf{20.00} & 19.49 & \textbf{31.12} \\
+\cmidrule(lr){1-16}
+\textbf{4-BB Macro} & Baseline & 5.72 & 18.26 & 2.89 & 78.85 & 15.77 & 15.14 & 26.66 & 4.09 & 16.48 & 2.71 & 80.80 & 11.00 & 10.68 & 18.98 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 7.92 & 14.98 & 2.77 & 82.25 & 14.79 & 14.22 & 25.42 & 6.11 & 12.80 & 3.45 & 83.75 & 11.04 & 10.56 & 20.54 \\
+ & \texttt{-SA+QD} + NMS@0.7 & 7.45 & 15.66 & 1.69 & 82.65 & 14.69 & 14.32 & 25.20 & 5.62 & 13.87 & 2.00 & 84.13 & 11.03 & 10.68 & 20.20 \\
+\rowcolor{OursBlue}  & \textbf{Full DMMA} & 4.75 & \textbf{21.44} & 4.01 & \textbf{74.55} & \textbf{19.56} & \textbf{18.84} & \textbf{31.67} & 3.48 & \textbf{20.03} & 3.75 & \textbf{76.22} & \textbf{14.48} & \textbf{13.98} & \textbf{24.26} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{16}{@{}l}{\textit{(b) 4-Representative-Backbone Stage-1 DMMA Module Mechanism Diagnostics (\textbf{FG-Top1\%}/\textbf{FG-Act\%}: probing foreground attention)}} \\
+\rowcolor{HeaderGray}
+\textbf{Scope} & \textbf{DMMA Variant} & \thdr{FG-}{Top1\%} & \thdr{FG-}{Act\%} & \thdr{Slot}{Prec\%} & \multicolumn{2}{c}{\textbf{Multi.AP} $\uparrow$} & \multicolumn{2}{c}{\textbf{mAP} $\uparrow$} & \thdr{FG-}{Top1\%} & \thdr{FG-}{Act\%} & \thdr{Slot}{Prec\%} & \multicolumn{2}{c}{\textbf{Multi.AP} $\uparrow$} & \multicolumn{2}{c}{\textbf{mAP} $\uparrow$} \\
+\cmidrule(lr){1-16}
+\textbf{4-BB Macro} & Baseline & -- & -- & 18.26 & \multicolumn{2}{r}{15.77} & \multicolumn{2}{r}{14.97} & -- & -- & 16.48 & \multicolumn{2}{r}{11.00} & \multicolumn{2}{r}{12.98} \\
+\textit{3-BB Macro}\textsuperscript{$\dagger$} & RTR w/o $\mathcal{L}_{\text{bind}}$\textsuperscript{$\dagger$} & 13.61 & 13.54 & 17.80 & \multicolumn{2}{r}{14.44} & \multicolumn{2}{r}{13.77} & 14.37 & 14.30 & 14.96 & \multicolumn{2}{r}{9.80} & \multicolumn{2}{r}{11.93} \\
+\rowcolor{TokenOrange} \textbf{4-BB Macro} & RTR & 43.23 & 38.67 & 19.70 & \multicolumn{2}{r}{18.32} & \multicolumn{2}{r}{16.62} & 40.74 & 37.46 & 17.95 & \multicolumn{2}{r}{12.75} & \multicolumn{2}{r}{14.34} \\
+ & RTR + DQR & 43.34 & 38.83 & 19.25 & \multicolumn{2}{r}{17.27} & \multicolumn{2}{r}{17.06} & 41.95 & 38.25 & 17.91 & \multicolumn{2}{r}{13.55} & \multicolumn{2}{r}{15.55} \\
+ & RTR + GSD & 44.23 & 38.24 & 18.54 & \multicolumn{2}{r}{17.38} & \multicolumn{2}{r}{16.02} & 41.52 & 37.67 & 18.43 & \multicolumn{2}{r}{13.65} & \multicolumn{2}{r}{14.76} \\
+\rowcolor{OursBlue}  & \textbf{Full DMMA} & \textbf{46.28} & \textbf{41.44} & \textbf{21.44} & \multicolumn{2}{r}{\textbf{19.56}} & \multicolumn{2}{r}{\textbf{18.16}} & \textbf{44.30} & \textbf{40.89} & \textbf{20.03} & \multicolumn{2}{r}{\textbf{14.48}} & \multicolumn{2}{r}{\textbf{16.84}} \\
+\bottomrule
+\end{tabularx}

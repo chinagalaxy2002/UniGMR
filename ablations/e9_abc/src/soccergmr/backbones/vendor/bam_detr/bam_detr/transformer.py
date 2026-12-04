@@ -403,13 +403,15 @@ class TransformerDecoder(nn.Module):
                 else:
                     intermediate.append(output)
 
+            # Bind the temporal state before BAM's boundary positional conditioning.
             if (
                 hasattr(self, "interlayer_adapter")
                 and self.interlayer_adapter is not None
+                and getattr(self.interlayer_adapter, "active_modules", "ABC") != "none"
                 and layer_id == 0
                 and layer_id + 1 < self.num_layers
             ):
-                kwargs = getattr(self, "interlayer_adapter_kwargs", {})
+                kwargs = getattr(self, "interlayer_adapter_kwargs", None) or {}
                 adapted_output1 = self.interlayer_adapter(
                     decoder_state=output[..., :self.d_model],
                     memory=memory,
@@ -519,13 +521,15 @@ class TransformerDecoder(nn.Module):
                 else:
                     intermediate.append(output)
 
+            # Carry the post-boundary state across the inter-layer handoff.
             if (
                 hasattr(self, "interlayer_adapter")
                 and self.interlayer_adapter is not None
+                and getattr(self.interlayer_adapter, "active_modules", "ABC") != "none"
                 and layer_id == 0
                 and layer_id + 1 < self.num_layers
             ):
-                kwargs = getattr(self, "interlayer_adapter_kwargs", {})
+                kwargs = getattr(self, "interlayer_adapter_kwargs", None) or {}
                 adapted_output1 = self.interlayer_adapter(
                     decoder_state=output[..., :self.d_model],
                     memory=memory,

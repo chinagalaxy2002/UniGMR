@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "metric": "Table 8 CV C=0.01 log_loss",
+      "got": 0.5391,
+      "paper": 0.5377,
+      "tol": 0.005,
+      "passed": true
+    },
+    {
+      "metric": "Table 12 Full DMMA 3-BB Std mAP",
+      "got": 17.96,
+      "paper": 17.96,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 12 MLP Adapter 3-BB Std mAP",
+      "got": 14.83,
+      "paper": 14.83,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 12 Native L_bind 3-BB Std mAP",
+      "got": 17.46,
+      "paper": 17.46,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 13(a) Full DMMA 4-BB Full SlotPrec%",
+      "got": 20.03,
+      "paper": 20.03,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 13(a) -SA+QD 4-BB Full SlotPrec%",
+      "got": 12.8,
+      "paper": 12.8,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 15 Full UniGMR R85 G@1",
+      "got": 31.54,
+      "paper": 31.54,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 15 Full UniGMR R90 G@1",
+      "got": 27.28,
+      "paper": 27.29,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 16 Std JointFT-Fusion mAP",
+      "got": 18.0,
+      "paper": 18.0,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 16 Full JointFT-Fusion R85 G@1",
+      "got": 29.93,
+      "paper": 29.94,
+      "tol": 0.03,
+      "passed": true
+    },
+    {
+      "metric": "Table 18 Std UniGMR Pearson r",
+      "got": 0.3212,
+      "paper": 0.3212,
+      "tol": 0.002,
+      "passed": true
+    },
+    {
+      "metric": "Table 18 Full UniGMR Pearson r",
+      "got": 0.2221,
+      "paper": 0.2221,
+      "tol": 0.002,
+      "passed": true
+    }
+  ]
+}

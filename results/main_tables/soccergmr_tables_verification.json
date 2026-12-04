@@ -5,14 +5,20 @@
     "max_diff": 0.0,
     "mismatches": []
   },
-  "table3": {
+  "table4": {
     "checked": 36,
     "passed": true,
     "max_diff": 0.01,
     "mismatches": []
   },
-  "table2": {
-    "checked": 32,
+  "table5": {
+    "checked": 25,
+    "passed": true,
+    "max_diff": 0.01,
+    "mismatches": []
+  },
+  "table3": {
+    "checked": 36,
     "passed": true,
     "max_diff": 0.0,
     "mismatches": []

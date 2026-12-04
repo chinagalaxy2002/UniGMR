@@ -1,6 +1,6 @@
 {
   "backbone": "sim_detr",
-  "description": "sim_detr e9",
+  "description": "sim_detr DMMA trained under the official Baseline recipe",
   "data": {
     "splits": {
       "train": "${SOCCERGMR_DATA}/labels/Standard/train.jsonl",
@@ -22,10 +22,10 @@
     "eval_batch_size": 8,
     "accumulation": 1,
     "workers": 2,
-    "max_epochs": 200,
-    "patience": 20,
+    "max_epochs": 400,
+    "patience": 50,
     "validation_every": 1,
-    "learning_rate": 3e-05,
+    "learning_rate": 5e-05,
     "weight_decay": 0.0001,
     "gradient_clip": 0.1,
     "geq_max_epochs": 200,

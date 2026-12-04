@@ -1,19 +1,21 @@
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}cccrrrr@{}}
 \toprule
 \rowcolor{HeaderGray}
-\textbf{RTR} & & & \multicolumn{2}{c}{\textbf{Standard Split}} & \multicolumn{2}{c}{\textbf{Full-Decodable}} \\
+ & & & \multicolumn{2}{c}{\textbf{Standard Split}} & \multicolumn{2}{c}{\textbf{Full-Decodable}} \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
 \rowcolor{HeaderGray}
-($\mathcal{L}_{\text{bind}}$) & \textbf{DQR} & \textbf{GSD} & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ \\
+\textbf{RTR} & \textbf{DQR} & \textbf{GSD} & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ & \textbf{mAP} $\uparrow$ & \textbf{Multi.AP} $\uparrow$ \\
 \midrule
--- & -- & -- & 13.69 & 14.37 & 12.21 & 11.19 \\
--- & \checkmark & -- & 12.55 & 12.17 & 11.27 & 9.54 \\
--- & -- & \checkmark & 10.12 & 9.85 & 9.20 & 7.74 \\
--- & \checkmark & \checkmark & 9.08 & 8.44 & 8.15 & 6.83 \\
+\multicolumn{3}{@{}l}{Baseline (Matched)} & 14.84 & 16.19 & 13.17 & 12.07 \\
+\multicolumn{3}{@{}l}{Id.\ Ctrl (\texttt{bs=8})} & 13.66 & 14.42 & 12.21 & 10.75 \\
 \cmidrule(lr){1-7}
-\checkmark & -- & -- & 15.05 & 15.08 & 13.56 & 11.79 \\
-\checkmark & \checkmark & -- & 15.02 & 14.54 & 14.15 & 12.73 \\
+-- & \checkmark & -- & 15.72 & 16.34 & 14.14 & 12.81 \\
+-- & -- & \checkmark & 15.21 & 15.60 & 13.50 & 11.65 \\
+-- & \checkmark & \checkmark & 14.80 & 16.23 & 13.19 & 11.97 \\
+\cmidrule(lr){1-7}
+\checkmark & -- & -- & 15.74 & 16.24 & 14.25 & 12.65 \\
+\checkmark & \checkmark & -- & 16.19 & 16.15 & 15.12 & 13.57 \\
 \checkmark & -- & \checkmark & 15.79 & 17.17 & 14.40 & 13.44 \\
-\rowcolor{OursBlue} \checkmark & \checkmark & \checkmark & \textbf{17.70} & \textbf{19.46} & \textbf{16.40} & \textbf{15.18} \\
+\rowcolor{OursBlue} \checkmark & \checkmark & \checkmark & \textbf{17.64} & \textbf{19.18} & \textbf{16.38} & \textbf{14.95} \\
 \bottomrule
 \end{tabular*}

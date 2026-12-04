@@ -1,0 +1,23 @@
+% =============================================================================
+% Table R7: 单卡无干扰 RTX 3090 三阶段推理延迟与参数拆解 (Baseline -> +DMMA -> UniGMR)
+% -----------------------------------------------------------------------------
+% [1] 审稿质疑问题点: 原稿 Table 6 缺失 Stage-1 DMMA 自身延迟开销, 且质疑为何
+%     BAM-DETR+UniGMR 需要 84.6 ms (接近 FlashVTG 4 倍)。
+% [2] 为什么要做这个实验: 在空闲单卡上精确拆分 Stage-1 DMMA 与 Stage-2 GEQ+融合耗时。
+% [3] 实验测评协议: 独占空闲 RTX 3090 (GPU 1, 0 并发), 官方 repro/latency.py 协议
+%     (test_full 120 条等距查询, bs=1, 20 warmup, CUDA sync, 预提特征前向)。
+% [4] Full-Decodable 测试结果:
+%     - Moment/CG/Sim-DETR: Stage-1 +2.39~3.09 ms, Stage-2 +2.46~4.44 ms, 总增量 +5.41~6.83 ms.
+%     - BAM-DETR: 86.47 ms 中 72.14 ms 来自原生基线自身, UniGMR 两阶段仅占 +14.33 ms (19.9%).
+% =============================================================================
+\begin{tabularx}{\textwidth}{@{}l*{9}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+\textbf{Backbone} & \thdr{Base}{Params} & \thdr{+DMMA}{$\Delta$P} & \thdr{+GEQ}{$\Delta$P} & \thdr{Base}{(ms)} & \thdr{+DMMA}{(ms)} & \thdr{Stage-1}{$\Delta$ms} & \thdr{UniGMR}{(ms)} & \thdr{Stage-2}{$\Delta$ms} & \thdr{Total}{$\Delta$ms} \\
+\midrule
+Moment-DETR & 4.89M & +0.99M & +1.58M & 9.85 & 12.94 & +3.09 & \textbf{15.47} & +2.53 & +5.63 \\
+CG-DETR & 12.68M & +0.99M & +2.11M & 28.91 & 31.30 & +2.39 & \textbf{35.74} & +4.43 & +6.83 \\
+Sim-DETR & 11.14M & +0.99M & +1.58M & 37.37 & 40.33 & +2.96 & \textbf{42.78} & +2.46 & +5.41 \\
+BAM-DETR & 15.10M & +0.99M & +1.58M & 72.14 & 82.51 & +10.38 & \textbf{86.47} & +3.95 & +14.33 \\
+\bottomrule
+\end{tabularx}

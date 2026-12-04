@@ -107,8 +107,8 @@ bm_detr,test_standard,ABC,14.23,table1_checkpoint
 bm_detr,test_full,ABC,12.38,table1_checkpoint
 bam_detr,test_standard,Base,23.25,table1_checkpoint
 bam_detr,test_full,Base,20.62,table1_checkpoint
-bam_detr,test_standard,none,18.56,single_stage_ablation
-bam_detr,test_full,none,17.51,single_stage_ablation
+bam_detr,test_standard,none,23.25,native_baseline_identity_control
+bam_detr,test_full,none,20.62,native_baseline_identity_control
 bam_detr,test_standard,A,22.57,single_stage_ablation
 bam_detr,test_full,A,20.75,single_stage_ablation
 bam_detr,test_standard,B,20.64,single_stage_ablation

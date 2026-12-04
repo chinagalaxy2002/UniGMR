@@ -7,6 +7,7 @@ All parameter tensors are initialized in the release order for paired seeds.
 from __future__ import annotations
 
 import math
+from contextlib import nullcontext
 from typing import NamedTuple, Optional, Tuple
 
 import torch
@@ -322,22 +323,25 @@ def build_interlayer_adapter(options, hidden_dim: int, num_queries: int) -> Opti
         if hasattr(options, "si_bind_refresh_mode"):
             refresh_mode = str(options.si_bind_refresh_mode)
 
-        return InterLayerBind(
-            hidden_dim=hidden_dim,
-            num_queries=num_queries,
-            beta=float(getattr(options, "si_bind_beta", 0.05)),
-            enable_residual=enable_residual,
-            use_innovation=use_innovation,
-            lambda_nov=float(getattr(options, "si_bind_lambda_nov", 0.2)),
-            refresh_mode=refresh_mode,
-            p_max=float(getattr(options, "si_bind_p_max", 0.25)),
-            alpha=float(getattr(options, "si_bind_alpha", 0.25)),
-            warmup_epochs=int(getattr(options, "si_bind_warmup", 5)),
-            ema_decay=float(getattr(options, "si_bind_ema_decay", 0.95)),
-            frf_hidden_dim=int(getattr(options, "si_bind_frf_hidden_dim", 2 * hidden_dim)),
-            binding_loss_coef=binding_loss_coef,
-            variant_name=variant,
-            active_modules=str(getattr(options, "abc_active_modules", "ABC")),
-        )
+        active_modules = str(getattr(options, "abc_active_modules", "ABC"))
+        init_rng = torch.random.fork_rng(devices=[]) if active_modules == "none" else nullcontext()
+        with init_rng:
+            return InterLayerBind(
+                hidden_dim=hidden_dim,
+                num_queries=num_queries,
+                beta=float(getattr(options, "si_bind_beta", 0.05)),
+                enable_residual=enable_residual,
+                use_innovation=use_innovation,
+                lambda_nov=float(getattr(options, "si_bind_lambda_nov", 0.2)),
+                refresh_mode=refresh_mode,
+                p_max=float(getattr(options, "si_bind_p_max", 0.25)),
+                alpha=float(getattr(options, "si_bind_alpha", 0.25)),
+                warmup_epochs=int(getattr(options, "si_bind_warmup", 5)),
+                ema_decay=float(getattr(options, "si_bind_ema_decay", 0.95)),
+                frf_hidden_dim=int(getattr(options, "si_bind_frf_hidden_dim", 2 * hidden_dim)),
+                binding_loss_coef=binding_loss_coef,
+                variant_name=variant,
+                active_modules=active_modules,
+            )
 
     return None

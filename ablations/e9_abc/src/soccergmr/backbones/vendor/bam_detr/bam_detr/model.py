@@ -160,7 +160,11 @@ class BAM_DETR(nn.Module):
         self.query_embed.weight.data[..., 1] = torch.minimum(self.query_embed.weight[..., 0], self.query_embed.weight[..., 1])
         self.query_embed.weight.data[..., 2] = torch.minimum(inverse_sigmoid(1. - self.query_embed.weight[..., 0].sigmoid()), self.query_embed.weight[..., 2])
         
+        decoder = self.transformer.decoder
+        adapter = getattr(decoder, "interlayer_adapter", None)
+        positive_adapter_kwargs = getattr(decoder, "interlayer_adapter_kwargs", None)
         hs, reference, memory, memory_global, memory_boundary = self.transformer(src, ~mask, self.query_embed.weight, pos, video_length=video_length)
+        positive_adapter_output = getattr(adapter, "last_output", None) if adapter is not None else None
 
         outputs_class = [self.class_embed[lvl](hs[lvl*2+1]) for lvl in range(self.transformer.decoder.num_layers)]
         outputs_class = torch.stack((outputs_class), dim=0)
@@ -210,7 +214,15 @@ class BAM_DETR(nn.Module):
         src_neg = torch.cat([src_, src_neg, src_2], dim=1)
         pos_neg = pos.clone()  # since it does not use actual content
 
-        _, _, memory_neg, memory_global_neg, _ = self.transformer(src_neg, ~mask_neg, self.query_embed.weight, pos_neg, video_length=video_length)
+        negative_adapter_kwargs = getattr(decoder, "interlayer_adapter_kwargs_neg", None)
+        if adapter is not None and negative_adapter_kwargs is not None:
+            decoder.interlayer_adapter_kwargs = negative_adapter_kwargs
+        try:
+            _, _, memory_neg, memory_global_neg, _ = self.transformer(src_neg, ~mask_neg, self.query_embed.weight, pos_neg, video_length=video_length)
+        finally:
+            if adapter is not None:
+                decoder.interlayer_adapter_kwargs = positive_adapter_kwargs
+                adapter.last_output = positive_adapter_output
         vid_mem_neg = memory_neg[:, :src_vid.shape[1]]
 
         out["saliency_scores"] = (torch.sum(self.saliency_proj1(vid_mem) * self.saliency_proj2(memory_global).unsqueeze(1), dim=-1) / np.sqrt(self.hidden_dim))

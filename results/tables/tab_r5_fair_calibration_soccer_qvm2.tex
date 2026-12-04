@@ -1,0 +1,37 @@
+% Table R5: Fair Platt calibration audit on Soccer-GMR and QV-M2-GMR (streamlined to ranking & high-recall metrics)
+\begin{tabularx}{\textwidth}{@{}l*{5}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+\textbf{Benchmark / Method} & \textbf{AUROC} $\uparrow$ & \thdr{R85}{G@1 $\uparrow$} & \thdr{R85}{TNR $\uparrow$} & \thdr{R90}{G@1 $\uparrow$} & \cellcolor{TokenOrange}\thdr{Cal.}{AUC $\uparrow$} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{6}{@{}l}{\textit{(a) Soccer-GMR Standard (8-Backbone Macro, 1,036 queries)}} \\
+Baseline & 74.81 & 25.89 & 33.28 & 22.10 & \cellcolor{TokenOrange}35.39 \\
+Baseline + Platt & 74.81 & 25.89 & 33.28 & 22.10 & \cellcolor{TokenOrange}35.39 \\
++DMMA & 76.18 & 29.50 & 38.16 & 25.89 & \cellcolor{TokenOrange}36.98 \\
++DMMA + Platt & 76.18 & 29.50 & 38.16 & 25.89 & \cellcolor{TokenOrange}36.98 \\
+GEQ-only (Frozen) & 76.59 & 30.39 & 40.04 & 26.30 & \cellcolor{TokenOrange}36.26 \\
+GEQ-only + Platt & 76.59 & 30.39 & 40.04 & 26.30 & \cellcolor{TokenOrange}36.26 \\
+\rowcolor{OursBlue} \textbf{UniGMR (Fusion)} & \textbf{76.93} & \textbf{31.63} & \textbf{42.78} & \textbf{26.50} & \cellcolor{TokenOrange}\textbf{36.99} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{6}{@{}l}{\textit{(b) Soccer-GMR Full-Decodable (8-Backbone Macro, 2,970 queries)}} \\
+Baseline & 80.55 & 25.26 & 33.92 & 21.98 & \cellcolor{TokenOrange}33.85 \\
+Baseline + Platt & 80.52 & 25.26 & 33.92 & 21.98 & \cellcolor{TokenOrange}33.85 \\
++DMMA & 79.70 & 29.63 & 41.05 & 26.32 & \cellcolor{TokenOrange}35.68 \\
++DMMA + Platt & 79.71 & 29.63 & 41.05 & 26.32 & \cellcolor{TokenOrange}35.68 \\
+GEQ-only (Frozen) & \textbf{82.02} & 30.33 & 42.44 & 26.50 & \cellcolor{TokenOrange}35.07 \\
+GEQ-only + Platt & \textbf{82.02} & 30.33 & 42.44 & 26.50 & \cellcolor{TokenOrange}35.07 \\
+\rowcolor{OursBlue} \textbf{UniGMR (Fusion)} & 81.87 & \textbf{31.54} & \textbf{45.27} & \textbf{27.29} & \cellcolor{TokenOrange}\textbf{35.83} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{6}{@{}l}{\textit{(c) Open-Domain QV-M$^2$-GMR (3-Backbone Macro across 17 video-disjoint ID/OOD splits)}} \\
+Baseline & 94.87 & 54.79 & 89.45 & 53.45 & \cellcolor{TokenOrange}50.42 \\
+Baseline + Platt & 94.69 & 54.79 & 89.45 & 53.45 & \cellcolor{TokenOrange}50.42 \\
++DMMA & 95.14 & 55.37 & 90.58 & 54.12 & \cellcolor{TokenOrange}51.32 \\
++DMMA + Platt & 95.03 & 55.37 & 90.58 & 54.12 & \cellcolor{TokenOrange}51.32 \\
+GEQ-only (Frozen) & 94.63 & \textbf{55.73} & \textbf{91.43} & \textbf{54.76} & \cellcolor{TokenOrange}50.27 \\
+GEQ-only + Platt & 93.72 & \textbf{55.73} & \textbf{91.43} & \textbf{54.76} & \cellcolor{TokenOrange}50.27 \\
+\rowcolor{OursBlue} \textbf{UniGMR (Fusion)} & \textbf{95.20} & 55.59 & 91.15 & 54.74 & \cellcolor{TokenOrange}\textbf{51.52} \\
+\bottomrule
+\end{tabularx}

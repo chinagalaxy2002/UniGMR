@@ -1,0 +1,22 @@
+\begin{tabularx}{\textwidth}{@{}l*{10}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+\textbf{Method (8-BB Macro)} & \textbf{mAP} & \thdr{Multi.}{AP} & \thdr{GT-}{Cov\%} & \textbf{AUROC} & \thdr{R85}{G@1} & \thdr{R85}{TNR} & \thdr{R85}{TPR} & \cellcolor{TokenOrange}\thdr{Raw}{ECE $\downarrow$} & \cellcolor{TokenOrange}\thdr{Cal.}{ECE $\downarrow$} & \cellcolor{TokenOrange}\thdr{Cal.}{AUC $\uparrow$} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{11}{@{}l}{\textit{(a) Standard Split (1,036 queries)}} \\
+Frozen +DMMA (Stage 1) & 17.78 & 19.36 & \textbf{49.69} & 76.18 & 29.50 & 38.16 & 85.13 & \cellcolor{TokenOrange}7.33 & \cellcolor{TokenOrange}\textbf{4.91} & \cellcolor{TokenOrange}36.98 \\
+GEQ-only (Frozen) & 17.78 & 19.36 & \textbf{49.69} & 76.59 & 30.39 & 40.04 & 85.50 & \cellcolor{TokenOrange}14.94 & \cellcolor{TokenOrange}6.47 & \cellcolor{TokenOrange}36.26 \\
+\rowcolor{OursBlue} \textbf{Frozen UniGMR (Ours)} & 17.78 & 19.36 & \textbf{49.69} & \textbf{76.93} & \textbf{31.63} & \textbf{42.78} & 84.40 & 5.48 & 5.74 & 36.99 \\
+GEQ-only (Joint FT) & \textbf{18.00} & \textbf{19.64} & 47.61 & 76.17 & 29.61 & 37.70 & 86.14 & \cellcolor{TokenOrange}13.40 & \cellcolor{TokenOrange}5.43 & \cellcolor{TokenOrange}36.84 \\
+UniGMR (Joint FT) & \textbf{18.00} & \textbf{19.64} & 47.61 & 76.44 & 30.04 & 38.44 & 85.73 & \cellcolor{TokenOrange}\textbf{5.26} & \cellcolor{TokenOrange}5.05 & \cellcolor{TokenOrange}\textbf{37.08} \\
+\midrule
+\rowcolor{BlockGray}
+\multicolumn{11}{@{}l}{\textit{(b) Full-Decodable Split (2,970 queries)}} \\
+Frozen +DMMA (Stage 1) & \textbf{16.38} & \textbf{15.23} & \textbf{37.01} & 79.70 & 29.63 & 41.05 & 86.33 & \cellcolor{TokenOrange}8.46 & \cellcolor{TokenOrange}\textbf{5.31} & \cellcolor{TokenOrange}35.68 \\
+GEQ-only (Frozen) & \textbf{16.38} & \textbf{15.23} & \textbf{37.01} & \textbf{82.02} & 30.33 & 42.44 & 88.68 & \cellcolor{TokenOrange}13.06 & \cellcolor{TokenOrange}5.86 & \cellcolor{TokenOrange}35.07 \\
+\rowcolor{OursBlue} \textbf{Frozen UniGMR (Ours)} & \textbf{16.38} & \textbf{15.23} & \textbf{37.01} & 81.87 & \textbf{31.54} & \textbf{45.27} & 87.42 & \textbf{6.11} & 5.74 & \textbf{35.83} \\
+GEQ-only (Joint FT) & 16.30 & 15.08 & 33.66 & 81.74 & 29.18 & 39.59 & 89.25 & \cellcolor{TokenOrange}11.09 & \cellcolor{TokenOrange}7.08 & \cellcolor{TokenOrange}35.31 \\
+UniGMR (Joint FT) & 16.30 & 15.08 & 33.66 & 81.20 & 29.94 & 41.33 & 88.05 & \cellcolor{TokenOrange}7.12 & \cellcolor{TokenOrange}6.51 & \cellcolor{TokenOrange}35.70 \\
+\bottomrule
+\end{tabularx}

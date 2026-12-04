@@ -1,0 +1,20 @@
+\begin{tabularx}{\textwidth}{@{}l*{10}{R}@{}}
+\toprule
+\rowcolor{HeaderGray}
+ & \multicolumn{5}{c}{\textbf{Standard Multi-Target} ($N{=}160$)} & \multicolumn{5}{c}{\textbf{Full-Decodable Multi-Target} ($N{=}567$)} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+\rowcolor{HeaderGray}
+\textbf{Backbone (Ours vs.\ Base)} & \thdr{Multi.}{AP $\uparrow$} & \textbf{Pred\%} $\uparrow$ & \thdr{GT-}{Cov\% $\uparrow$} & \thdr{Slot}{Prec\% $\uparrow$} & \thdr{Dup}{Ratio} & \thdr{Multi.}{AP $\uparrow$} & \textbf{Pred\%} $\uparrow$ & \thdr{GT-}{Cov\% $\uparrow$} & \thdr{Slot}{Prec\% $\uparrow$} & \thdr{Dup}{Ratio} \\
+\midrule
+Moment-DETR & \tcell{\textbf{13.81}}{\posdelta{+8.64}} & \tcell{\textbf{20.12}}{\posdelta{+10.97}} & \tcell{\textbf{33.88}}{\posdelta{+10.11}} & \tcell{\textbf{17.84}}{\posdelta{+8.90}} & 1.06 & \tcell{\textbf{11.69}}{\posdelta{+7.52}} & \tcell{\textbf{20.30}}{\posdelta{+12.55}} & \tcell{\textbf{26.51}}{\posdelta{+8.99}} & \tcell{\textbf{18.52}}{\posdelta{+10.99}} & 1.04 \\
+QD-DETR & \tcell{\textbf{18.38}}{\posdelta{+1.18}} & \tcell{\textbf{21.49}}{\posdelta{+0.72}} & \tcell{48.63}{\negdelta{-3.01}} & \tcell{\textbf{18.60}}{\posdelta{+0.56}} & 1.08 & \tcell{10.99}{\negdelta{-0.81}} & \tcell{\textbf{20.57}}{\posdelta{+0.93}} & \tcell{27.67}{\negdelta{-4.26}} & \tcell{\textbf{18.16}}{\posdelta{+0.67}} & 1.08 \\
+CG-DETR & \tcell{\textbf{21.10}}{\posdelta{+2.72}} & \tcell{\textbf{26.22}}{\posdelta{+2.65}} & \tcell{50.82}{\negdelta{-4.37}} & \tcell{\textbf{22.33}}{\posdelta{+2.29}} & 1.12 & \tcell{\textbf{15.26}}{\posdelta{+3.98}} & \tcell{\textbf{24.39}}{\posdelta{+3.20}} & \tcell{\textbf{31.86}}{\posdelta{+2.40}} & \tcell{\textbf{21.05}}{\posdelta{+2.76}} & 1.10 \\
+Sim-DETR & \tcell{\textbf{23.50}}{\posdelta{+3.01}} & \tcell{\textbf{34.17}}{\posdelta{+2.05}} & \tcell{\textbf{48.36}}{\posdelta{+8.74}} & \tcell{\textbf{25.04}}{\posdelta{+0.04}} & 1.31 & \tcell{\textbf{21.10}}{\posdelta{+1.93}} & \tcell{32.63}{\negdelta{-1.21}} & \tcell{\textbf{44.11}}{\posdelta{+7.60}} & \tcell{22.42}{\negdelta{-0.99}} & 1.40 \\
+EaTR & \tcell{\textbf{19.92}}{\posdelta{+1.21}} & \tcell{\textbf{24.43}}{\posdelta{+1.06}} & \tcell{53.28}{\negdelta{-1.91}} & \tcell{\textbf{19.31}}{\posdelta{+0.60}} & 1.20 & \tcell{14.84}{\negdelta{-0.63}} & \tcell{\textbf{22.32}}{\posdelta{+0.11}} & \tcell{37.44}{\negdelta{-3.80}} & \tcell{\textbf{18.37}}{\posdelta{+1.29}} & 1.16 \\
+BM-DETR & \tcell{\textbf{12.70}}{\posdelta{+9.11}} & \tcell{\textbf{13.17}}{\posdelta{+6.26}} & \tcell{\textbf{54.64}}{\posdelta{+32.51}} & \tcell{\textbf{12.20}}{\posdelta{+5.79}} & 1.02 & \tcell{\textbf{9.00}}{\posdelta{+5.88}} & \tcell{\textbf{13.21}}{\posdelta{+7.05}} & \tcell{\textbf{35.89}}{\posdelta{+24.26}} & \tcell{\textbf{11.70}}{\posdelta{+5.87}} & 1.06 \\
+BAM-DETR & \tcell{\textbf{24.94}}{\posdelta{+2.61}} & \tcell{\textbf{33.96}}{\posdelta{+2.86}} & \tcell{51.91}{\negdelta{-7.10}} & \tcell{\textbf{27.00}}{\posdelta{+0.95}} & 1.23 & \tcell{\textbf{20.00}}{\posdelta{+3.25}} & \tcell{\textbf{29.86}}{\posdelta{+1.65}} & \tcell{\textbf{43.41}}{\posdelta{+1.24}} & \tcell{22.40}{\negdelta{-0.24}} & 1.30 \\
+UVCOM & \tcell{20.54}{\negdelta{-3.08}} & \tcell{\textbf{28.54}}{\posdelta{+0.23}} & \tcell{\textbf{56.01}}{\posdelta{+0.27}} & \tcell{22.06}{\negdelta{-0.91}} & 1.27 & \tcell{\textbf{18.94}}{\posdelta{+4.16}} & \tcell{\textbf{25.87}}{\posdelta{+2.34}} & \tcell{\textbf{49.15}}{\posdelta{+13.80}} & \tcell{\textbf{21.20}}{\posdelta{+1.53}} & 1.15 \\
+\midrule
+\rowcolor{OursBlue} \textbf{8-Backbone Macro} & \tcell{\textbf{19.36}}{\posdelta{+3.18}} & \tcell{\textbf{25.26}}{\posdelta{+3.35}} & \tcell{\textbf{49.69}}{\posdelta{+4.41}} & \tcell{\textbf{20.55}}{\posdelta{+2.28}} & 1.16 & \tcell{\textbf{15.23}}{\posdelta{+3.16}} & \tcell{\textbf{23.64}}{\posdelta{+3.33}} & \tcell{\textbf{37.01}}{\posdelta{+6.28}} & \tcell{\textbf{19.23}}{\posdelta{+2.74}} & 1.16 \\
+\bottomrule
+\end{tabularx}

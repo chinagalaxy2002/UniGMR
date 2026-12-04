@@ -15,7 +15,8 @@ class BAMModel(nn.Module):
         hidden_dim = getattr(native, "hidden_dim", 256)
         num_queries = getattr(options, "num_queries", 10) if options is not None else 10
         self.query_cgp = build_interlayer_adapter(options, hidden_dim=hidden_dim, num_queries=num_queries)
-        self.native.transformer.decoder.interlayer_adapter = self.query_cgp
+        self._query_cgp_active = self.query_cgp is not None
+        self.native.transformer.decoder.interlayer_adapter = self.query_cgp if self._query_cgp_active else None
 
     def _capture(self, module, args):
         self._decoder_features = args[0]
@@ -25,7 +26,7 @@ class BAMModel(nn.Module):
         src_txt = inputs.get("src_txt")
         src_txt_mask = inputs.get("src_txt_mask")
         src_vid_mask = inputs.get("src_vid_mask")
-        if self.query_cgp is not None and src_txt is not None:
+        if self._query_cgp_active and src_txt is not None:
             self.query_cgp.clear_diagnostics()
             txt_proj = self.native.input_txt_proj(src_txt)
             semantic_mask = src_txt_mask.bool()
@@ -35,13 +36,20 @@ class BAMModel(nn.Module):
                 "query_semantic": query_semantic,
                 "video_length": src_vid.shape[1],
             }
+            # BAM rotates the already projected text batch to make its
+            # synthetic negatives, so rotate the pooled semantics identically.
+            query_semantic_neg = torch.cat([query_semantic[1:], query_semantic[:1]], dim=0)
+            self.native.transformer.decoder.interlayer_adapter_kwargs_neg = {
+                "query_semantic": query_semantic_neg,
+                "video_length": src_vid.shape[1],
+            }
         self._decoder_features = None
         try:
             out = self.native(**inputs)
             if self._decoder_features is None:
                 raise RuntimeError('Missing BAM final decoder representation')
             out['pred_exist_logits'] = self.exist_head(self._decoder_features.amax(dim=1)).squeeze(-1)
-            if self.query_cgp is not None and self.query_cgp.last_output is not None:
+            if self._query_cgp_active and self.query_cgp.last_output is not None:
                 out["query_cgp_temporal_attention"] = self.query_cgp.last_output.temporal_attention
                 out["query_cgp_basis_weights"] = self.query_cgp.last_output.basis_weights
                 out["query_cgp_video_mask"] = src_vid_mask.bool()

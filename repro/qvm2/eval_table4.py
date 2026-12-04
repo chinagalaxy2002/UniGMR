@@ -43,7 +43,7 @@ from soccergmr.io import dump_json, dump_jsonl, read_json, read_jsonl, sha256  #
 TABLE4_BACKBONES = ("moment_detr", "cg_detr", "sim_detr")
 DISPLAY = {"moment_detr": "M-DETR", "cg_detr": "CG", "sim_detr": "Sim"}
 
-# Exact Table 4 reference values from UniGMR_ICME2027.pdf (tables/table1b_qvm2.tex)
+# Exact Table 6 reference values from the UniGMR paper (tables/table1b_qvm2.tex)
 PAPER_TABLE4 = {
     ("moment_detr", "unigmr"): {"mAP": 16.81, "Multi.AP": 13.03, "AUROC": 94.89, "R90_G1": 50.96, "G_AUC": 47.79},
     ("cg_detr", "unigmr"): {"mAP": 28.73, "Multi.AP": 24.70, "AUROC": 94.58, "R90_G1": 55.72, "G_AUC": 52.17},
