@@ -139,6 +139,8 @@ def main() -> None:
     from soccergmr.data import SoccerDataset, collate, move
     from soccergmr.evaluation import evaluate
     from soccergmr.io import dump_json
+    from soccergmr.predict import predict
+    from soccergmr.selection import score
 
     cfg_path = (
         ROOT / "configs/dmma_abc/A" / f"{args.backbone}.json"
@@ -204,8 +206,9 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
             optimizer.step()
 
-        metrics = evaluate(model, args.backbone, val_loader, cfg["data"]["splits"]["val"], args.device, cfg)
-        val_map = float(metrics["brief"]["mAP"])
+        predictions = predict(model, val_ds, cfg, args.device)
+        metrics = evaluate(predictions, val_ds.data)
+        val_map = float(score("gmr", metrics))
         if val_map > best_val:
             best_val = val_map
             best_epoch = epoch

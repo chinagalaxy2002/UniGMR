@@ -6,7 +6,7 @@
 
 *Complete Reproduction, Verification, and Retraining Guide for All Main-Paper Tables (Tables 1–6) and Appendix Ablations*
 
-[1. Environment](#1-environment-setup) · [2. Datasets & Checkpoints](#2-datasets-and-checkpoints-download) · [3. Quick Verify & Reproduce](#3-verify-and-reproduce-tables-16-and-appendix) · [4. Per-Table Results](#4-per-table-summary-verified-values) · [5. Retraining (127/127)](#5-retraining-from-scratch-all-127127-checkpoints) · [6. Directory Layout](#6-asset-directory-layout) · [7. Script Index](#7-script-index)
+[1. Environment](#1-environment-setup) · [2. Datasets & Checkpoints](#2-datasets-and-checkpoints-download) · [3. Quick Verify & Reproduce](#3-verify-and-reproduce-tables-16-and-appendix) · [4. Per-Table Results](#4-per-table-summary-verified-values) · [5. Retraining (131/131)](#5-retraining-from-scratch-all-131131-checkpoints) · [6. Directory Layout](#6-asset-directory-layout) · [7. Script Index](#7-script-index)
 
 <img src="assets/fig2_unigmr_framework.png" width="900" alt="UniGMR architecture showing Stage-1 DMMA, frozen Stage-2 GEQ, and local-global fusion">
 
@@ -20,9 +20,9 @@
 2. **Stage 2 — Decoupled Global Event Query (GEQ) & Local–Global Fusion** ([geq.py](src/soccergmr/geq.py), [fusion/](fusion/)): strictly freezes Stage 1 to guarantee zero localization degradation, trains a progressive global presence query over text tokens and multi-layer encoder memories, and fuses global and local existence logits via validation-fitted non-negative $L_2$ logistic regression ($C=0.01$, $w_{\text{dmma}}, w_{\text{geq}} \ge 0$).
 
 ### Reproducibility Highlights
-- **127 / 127 Validation-Selected Checkpoints**: Every checkpoint across all 6 main-paper tables and all appendix ablation & mechanism tables is strictly validation-selected (`test_used = False`) and indexed by SHA-256 in [results/checkpoints.csv](results/checkpoints.csv).
+- **131 / 131 Validation-Selected Checkpoints**: Every checkpoint across all main-paper tables and all appendix ablation & mechanism tables (including full 8-backbone `-SA+QD` diagnostics) is strictly validation-selected (`test_used = False`) and indexed by SHA-256 in [results/checkpoints.csv](results/checkpoints.csv).
 - **100% Live GPU Verification**: Every discriminative cell in **Tables 1–6** (**415 / 415 cells PASS**, `max_diff <= 0.01`) and **Appendix Tables 8, 9, 12–18** (**12 / 12 anchor checks PASS**) is reproduced from scratch by live GPU inference directly from `checkpoints/`.
-- **100% Retrainable & Feature-Only**: Contains standalone training scripts for all **127 / 127 checkpoints** using pre-extracted CLIP/SlowFast `.npz` features (zero raw `.mp4` videos required).
+- **100% Retrainable & Feature-Only**: Contains standalone training scripts for all **131 / 131 checkpoints** using pre-extracted CLIP/SlowFast `.npz` features (zero raw `.mp4` videos required).
 - Full checkpoint-to-table index: [docs/CHECKPOINT_PATH_INDEX.md](docs/CHECKPOINT_PATH_INDEX.md) · Method routing: [results/table_methods.csv](results/table_methods.csv) & [results/table_ablation_extra.csv](results/table_ablation_extra.csv).
 
 ---
@@ -147,10 +147,10 @@ gdown --folder "https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSG
 
 ## 3. Verify and Reproduce Tables 1–6 and Appendix
 
-Once assets are extracted under `UNIGMR_ASSETS`, verify all 127 checkpoints and run full live GPU inference & cell-by-cell verification:
+Once assets are extracted under `UNIGMR_ASSETS`, verify all 131 checkpoints (127 from the 20261204 Drive snapshot + 4 additional `-SA+QD` checkpoints retrainable via `./reproduce.sh train-sa-qd`) and run full live GPU inference & cell-by-cell verification:
 
 ```bash
-# 1. Verify all 127 active checkpoints and 8 Soccer-GMR splits (add --sha256 for full hash check)
+# 1. Verify all 131 active checkpoints and 8 Soccer-GMR splits (add --sha256 for full hash check)
 ./reproduce.sh verify --sha256
 
 # 2. Fresh live GPU inference & verification for ALL 6 main-paper tables (4 workers/GPU):
@@ -294,7 +294,7 @@ Reproduces and verifies:
 
 ---
 
-## 5. Retraining from Scratch (All 127/127 Checkpoints)
+## 5. Retraining from Scratch (All 131/131 Checkpoints)
 
 Every archived checkpoint in this repository can be retrained from scratch using pre-extracted features (zero raw videos needed):
 
@@ -333,7 +333,7 @@ Every archived checkpoint in this repository can be retrained from scratch using
 
 ```text
 UNIGMR_ASSETS/                                      # Defaults to repository root
-├── checkpoints/                                    # 127 verified checkpoints (Google Drive bundle)
+├── checkpoints/                                    # 131 verified checkpoints
 │   ├── baseline_original/<bb>/                     # Matched Baseline checkpoints (8)
 │   ├── baseline_geq_auroc/<bb>/best_head.pt        # Frozen Baseline+GEQ heads (8)
 │   ├── dmma_main/<bb>/best.pt                      # Main Stage-1 +DMMA checkpoints (8)
@@ -341,7 +341,7 @@ UNIGMR_ASSETS/                                      # Defaults to repository roo
 │   ├── dmma_joint_ft/<bb>/best.pt                  # End-to-End Joint FT checkpoints (8)
 │   ├── dmma_abc/{none,A,B,C,AB,AC,BC,ABC}/         # DMMA 2^3 ablation checkpoints (57)
 │   ├── ablation_capacity_lbind/<variant>/<bb>/     # Appendix Table 12 decoupling ablations (12)
-│   ├── ablation_sa_qd/<bb>/best.pt                 # Appendix Table 13 -SA+QD checkpoints (4)
+│   ├── ablation_sa_qd/<bb>/best.pt                 # Appendix Table 13 8-backbone -SA+QD checkpoints (8)
 │   ├── qvm2/{stage1,stage2}/<bb>/<m>/best.pt       # Table 6 QV-M^2-GMR checkpoints (12)
 │   └── flashvtg/{baseline.ckpt,best_auroc.pt}      # Table 2/22 FlashVTG-GMR checkpoints (2)
 ├── fusion/<bb>.json                                # Validation-fitted local-global fusion weights (8, in Git)
@@ -358,7 +358,7 @@ UNIGMR_ASSETS/                                      # Defaults to repository roo
     ├── main_tables/                                # Machine-verified Tables 1–6 (MD, CSV, JSON, in Git)
     ├── appendix_tables/                            # Machine-verified Appendix Tables 8, 9, 12–18 (CSV, JSON, in Git)
     ├── tables/                                     # Synced LaTeX tables matching the paper (in Git)
-    ├── checkpoints.csv                             # SHA-256 & byte manifest for all 127 active checkpoints (in Git)
+    ├── checkpoints.csv                             # SHA-256 & byte manifest for all 131 active checkpoints (in Git)
     ├── table_methods.csv                           # Main & 2^3 ablation checkpoint routing (in Git)
     └── table_ablation_extra.csv                    # Appendix Table 12 & 13 checkpoint routing (in Git)
 ```
@@ -370,7 +370,7 @@ UNIGMR_ASSETS/                                      # Defaults to repository roo
 | Script | Example Command | Purpose |
 | :--- | :--- | :--- |
 | [setup_environment.sh](setup_environment.sh) | `./setup_environment.sh --online` | Install the pinned Python/PyTorch environment in `.venv` |
-| [verify.py](repro/verify.py) | `./reproduce.sh verify --sha256` | Verify SHA-256 hashes of all 127 active checkpoints and 8 data splits |
+| [verify.py](repro/verify.py) | `./reproduce.sh verify --sha256` | Verify SHA-256 hashes of all 131 active checkpoints and 8 data splits |
 | [main_tables.py](repro/main_tables.py) | `./reproduce.sh main-tables --tables 1 2 3 4 5 6 --verify` | Live GPU reproduction & verification for Tables 1–6 (`--skip-latency` supported) |
 | [appendix_tables.py](repro/appendix_tables.py) | `./reproduce.sh appendix-tables --main-preds runs/verify_paper --verify` | Live GPU reproduction & verification for Appendix Tables 8, 9, 12–18 |
 | [eval_table4.py](repro/qvm2/eval_table4.py) | `./reproduce.sh qvm2 table4 --verify` | Live checkpoint evaluation for Table 6 (QV-M²-GMR 17 disjoint splits) |

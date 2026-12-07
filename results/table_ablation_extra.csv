@@ -15,3 +15,7 @@ appendix_tab_r2,sa_qd,-SA+QD,moment_detr,checkpoints/ablation_sa_qd/moment_detr/
 appendix_tab_r2,sa_qd,-SA+QD,qd_detr,checkpoints/ablation_sa_qd/qd_detr/best.pt,01cb6dd2313a61fcd8cf39c5e6e7f7e32cbb4402f58c3b9696842bff99621718
 appendix_tab_r2,sa_qd,-SA+QD,cg_detr,checkpoints/ablation_sa_qd/cg_detr/best.pt,c61c47fb89777c7a6ab13a237bc8e85d418b4052ba736bcb66954db17f0b83f7
 appendix_tab_r2,sa_qd,-SA+QD,bam_detr,checkpoints/ablation_sa_qd/bam_detr/best.pt,5bff533ef7be509eeb718b7925193393f7cd3f589f0be5dbcaa2e0f6c88c4afa
+appendix_tab_r2,sa_qd,-SA+QD,sim_detr,checkpoints/ablation_sa_qd/sim_detr/best.pt,e56d223688f42613df33d91066d90fffd5e605420acab0e6e36f67f654748694
+appendix_tab_r2,sa_qd,-SA+QD,eatr,checkpoints/ablation_sa_qd/eatr/best.pt,db1cea5bb8b5f603014a53dd2b0c9755003349db36763dd9766b591bc300b590
+appendix_tab_r2,sa_qd,-SA+QD,bm_detr,checkpoints/ablation_sa_qd/bm_detr/best.pt,b4bf440c7509e28e80b3bfcb2c684231ef9b807cae050f5acc780f585f7b0a0e
+appendix_tab_r2,sa_qd,-SA+QD,uvcom,checkpoints/ablation_sa_qd/uvcom/best.pt,602845a830795eb831e5789b0be5b89054986f1854f7d23fb2e3c3db8ac4decd

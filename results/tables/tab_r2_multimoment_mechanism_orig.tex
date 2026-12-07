@@ -7,7 +7,7 @@
 \textbf{Backbone} & \textbf{Method / Variant} & \thdr{Act.}{Slots} & \thdr{Slot}{Prec\%} & \thdr{Same}{Dup\%} & \thdr{Bg}{Miss\%} & \thdr{Multi.}{AP} & \thdr{Oracle}{No Dup.} & \thdr{Oracle}{No Bg.} & \thdr{Act.}{Slots} & \thdr{Slot}{Prec\%} & \thdr{Same}{Dup\%} & \thdr{Bg}{Miss\%} & \thdr{Multi.}{AP} & \thdr{Oracle}{No Dup.} & \thdr{Oracle}{No Bg.} \\
 \midrule
 \rowcolor{BlockGray}
-\multicolumn{16}{@{}l}{\textit{(a) Per-Backbone \& Macro Active-Slot 3-Way Decomposition ($\text{SlotPrec\%} + \text{Same Dup\%} + \text{BgMiss\%} = 100\%$), \texttt{-SA+QD} Comparison, and Stage-1 Oracle Audit}} \\
+\multicolumn{16}{@{}l}{\textit{(a) 8-Backbone Per-Backbone \& Macro Active-Slot 3-Way Decomposition ($\text{SlotPrec\%} + \text{Same Dup\%} + \text{BgMiss\%} = 100\%$), \texttt{-SA+QD} Comparison, and Stage-1 Oracle Audit}} \\
 Moment-DETR & Baseline & 5.74 & 8.93 & 0.22 & 90.85 & 5.17 & 5.13 & 15.09 & 4.96 & 7.54 & 0.21 & 92.25 & 4.17 & 4.15 & 11.73 \\
  & \texttt{-SA+QD}~\cite{pujol2026beyond} & 10.00 & 7.75 & 0.50 & 91.75 & 5.39 & 5.31 & 15.73 & 7.38 & 7.38 & 0.45 & 92.17 & 5.36 & 5.30 & 15.41 \\
 \rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.10 & \textbf{17.84} & 2.29 & \textbf{79.88} & \textbf{13.81} & 13.18 & \textbf{26.23} & 3.08 & \textbf{18.52} & 1.77 & \textbf{79.70} & \textbf{11.69} & 11.16 & \textbf{21.92} \\
@@ -20,14 +20,30 @@ CG-DETR & Baseline & 6.02 & 20.04 & 3.53 & 76.43 & 18.38 & 17.45 & 29.92 & 3.45 
  & \texttt{-SA+QD}~\cite{pujol2026beyond} & 8.16 & 14.79 & 2.61 & 82.61 & 16.15 & 15.80 & 27.38 & 5.56 & 14.21 & 3.33 & 82.46 & 12.26 & 11.75 & 21.71 \\
 \rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.98 & \textbf{22.33} & 3.89 & \textbf{73.78} & \textbf{21.10} & 20.07 & \textbf{32.07} & 3.27 & \textbf{21.05} & 3.35 & \textbf{75.61} & \textbf{15.26} & 14.58 & \textbf{24.69} \\
 \cmidrule(lr){1-16}
+Sim-DETR & Baseline & 3.42 & 25.00 & 7.12 & 67.88 & 20.49 & 19.22 & 34.63 & 3.40 & \textbf{23.40} & 10.43 & 66.17 & 19.17 & 17.94 & 31.66 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 4.39 & 21.08 & 15.24 & \textbf{63.68} & 21.77 & 20.10 & 34.36 & 4.23 & 19.18 & 15.18 & \textbf{65.64} & 19.63 & 17.91 & 32.21 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.24 & \textbf{25.04} & 9.13 & 65.83 & \textbf{23.50} & 21.91 & \textbf{38.09} & 4.32 & 22.42 & 10.21 & 67.37 & \textbf{21.10} & 20.13 & \textbf{35.12} \\
+\cmidrule(lr){1-16}
+EaTR & Baseline & 6.58 & 18.71 & 4.65 & 76.64 & 18.71 & 17.45 & 27.92 & 5.33 & 17.08 & 5.13 & 77.79 & \textbf{15.47} & 14.55 & 24.21 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 8.47 & 14.60 & 7.60 & 77.80 & 17.89 & 16.06 & 27.59 & 8.15 & 13.35 & 4.83 & 81.82 & 14.40 & 13.44 & 24.03 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 5.99 & \textbf{19.31} & 5.11 & \textbf{75.57} & \textbf{19.92} & 18.95 & \textbf{28.06} & 4.43 & \textbf{18.37} & 3.95 & \textbf{77.68} & 14.84 & 14.16 & \textbf{24.74} \\
+\cmidrule(lr){1-16}
+BM-DETR & Baseline & 7.41 & 6.41 & 0.51 & 93.09 & 3.59 & 3.51 & 13.68 & 4.24 & 5.83 & 0.33 & 93.84 & 3.12 & 3.07 & 12.67 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 10.00 & 7.50 & 0.00 & 92.50 & 3.37 & 3.37 & 14.72 & 9.42 & 6.82 & 0.66 & 92.53 & 3.38 & 3.28 & 12.85 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 9.68 & \textbf{12.20} & 0.97 & \textbf{86.83} & \textbf{12.70} & 12.48 & \textbf{24.75} & 6.54 & \textbf{11.70} & 1.51 & \textbf{86.79} & \textbf{9.00} & 8.52 & \textbf{18.79} \\
+\cmidrule(lr){1-16}
 BAM-DETR & Baseline & 4.94 & 26.04 & 5.06 & 68.90 & 22.33 & 21.67 & 32.40 & 4.05 & \textbf{22.64} & 5.57 & 71.79 & 16.75 & 16.43 & 26.19 \\
  & \texttt{-SA+QD}~\cite{pujol2026beyond} & 4.79 & 22.03 & 2.74 & 75.23 & 16.96 & 16.88 & 26.25 & 5.17 & 16.22 & 3.48 & 80.30 & 13.60 & 13.37 & 22.06 \\
 \rowcolor{OursSubtle}  & \textbf{Full DMMA} & 4.31 & \textbf{27.00} & 6.97 & \textbf{66.04} & \textbf{24.94} & 24.39 & \textbf{38.41} & 4.30 & 22.40 & 7.47 & \textbf{70.14} & \textbf{20.00} & 19.49 & \textbf{31.12} \\
 \cmidrule(lr){1-16}
-\textbf{4-BB Macro} & Baseline & 5.72 & 18.26 & 2.89 & 78.85 & 15.77 & 15.14 & 26.66 & 4.09 & 16.48 & 2.71 & 80.80 & 11.00 & 10.68 & 18.98 \\
- & \texttt{-SA+QD}~\cite{pujol2026beyond} & 7.92 & 14.98 & 2.77 & 82.25 & 14.79 & 14.22 & 25.42 & 6.11 & 12.80 & 3.45 & 83.75 & 11.04 & 10.56 & 20.54 \\
- & \texttt{-SA+QD} + NMS@0.7 & 7.45 & 15.66 & 1.69 & 82.65 & 14.69 & 14.32 & 25.20 & 5.62 & 13.87 & 2.00 & 84.13 & 11.03 & 10.68 & 20.20 \\
-\rowcolor{OursBlue}  & \textbf{Full DMMA} & 4.75 & \textbf{21.44} & 4.01 & \textbf{74.55} & \textbf{19.56} & \textbf{18.84} & \textbf{31.67} & 3.48 & \textbf{20.03} & 3.75 & \textbf{76.22} & \textbf{14.48} & \textbf{13.98} & \textbf{24.26} \\
+UVCOM & Baseline & 5.39 & \textbf{22.97} & 5.34 & 71.69 & \textbf{23.62} & 22.00 & \textbf{34.26} & 3.94 & 19.67 & 3.85 & 76.48 & 14.78 & 14.10 & 24.04 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 8.59 & 15.27 & 13.53 & \textbf{71.20} & 21.10 & 19.52 & 33.76 & 8.47 & 12.83 & 11.72 & 75.45 & 15.86 & 14.27 & 26.10 \\
+\rowcolor{OursSubtle}  & \textbf{Full DMMA} & 5.69 & 22.06 & 6.48 & 71.46 & 20.54 & 18.97 & 33.94 & 4.99 & \textbf{21.20} & 4.66 & \textbf{74.13} & \textbf{18.94} & 18.01 & \textbf{31.19} \\
+\cmidrule(lr){1-16}
+\textbf{8-BB Macro} & Baseline & 5.71 & 18.27 & 3.65 & 78.09 & 16.19 & 15.34 & 27.14 & 4.16 & 16.49 & 3.82 & 79.69 & 12.07 & 11.55 & 21.06 \\
+ & \texttt{-SA+QD}~\cite{pujol2026beyond} & 7.89 & 14.80 & 5.93 & 79.27 & 15.41 & 14.49 & 26.52 & 6.84 & 12.92 & 5.78 & 81.30 & 12.18 & 11.39 & 22.17 \\
+ & \texttt{-SA+QD} + NMS@0.7 & 7.13 & 16.42 & 3.13 & 80.45 & 15.11 & 14.51 & 26.00 & 6.00 & 14.88 & 3.03 & 82.08 & 12.06 & 11.52 & 21.69 \\
+\rowcolor{OursBlue}  & \textbf{Full DMMA} & 5.58 & \textbf{20.55} & 4.72 & \textbf{74.74} & \textbf{19.36} & \textbf{18.46} & \textbf{31.44} & 4.28 & \textbf{19.23} & 4.42 & \textbf{76.36} & \textbf{15.23} & \textbf{14.59} & \textbf{25.86} \\
 \midrule
 \rowcolor{BlockGray}
 \multicolumn{16}{@{}l}{\textit{(b) 4-Representative-Backbone Stage-1 DMMA Module Mechanism Diagnostics (\textbf{FG-Top1\%}/\textbf{FG-Act\%}: probing foreground attention)}} \\

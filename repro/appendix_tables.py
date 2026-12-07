@@ -53,7 +53,7 @@ from common import (  # noqa: E402
 )
 
 R1_BACKBONES = ("moment_detr", "qd_detr", "bam_detr")
-R2_BACKBONES = ("moment_detr", "qd_detr", "cg_detr", "bam_detr")
+R2_BACKBONES = tuple(BACKBONES)
 R1_VARIANTS = ("mlp_adapter", "rtr_noloss", "dmma_noloss", "baseline_native_lbind")
 
 
@@ -103,40 +103,9 @@ def _install_mlp_shell(model, backbone: str) -> None:
 
 
 def _patch_sa_qd_eval(model, backbone: str) -> None:
-    if backbone in ("qd_detr", "cg_detr"):
-        for layer in model.transformer.decoder.layers:
-            layer.rm_self_attn_decoder = True
-    elif backbone == "bam_detr":
-        for layer in model.native.transformer.decoder.layers:
-            layer.rm_self_attn_decoder = True
-    elif backbone == "moment_detr":
-        for layer in model.transformer.decoder.layers:
-            def _no_sa_forward(
-                self_layer, tgt, memory, tgt_mask=None, memory_mask=None,
-                tgt_key_padding_mask=None, memory_key_padding_mask=None, pos=None, query_pos=None,
-            ):
-                if self_layer.normalize_before:
-                    tgt2 = self_layer.norm2(tgt)
-                    tgt2 = self_layer.multihead_attn(
-                        query=self_layer.with_pos_embed(tgt2, query_pos),
-                        key=self_layer.with_pos_embed(memory, pos),
-                        value=memory, attn_mask=memory_mask, key_padding_mask=memory_key_padding_mask,
-                    )[0]
-                    tgt = tgt + self_layer.dropout2(tgt2)
-                    tgt2 = self_layer.norm3(tgt)
-                    tgt2 = self_layer.linear2(self_layer.dropout(self_layer.activation(self_layer.linear1(tgt2))))
-                    return tgt + self_layer.dropout3(tgt2)
-                tgt2 = self_layer.multihead_attn(
-                    query=self_layer.with_pos_embed(tgt, query_pos),
-                    key=self_layer.with_pos_embed(memory, pos),
-                    value=memory, attn_mask=memory_mask, key_padding_mask=memory_key_padding_mask,
-                )[0]
-                tgt = self_layer.norm2(tgt + self_layer.dropout2(tgt2))
-                tgt2 = self_layer.linear2(self_layer.dropout(self_layer.activation(self_layer.linear1(tgt))))
-                return self_layer.norm3(tgt + self_layer.dropout3(tgt2))
-            layer.forward = functools.partial(_no_sa_forward, layer)
-    else:
-        raise ValueError(backbone)
+    from train_sa_qd_ablation import patch_sa_only
+
+    patch_sa_only(model, backbone, freeze_sa=False)
 
 
 def infer_extra_worker(variant: str, backbone: str, out_root: Path, device: str, skip_existing: bool) -> None:
@@ -425,7 +394,7 @@ def score_all_appendix(main_preds: Path, out_root: Path, verify: bool) -> bool:
                 "full_BgMiss": df["BgMiss%"], "full_MultiAP": df["Multi.AP"], "full_OracleNoDup": df["Oracle_NoDup"], "full_OracleNoBg": df["Oracle_NoBg"],
             })
         r2_rows.append({
-            "backbone": "4bb_macro", "variant": variant,
+            "backbone": "8bb_macro", "variant": variant,
             "std_ActSlots": round(mean(x["Act_Slots"] for x in agg_s), 2),
             "std_SlotPrec": round(mean(x["SlotPrec%"] for x in agg_s), 2),
             "std_SameDup": round(mean(x["SameDup%"] for x in agg_s), 2),
@@ -586,7 +555,7 @@ def score_all_appendix(main_preds: Path, out_root: Path, verify: bool) -> bool:
     checks_out = []
     if verify:
         r1_macro = {r["variant"]: r for r in r1_rows if r["backbone"] == "3bb_macro"}
-        r2_macro = {r["variant"]: r for r in r2_rows if r["backbone"] == "4bb_macro"}
+        r2_macro = {r["variant"]: r for r in r2_rows if r["backbone"] == "8bb_macro"}
         t15_map = {r["method"]: r for r in t15_rows}
         t16_map = {(r["split"], r["method"]): r for r in t16_rows}
         t18_map = {(r["split"], r["signal"]): r for r in t18_rows}
@@ -595,8 +564,8 @@ def score_all_appendix(main_preds: Path, out_root: Path, verify: bool) -> bool:
             ("Table 12 Full DMMA 3-BB Std mAP", r1_macro["full_dmma"]["std_mAP"], 17.96, 0.03),
             ("Table 12 MLP Adapter 3-BB Std mAP", r1_macro["mlp_adapter"]["std_mAP"], 14.83, 0.03),
             ("Table 12 Native L_bind 3-BB Std mAP", r1_macro["baseline_native_lbind"]["std_mAP"], 17.46, 0.03),
-            ("Table 13(a) Full DMMA 4-BB Full SlotPrec%", r2_macro["full_dmma"]["full_SlotPrec"], 20.03, 0.03),
-            ("Table 13(a) -SA+QD 4-BB Full SlotPrec%", r2_macro["sa_qd"]["full_SlotPrec"], 12.80, 0.03),
+            ("Table 13(a) Full DMMA 8-BB Full SlotPrec%", r2_macro["full_dmma"]["full_SlotPrec"], 19.23, 0.03),
+            ("Table 13(a) -SA+QD 8-BB Full SlotPrec%", r2_macro["sa_qd"]["full_SlotPrec"], 12.92, 0.03),
             ("Table 15 Full UniGMR R85 G@1", t15_map["UniGMR"]["R85_G1"], 31.54, 0.03),
             ("Table 15 Full UniGMR R90 G@1", t15_map["UniGMR"]["R90_G1"], 27.29, 0.03),
             ("Table 16 Std JointFT-Fusion mAP", t16_map[("test_standard", "JointFT-Fusion")]["mAP"], 18.00, 0.03),
