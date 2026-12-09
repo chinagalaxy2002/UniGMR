@@ -68,7 +68,8 @@ mkdir -p "$UNIGMR_ASSETS" "$DOWNLOAD_DIR"
 | Asset Bundle | Covers | Hosting & Link |
 | :--- | :--- | :--- |
 | **Soccer-GMR Labels & Features** (`unigmr-data-*.tar.zst`, ~2.05 GiB) | Tables 1, 2, 3(b), Fig. 3 & Supplement (Standard, Full-Decodable & 4 query styles) | [GitHub Release `icme-reproduction-20261121.2`](https://github.com/chinagalaxy2002/UniGMR/releases/tag/icme-reproduction-20261121.2) |
-| **Checkpoints + QV-M² Eval + 4B MLLM Shards** (~8.8 GiB, 9 archives) | Live testing & verification for Tables 1–3, Fig. 3 & Supplement | [Google Drive: `UniGMR_Reproduction_20261204`](https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmCSF_se4PT) |
+| **Checkpoints + QV-M² Eval + 4B MLLM Shards** (~8.8 GiB, 127 ckpts) | Live testing & verification for Tables 1–3, Fig. 3 & Supplement | [Google Drive: `UniGMR_Reproduction_20261204`](https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmCSF_se4PT) |
+| **8-BB `-SA+QD` Addendum** (~165 MiB, 4 ckpts + 131 manifest) | Completes all 131/131 checkpoints for full 8-BB Fig. 3(a) & Supp. Table S3 | [Google Drive: `UniGMR_Reproduction_Addendum_20261209`](https://drive.google.com/drive/folders/16l8MLx1Qo_RjLy4kweBSwAEuuHoZ1Qob) |
 | **QV-M²-GMR Full 12,562-Clip Training Bank** (~5.7 GiB, optional) | Retraining Table 3(a) QV-M²-GMR Stage 1 / Stage 2 from scratch | [Google Drive: `UniGMR_QVM2_GMR_Dataset_20261124`](https://drive.google.com/drive/folders/1hC7QfyjQDTy9A9ma_DtsCHSGL8738XzS) |
 
 ### 2.1 Soccer-GMR Labels & Features (GitHub Release)
@@ -93,7 +94,7 @@ gh release download icme-reproduction-20261121.2 --repo chinagalaxy2002/UniGMR \
 
 ### 2.2 Checkpoints, QV-M²-GMR Eval Suite & MLLM Shards (Google Drive)
 
-Download [**`UniGMR_Reproduction_20261204`**](https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmCSF_se4PT) (127 archived checkpoints + QV-M²-GMR 17-split eval data + 4B MLLM prediction shards; the 4 additional `-SA+QD` backbones for full 8-BB Fig. 3(a) are retrainable in minutes via `./reproduce.sh train-sa-qd`):
+Download [**`UniGMR_Reproduction_20261204`**](https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmCSF_se4PT) (127 archived checkpoints + QV-M²-GMR 17-split eval data + 4B MLLM prediction shards) and the 4-checkpoint [**`UniGMR_Reproduction_Addendum_20261209`**](https://drive.google.com/drive/folders/16l8MLx1Qo_RjLy4kweBSwAEuuHoZ1Qob) bundle to populate all **131 / 131 verified checkpoints**:
 
 <!-- GDRIVE_DIRECT_LINKS_START -->
 | File | Size | SHA-256 (prefix) | Contents | Direct Link |
@@ -108,12 +109,16 @@ Download [**`UniGMR_Reproduction_20261204`**](https://drive.google.com/drive/fol
 | `unigmr-data-qvm2-table4-eval-20261127.tar.zst` | 1.14 GiB | `83072347339d` | QV-M²-GMR 17-split eval data (`data/qvm2_gmr/`) | [Download](https://drive.google.com/file/d/1V7loZaaBt76sj3bH7RVvVAT_0OelVBE1/view?usp=sharing) |
 | `unigmr-recorded-mllm-table5-20261127.tar.zst` | 14.3 MiB | `81717a2fbcdc` | 4B Video MLLM prediction shards (`recorded/video_mllm/`) | [Download](https://drive.google.com/file/d/1QRh7_3vSNb8-9TIt0_HDUfgMt2VB5hel/view?usp=sharing) |
 | `SHA256SUMS` | 1.0 KB | `—` | Archive SHA-256 checksums (all 9 `.tar.zst` bundles) | [Download](https://drive.google.com/file/d/1ELQvHREV6RTqVAWSG0_3kmajwD8L32CY/view?usp=sharing) |
-| `checkpoints.csv` | 20 KB | `—` | Per-checkpoint SHA-256 manifest | [Download](https://drive.google.com/file/d/1Dsv0Xr0pnZ6SdXoxVezfPDUFfZ7IMacj/view?usp=sharing) |
+| `checkpoints.csv` | 20 KB | `—` | Per-checkpoint SHA-256 manifest (127 base bundle weights) | [Download](https://drive.google.com/file/d/1Dsv0Xr0pnZ6SdXoxVezfPDUFfZ7IMacj/view?usp=sharing) |
+| `unigmr-checkpoints-saqd-8bb-addendum-20261209.tar.zst` | 165 MiB | `3c4c28e53505` | 4 remaining `-SA+QD` checkpoints (`bm_detr, eatr, sim_detr, uvcom`; Fig. 3(a), Table S3) | [Download](https://drive.google.com/file/d/19Mpr3yUHWMpMD7XhmU6uHUGWNwN7yLwW/view?usp=sharing) |
+| `SHA256SUMS` *(Addendum)* | 120 B | `—` | SHA-256 checksum for the 8-BB `-SA+QD` addendum archive | [Download](https://drive.google.com/file/d/1PCMjHAvHRt4kt6qAORaSh3AMqgqS_fBs/view?usp=sharing) |
+| `checkpoints_131.csv` *(Addendum)* | 20 KB | `—` | Full 131-checkpoint SHA-256 manifest (matches `results/checkpoints.csv`) | [Download](https://drive.google.com/file/d/1M7yOc6A-18sHBJsqFKq9tpR63QGMOFH8/view?usp=sharing) |
 <!-- GDRIVE_DIRECT_LINKS_END -->
 
 ```bash
-mkdir -p "$DOWNLOAD_DIR/unigmr_bundle"
+mkdir -p "$DOWNLOAD_DIR/unigmr_bundle" "$DOWNLOAD_DIR/unigmr_addendum"
 gdown --folder "https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmCSF_se4PT" -O "$DOWNLOAD_DIR/unigmr_bundle"
+gdown --folder "https://drive.google.com/drive/folders/16l8MLx1Qo_RjLy4kweBSwAEuuHoZ1Qob" -O "$DOWNLOAD_DIR/unigmr_addendum"
 
 (
   set -e
@@ -122,6 +127,9 @@ gdown --folder "https://drive.google.com/drive/folders/1sIk8akwI35MIrdamGIOT8HmC
   for archive in unigmr-*.tar.zst; do
     tar --zstd -xf "$archive" -C "$UNIGMR_ASSETS"
   done
+  cd "$DOWNLOAD_DIR/unigmr_addendum"
+  sha256sum --check SHA256SUMS
+  tar --zstd -xf unigmr-checkpoints-saqd-8bb-addendum-20261209.tar.zst -C "$UNIGMR_ASSETS"
 )
 ```
 
