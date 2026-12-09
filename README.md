@@ -38,7 +38,7 @@
 Reference environment: Linux `x86_64`, Python `3.10`, PyTorch `2.6`, torchvision `0.21`, CUDA `12.4`.
 
 ```bash
-git clone -b main-tables-reproduction https://github.com/chinagalaxy2002/UniGMR.git
+git clone -b unigmr-reproduction https://github.com/chinagalaxy2002/UniGMR.git
 cd UniGMR
 
 # Fresh GitHub clone (installs pinned versions into .venv):
