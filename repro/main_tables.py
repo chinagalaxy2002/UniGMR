@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Reproduce and verify all six main-paper tables of the UniGMR paper.
+"""Reproduce and verify the UniGMR main-paper and supplementary tables.
 
-Tables covered:
-  - Table 1 (`tab:main_8backbones`): Soccer-GMR 8-backbone main comparison (Baseline, +DMMA, UniGMR)
-  - Table 2 (`tab:mllm_comparison`): Video MLLM & FlashVTG-GMR comparison on Soccer-GMR Standard
-  - Table 3 (`tab:dmma_abc_ablation`): Stage-1 DMMA 2^3 component ablation (8-backbone macro + per-backbone)
-  - Table 4 (`tab:geq_operating_points`): Stage-2 GEQ, fusion, and Joint FT ablation (8-backbone macro)
-  - Table 5 (`tab:query_style_robustness`): Zero-shot query-style robustness on Standard (8-backbone macro)
-  - Table 6 (`tab:qvm2_main`): Open-domain QV-M^2-GMR across 17 video-disjoint splits (R90 G@1)
+Tables covered (CLI `--tables 1 2 3 4 5 6` kept backward-compatible):
+  - `--tables 1`: Paper Table 1 (`tab:main_8backbones`) — Soccer-GMR 8-backbone main comparison (mAP, M.AP, N-Acc, G@1, G-AUC)
+  - `--tables 2`: Paper Table 3(b) & Supp. Table S5 — FlashVTG-GMR (+Stage-2) & Video MLLM comparison
+  - `--tables 3`: Paper Table 2(a) (`tab:dmma_ablation`) — Stage-1 DMMA 2^3 component ablation (8-backbone macro + per-backbone)
+  - `--tables 4`: Paper Fig. 3(b) & Supp. Table S4 (`tab:supp_geq`) — Stage-2 GEQ, fusion, and Joint FT ablation (8-backbone macro)
+  - `--tables 5`: Supp. Table S7 (`tab:supp_query_style`) — Zero-shot query-style robustness on Standard (8-backbone macro)
+  - `--tables 6`: Paper Table 3(a) (`tab:qvm2_main`) — Open-domain QV-M^2-GMR across 17 video-disjoint splits (N-Acc, R90 G@1, G-AUC)
 
 All discriminative model metrics are reproduced by live inference from the archived
 checkpoints under `checkpoints/` inside this repository (no retraining required).
@@ -81,38 +81,39 @@ TABLE3_ABC_ROWS = [
     ("yes", "yes", "yes", "abc-ABC"),
 ]
 
-# Exact paper reference values from the UniGMR manuscript
+# Exact Table 1 paper reference values (std_mAP, std_M.AP, std_N-Acc, std_G@1, std_G-AUC,
+#                                       full_mAP, full_M.AP, full_N-Acc, full_G@1, full_G-AUC)
 PAPER_TABLE1_MACRO = {
-    "Baseline": (14.84, 16.19, 74.81, 25.89, 35.39, 13.17, 12.07, 80.55, 25.26, 33.85),
-    "+ DMMA": (17.78, 19.36, 76.18, 29.50, 36.98, 16.38, 15.23, 79.70, 29.63, 35.68),
-    "UniGMR": (17.78, 19.36, 76.93, 31.63, 36.99, 16.38, 15.23, 81.87, 31.54, 35.83),
+    "Baseline": (14.84, 16.19, 33.28, 25.89, 35.39, 13.17, 12.07, 33.92, 25.26, 33.85),
+    "+ DMMA": (17.78, 19.36, 38.16, 29.50, 36.98, 16.38, 15.23, 41.05, 29.63, 35.68),
+    "UniGMR": (17.78, 19.36, 42.78, 31.63, 36.99, 16.38, 15.23, 45.27, 31.54, 35.83),
 }
 
 PAPER_TABLE1_PER_BB = {
-    ("moment_detr", "Baseline"): (5.92, 5.17, 70.20, 14.08, 30.77, 5.04, 4.17, 78.91, 11.97, 28.65),
-    ("moment_detr", "+ DMMA"): (13.35, 13.81, 74.93, 27.61, 35.60, 12.99, 11.69, 79.12, 27.37, 34.59),
-    ("moment_detr", "UniGMR"): (13.35, 13.81, 75.90, 28.42, 35.40, 12.99, 11.69, 80.57, 28.37, 34.30),
-    ("qd_detr", "Baseline"): (15.47, 17.20, 74.47, 26.52, 36.28, 13.36, 11.80, 80.89, 26.89, 34.75),
-    ("qd_detr", "+ DMMA"): (16.77, 18.38, 75.27, 30.06, 36.72, 14.96, 10.99, 81.78, 29.27, 35.46),
-    ("qd_detr", "UniGMR"): (16.77, 18.38, 76.33, 31.39, 37.09, 14.96, 10.99, 83.09, 31.42, 35.78),
-    ("cg_detr", "Baseline"): (16.51, 18.38, 77.19, 28.49, 36.79, 14.22, 11.28, 83.02, 29.25, 35.46),
-    ("cg_detr", "+ DMMA"): (18.76, 21.10, 77.50, 30.68, 38.47, 17.41, 15.26, 81.24, 31.58, 37.12),
-    ("cg_detr", "UniGMR"): (18.76, 21.10, 77.51, 32.63, 38.26, 17.41, 15.26, 82.95, 32.26, 37.17),
-    ("sim_detr", "Baseline"): (20.30, 20.49, 72.97, 26.99, 35.68, 19.47, 19.17, 78.87, 26.54, 34.28),
-    ("sim_detr", "+ DMMA"): (22.39, 23.50, 75.32, 29.81, 37.45, 20.51, 21.10, 76.01, 29.21, 35.34),
-    ("sim_detr", "UniGMR"): (22.39, 23.50, 77.73, 32.00, 37.63, 20.51, 21.10, 80.62, 34.15, 36.24),
-    ("eatr", "Baseline"): (16.22, 18.71, 76.56, 30.17, 36.59, 15.28, 15.47, 81.54, 30.11, 35.47),
-    ("eatr", "+ DMMA"): (17.17, 19.92, 77.21, 29.16, 37.08, 15.25, 14.84, 82.55, 29.65, 35.77),
-    ("eatr", "UniGMR"): (17.17, 19.92, 76.07, 31.28, 36.72, 15.25, 14.84, 83.43, 31.40, 35.70),
-    ("bm_detr", "Baseline"): (4.00, 3.59, 71.55, 15.64, 31.60, 3.65, 3.12, 79.11, 13.37, 29.58),
-    ("bm_detr", "+ DMMA"): (10.72, 12.70, 72.73, 23.71, 34.03, 9.54, 9.00, 80.12, 24.01, 32.70),
-    ("bm_detr", "UniGMR"): (10.72, 12.70, 74.78, 25.98, 34.13, 9.54, 9.00, 82.40, 25.53, 32.88),
-    ("bam_detr", "Baseline"): (21.98, 22.33, 78.68, 33.50, 37.91, 19.31, 16.75, 80.07, 32.58, 36.63),
-    ("bam_detr", "+ DMMA"): (23.76, 24.94, 77.76, 33.19, 38.22, 22.00, 20.00, 80.29, 33.91, 37.32),
-    ("bam_detr", "UniGMR"): (23.76, 24.94, 77.99, 34.58, 38.34, 22.00, 20.00, 82.77, 34.75, 37.44),
-    ("uvcom", "Baseline"): (18.33, 23.62, 76.83, 31.70, 37.53, 15.00, 14.78, 82.00, 31.37, 35.99),
-    ("uvcom", "+ DMMA"): (19.29, 20.54, 78.69, 31.80, 38.26, 18.40, 18.94, 76.53, 32.01, 37.17),
-    ("uvcom", "UniGMR"): (19.29, 20.54, 79.11, 36.75, 38.36, 18.40, 18.94, 79.12, 34.41, 37.13),
+    ("moment_detr", "Baseline"): (5.92, 5.17, 17.89, 14.08, 30.77, 5.04, 4.17, 14.81, 11.97, 28.65),
+    ("moment_detr", "+ DMMA"): (13.35, 13.81, 36.59, 27.61, 35.60, 12.99, 11.69, 38.97, 27.37, 34.59),
+    ("moment_detr", "UniGMR"): (13.35, 13.81, 38.62, 28.42, 35.40, 12.99, 11.69, 40.91, 28.37, 34.30),
+    ("qd_detr", "Baseline"): (15.47, 17.20, 33.33, 26.52, 36.28, 13.36, 11.80, 36.28, 26.89, 34.75),
+    ("qd_detr", "+ DMMA"): (16.77, 18.38, 39.63, 30.06, 36.72, 14.96, 10.99, 39.49, 29.27, 35.46),
+    ("qd_detr", "UniGMR"): (16.77, 18.38, 41.87, 31.39, 37.09, 14.96, 10.99, 44.20, 31.42, 35.78),
+    ("cg_detr", "Baseline"): (16.51, 18.38, 35.98, 28.49, 36.79, 14.22, 11.28, 40.01, 29.25, 35.46),
+    ("cg_detr", "+ DMMA"): (18.76, 21.10, 38.01, 30.68, 38.47, 17.41, 15.26, 42.41, 31.58, 37.12),
+    ("cg_detr", "UniGMR"): (18.76, 21.10, 42.07, 32.63, 38.26, 17.41, 15.26, 44.05, 32.26, 37.17),
+    ("sim_detr", "Baseline"): (20.30, 20.49, 32.52, 26.99, 35.68, 19.47, 19.17, 32.46, 26.54, 34.28),
+    ("sim_detr", "+ DMMA"): (22.39, 23.50, 37.80, 29.81, 37.45, 20.51, 21.10, 39.12, 29.21, 35.34),
+    ("sim_detr", "UniGMR"): (22.39, 23.50, 42.68, 32.00, 37.63, 20.51, 21.10, 50.56, 34.15, 36.24),
+    ("eatr", "Baseline"): (16.22, 18.71, 40.85, 30.17, 36.59, 15.28, 15.47, 42.41, 30.11, 35.47),
+    ("eatr", "+ DMMA"): (17.17, 19.92, 37.80, 29.16, 37.08, 15.25, 14.84, 42.03, 29.65, 35.77),
+    ("eatr", "UniGMR"): (17.17, 19.92, 42.89, 31.28, 36.72, 15.25, 14.84, 46.30, 31.40, 35.70),
+    ("bm_detr", "Baseline"): (4.00, 3.59, 19.92, 15.64, 31.60, 3.65, 3.12, 15.48, 13.37, 29.58),
+    ("bm_detr", "+ DMMA"): (10.72, 12.70, 32.11, 23.71, 34.03, 9.54, 9.00, 34.93, 24.01, 32.70),
+    ("bm_detr", "UniGMR"): (10.72, 12.70, 37.60, 25.98, 34.13, 9.54, 9.00, 38.07, 25.53, 32.88),
+    ("bam_detr", "Baseline"): (21.98, 22.33, 43.70, 33.50, 37.91, 19.31, 16.75, 45.10, 32.58, 36.63),
+    ("bam_detr", "+ DMMA"): (23.76, 24.94, 43.50, 33.19, 38.22, 22.00, 20.00, 47.27, 33.91, 37.32),
+    ("bam_detr", "UniGMR"): (23.76, 24.94, 46.34, 34.58, 38.34, 22.00, 20.00, 48.92, 34.75, 37.44),
+    ("uvcom", "Baseline"): (18.33, 23.62, 42.07, 31.70, 37.53, 15.00, 14.78, 44.80, 31.37, 35.99),
+    ("uvcom", "+ DMMA"): (19.29, 20.54, 39.84, 31.80, 38.26, 18.40, 18.94, 44.20, 32.01, 37.17),
+    ("uvcom", "UniGMR"): (19.29, 20.54, 50.20, 36.75, 38.36, 18.40, 18.94, 49.14, 34.41, 37.13),
 }
 
 PAPER_TABLE3_ABC = {
@@ -396,6 +397,7 @@ def score_soccergmr_tables(out_root: Path, run_tables: set[int], verify: bool) -
                     return {
                         "mAP": mp,
                         "Multi.AP": mt,
+                        "N_Acc": op["r85_tnr"],
                         "AUROC": 100.0 * float(roc_auc_score(y, probs)),
                         "G1": op["r85_gmiou1"],
                         "G_AUC": op["cal_gmiou1_auc"],
@@ -441,9 +443,9 @@ def score_soccergmr_tables(out_root: Path, run_tables: set[int], verify: bool) -
                     t1_rows.append({
                         "backbone": bb, "display": DISPLAY[bb], "method": m,
                         "std_mAP": round(s["mAP"], 2), "std_MultiAP": round(s["Multi.AP"], 2),
-                        "std_AUROC": round(s["AUROC"], 2), "std_G1": round(s["G1"], 2), "std_GAUC": round(s["G_AUC"], 2),
+                        "std_NAcc": round(s["N_Acc"], 2), "std_G1": round(s["G1"], 2), "std_GAUC": round(s["G_AUC"], 2),
                         "full_mAP": round(f["mAP"], 2), "full_MultiAP": round(f["Multi.AP"], 2),
-                        "full_AUROC": round(f["AUROC"], 2), "full_G1": round(f["G1"], 2), "full_GAUC": round(f["G_AUC"], 2),
+                        "full_NAcc": round(f["N_Acc"], 2), "full_G1": round(f["G1"], 2), "full_GAUC": round(f["G_AUC"], 2),
                     })
             for m in ("Baseline", "+ DMMA", "UniGMR"):
                 s_list = [per_bb[(bb, m, "test_standard")] for bb in BACKBONES]
@@ -452,12 +454,12 @@ def score_soccergmr_tables(out_root: Path, run_tables: set[int], verify: bool) -
                     "backbone": "macro", "display": "8-Backbone Macro", "method": m,
                     "std_mAP": round(mean(x["mAP"] for x in s_list), 2),
                     "std_MultiAP": round(mean(x["Multi.AP"] for x in s_list), 2),
-                    "std_AUROC": round(mean(x["AUROC"] for x in s_list), 2),
+                    "std_NAcc": round(mean(x["N_Acc"] for x in s_list), 2),
                     "std_G1": round(mean(x["G1"] for x in s_list), 2),
                     "std_GAUC": round(mean(x["G_AUC"] for x in s_list), 2),
                     "full_mAP": round(mean(x["mAP"] for x in f_list), 2),
                     "full_MultiAP": round(mean(x["Multi.AP"] for x in f_list), 2),
-                    "full_AUROC": round(mean(x["AUROC"] for x in f_list), 2),
+                    "full_NAcc": round(mean(x["N_Acc"] for x in f_list), 2),
                     "full_G1": round(mean(x["G1"] for x in f_list), 2),
                     "full_GAUC": round(mean(x["G_AUC"] for x in f_list), 2),
                 })
@@ -466,22 +468,22 @@ def score_soccergmr_tables(out_root: Path, run_tables: set[int], verify: bool) -
             md1 = [
                 "# Paper Table 1: Main Comparison on Soccer-GMR across Eight DETR Backbones (%)",
                 "",
-                "| Backbone | Method | Std mAP | Std Multi.AP | Std AUROC | Std G@1 | Std G-AUC | Full mAP | Full Multi.AP | Full AUROC | Full G@1 | Full G-AUC |",
+                "| Backbone | Method | Std mAP | Std M.AP | Std N-Acc | Std G@1 | Std G-AUC | Full mAP | Full M.AP | Full N-Acc | Full G@1 | Full G-AUC |",
                 "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
             ]
             for r in t1_rows:
                 md1.append(
                     f"| {r['display']} | {r['method']} | {r['std_mAP']:.2f} | {r['std_MultiAP']:.2f} | "
-                    f"{r['std_AUROC']:.2f} | {r['std_G1']:.2f} | {r['std_GAUC']:.2f} | {r['full_mAP']:.2f} | "
-                    f"{r['full_MultiAP']:.2f} | {r['full_AUROC']:.2f} | {r['full_G1']:.2f} | {r['full_GAUC']:.2f} |"
+                    f"{r['std_NAcc']:.2f} | {r['std_G1']:.2f} | {r['std_GAUC']:.2f} | {r['full_mAP']:.2f} | "
+                    f"{r['full_MultiAP']:.2f} | {r['full_NAcc']:.2f} | {r['full_G1']:.2f} | {r['full_GAUC']:.2f} |"
                 )
             (out_root / "table1_main.md").write_text("\n".join(md1) + "\n", encoding="utf-8")
             print("\n".join(md1) + "\n", flush=True)
 
             if verify:
                 v1 = {"checked": 0, "passed": True, "max_diff": 0.0, "mismatches": []}
-                cols = ("std_mAP", "std_MultiAP", "std_AUROC", "std_G1", "std_GAUC",
-                        "full_mAP", "full_MultiAP", "full_AUROC", "full_G1", "full_GAUC")
+                cols = ("std_mAP", "std_MultiAP", "std_NAcc", "std_G1", "std_GAUC",
+                        "full_mAP", "full_MultiAP", "full_NAcc", "full_G1", "full_GAUC")
                 for r in t1_rows:
                     ref = PAPER_TABLE1_MACRO[r["method"]] if r["backbone"] == "macro" else PAPER_TABLE1_PER_BB[(r["backbone"], r["method"])]
                     for col, rv in zip(cols, ref, strict=True):
@@ -511,24 +513,26 @@ def score_soccergmr_tables(out_root: Path, run_tables: set[int], verify: bool) -
                 f_list = [per_bb[(bb, key, "test_full")] for bb in BACKBONES]
                 t4_rows.append({
                     "method": disp,
+                    "std_NAcc": round(mean(x["N_Acc"] for x in s_list), 2),
                     "std_AUROC": round(mean(x["AUROC"] for x in s_list), 2),
                     "std_G1": round(mean(x["G1"] for x in s_list), 2),
                     "std_GAUC": round(mean(x["G_AUC"] for x in s_list), 2),
+                    "full_NAcc": round(mean(x["N_Acc"] for x in f_list), 2),
                     "full_AUROC": round(mean(x["AUROC"] for x in f_list), 2),
                     "full_G1": round(mean(x["G1"] for x in f_list), 2),
                     "full_GAUC": round(mean(x["G_AUC"] for x in f_list), 2),
                 })
             write_csv(out_root / "table4_geq_ablation.csv", t4_rows)
             md4 = [
-                "# Paper Table 4: Stage-2 GEQ and Local-Global Fusion Ablation (8-Backbone Macro, %)",
+                "# Paper Fig. 3(b) / Supp. Table S4: Stage-2 GEQ and Local-Global Fusion Ablation (8-Backbone Macro, %)",
                 "",
-                "| Method | Std AUROC | Std G@1 | Std G-AUC | Full AUROC | Full G@1 | Full G-AUC |",
+                "| Method | Std N-Acc | Std G@1 | Std G-AUC | Full N-Acc | Full G@1 | Full G-AUC |",
                 "|---|---:|---:|---:|---:|---:|---:|",
             ]
             for r in t4_rows:
                 md4.append(
-                    f"| {r['method']} | {r['std_AUROC']:.2f} | {r['std_G1']:.2f} | {r['std_GAUC']:.2f} | "
-                    f"{r['full_AUROC']:.2f} | {r['full_G1']:.2f} | {r['full_GAUC']:.2f} |"
+                    f"| {r['method']} | {r['std_NAcc']:.2f} | {r['std_G1']:.2f} | {r['std_GAUC']:.2f} | "
+                    f"{r['full_NAcc']:.2f} | {r['full_G1']:.2f} | {r['full_GAUC']:.2f} |"
                 )
             (out_root / "table4_geq_ablation.md").write_text("\n".join(md4) + "\n", encoding="utf-8")
             print("\n".join(md4) + "\n", flush=True)

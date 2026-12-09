@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Isolated Stage-2 Frozen GEQ + Non-Negative Calibrated Fusion for FlashVTG-GMR.
 
-Strictly follows the UniGMR Stage-2 protocol (UniGMR ICME submission):
+Strictly follows the UniGMR Stage-2 protocol:
   - Stage-1 FlashVTG-GMR baseline checkpoint is strictly frozen (eval mode,
     requires_grad=False, SHA256 state-digest verified every epoch).
   - Stage-2 trains the exact GlobalEventQueryHead from `soccergmr.geq` over
     FlashVTG's projected text tokens (`input_txt_proj`) and 3-layer multimodal
     encoder memories (`transformer.encoder.layers`, 2.11M trainable params).
   - Optimizer & schedule: AdamW (lr=3e-5, wd=1e-4), batch_size=8, grad_clip=0.1,
-    BCEWithLogitsLoss, seed=2023, max_epochs=200, patience=20, selected strictly
-    by validation AUROC (also tracking validation BCE in parallel).
+    BCEWithLogitsLoss, seed=2023, max_epochs=200, patience=20, validation-selected.
   - Local-global fusion: validation-fitted 3-parameter non-negative L2 logistic
     regression (w_base >= 0, w_geq >= 0, C=0.01) combining frozen native
     `exist_head` logits and frozen-backbone GEQ logits.
@@ -1278,15 +1277,15 @@ def score_exports(output, criterion, baseline_checkpoint, done, split_data):
         "",
         "## Main Splits (Standard & Full-Decodable)",
         "",
-        "| Split | Method | mAP | Multi.AP | Pred% | AUROC | R85 G@1 | R85 TNR | R85 TPR | R90 G@1 | Raw ECE ↓ | Cal. G@1 AUC |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Split | Method | mAP | M.AP | Pred% | N-Acc | G@1 (R85) | TPR (R85) | G@1 (R90) | G-AUC |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in eval_rows:
         if r["split"] in SPLITS_MAIN:
             md_lines.append(
                 f"| {r['split']} | {r['method']} | {r['mAP']:.2f} | {r['Multi.AP']:.2f} | {r['Pred%']:.2f} | "
-                f"{r['auroc']:.2f} | {r['r85_gmiou1']:.2f} | {r['r85_tnr']:.2f} | {r['r85_tpr']:.2f} | "
-                f"{r['r90_gmiou1']:.2f} | {r['raw_ece']:.2f} | {r['cal_gmiou1_auc']:.2f} |"
+                f"{r['r85_tnr']:.2f} | {r['r85_gmiou1']:.2f} | {r['r85_tpr']:.2f} | "
+                f"{r['r90_gmiou1']:.2f} | {r['cal_gmiou1_auc']:.2f} |"
             )
     md_lines.extend(
         [

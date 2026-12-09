@@ -5,7 +5,7 @@ Tables covered:
   - Table 8     (`tab:supp_cv`): 5-fold video-grouped validation CV sweep over L2 regularization C
   - Table 9     (`tab:supp_weights`): Validation-fitted local-global fusion weights (C=0.01)
   - Table 12    (`tab:r1_decouple`): Decoupling L_bind vs parameter capacity (3-BB live GPU eval)
-  - Table 13(a) (`tab:r2_mechanism`): Active-slot 3-way decomposition, -SA+QD, & Stage-1 oracle audit (4-BB)
+  - Table 13(a) (`tab:r2_mechanism`): Active-slot 3-way decomposition, -SA+QD, & Stage-1 oracle audit (8-BB)
   - Table 14    (`tab:r3_dedup`): 8-backbone multi-target localization & slot diagnostics
   - Table 15    (`tab:supp_geq_full`): Full-Decodable high-recall R85/R90 & calibration breakdown
   - Table 16    (`tab:r4_joint_vs_frozen`): Frozen Stage-2 vs Joint Fine-Tuning (8-BB macro)
@@ -372,7 +372,7 @@ def score_all_appendix(main_preds: Path, out_root: Path, verify: bool) -> bool:
     write_csv(out_root / "table12_r1_decouple.csv", r1_rows)
     print(f"[Appendix Table 12] Wrote {len(r1_rows)} rows.")
 
-    # 3. Table 13(a) (tab_r2: 4-BB active-slot 3-way decomposition & -SA+QD)
+    # 3. Table 13(a) (tab_r2: 8-BB active-slot 3-way decomposition & -SA+QD)
     r2_rows = []
     for variant in ("baseline", "sa_qd", "full_dmma"):
         agg_s, agg_f = [], []

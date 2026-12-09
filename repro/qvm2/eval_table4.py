@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Reproduce Paper Table 4 (QV-M^2-GMR across 17 video-disjoint ID/OOD negative splits).
+"""Reproduce Paper Table 3(a) (QV-M^2-GMR across 17 video-disjoint ID/OOD negative splits).
 
 Loads the archived Stage-1 and Stage-2 checkpoints under `checkpoints/qvm2/`
 and the video-disjoint evaluation suite under `data/qvm2_gmr/`, runs live
 inference on `val.jsonl`, `test.jsonl` (100% ID), and `clean_5tier_disjoint/union.jsonl`,
 fits non-negative L2 fusion and operating points strictly on `val`, and scores all
-17 video-disjoint splits (mAP, Multi.AP, AUROC, R90 G@1, and Cal. G-mIoU@1 AUC).
+17 video-disjoint splits (mAP, M.AP, N-Acc, R90 G@1, and G-AUC).
 """
 from __future__ import annotations
 
@@ -43,14 +43,14 @@ from soccergmr.io import dump_json, dump_jsonl, read_json, read_jsonl, sha256  #
 TABLE4_BACKBONES = ("moment_detr", "cg_detr", "sim_detr")
 DISPLAY = {"moment_detr": "M-DETR", "cg_detr": "CG", "sim_detr": "Sim"}
 
-# Exact Table 6 reference values from the UniGMR paper (tables/table1b_qvm2.tex)
+# Exact Table 3(a) reference values from the UniGMR paper (tables/table1b_qvm2.tex)
 PAPER_TABLE4 = {
-    ("moment_detr", "unigmr"): {"mAP": 16.81, "Multi.AP": 13.03, "AUROC": 94.89, "R90_G1": 50.96, "G_AUC": 47.79},
-    ("cg_detr", "unigmr"): {"mAP": 28.73, "Multi.AP": 24.70, "AUROC": 94.58, "R90_G1": 55.72, "G_AUC": 52.17},
-    ("sim_detr", "unigmr"): {"mAP": 33.37, "Multi.AP": 28.32, "AUROC": 96.13, "R90_G1": 57.55, "G_AUC": 54.61},
-    ("macro", "baseline"): {"mAP": 25.36, "Multi.AP": 21.74, "AUROC": 94.87, "R90_G1": 53.45, "G_AUC": 50.42},
-    ("macro", "dmma"): {"mAP": 26.30, "Multi.AP": 22.02, "AUROC": 95.14, "R90_G1": 54.12, "G_AUC": 51.32},
-    ("macro", "unigmr"): {"mAP": 26.30, "Multi.AP": 22.02, "AUROC": 95.20, "R90_G1": 54.74, "G_AUC": 51.52},
+    ("moment_detr", "unigmr"): {"mAP": 16.81, "Multi.AP": 13.03, "N_Acc": 85.28, "R90_G1": 50.96, "G_AUC": 47.79},
+    ("cg_detr", "unigmr"): {"mAP": 28.73, "Multi.AP": 24.70, "N_Acc": 89.28, "R90_G1": 55.72, "G_AUC": 52.17},
+    ("sim_detr", "unigmr"): {"mAP": 33.37, "Multi.AP": 28.32, "N_Acc": 90.74, "R90_G1": 57.55, "G_AUC": 54.61},
+    ("macro", "baseline"): {"mAP": 25.36, "Multi.AP": 21.74, "N_Acc": 85.79, "R90_G1": 53.45, "G_AUC": 50.42},
+    ("macro", "dmma"): {"mAP": 26.30, "Multi.AP": 22.02, "N_Acc": 87.25, "R90_G1": 54.12, "G_AUC": 51.32},
+    ("macro", "unigmr"): {"mAP": 26.30, "Multi.AP": 22.02, "N_Acc": 88.43, "R90_G1": 54.74, "G_AUC": 51.52},
 }
 
 
@@ -241,6 +241,7 @@ def evaluate_table4(data_root: Path, out_dir: Path, verify: bool) -> dict:
                 op = score(wp, p, y, loc)
                 rec[f"{tag}_AUROC"] = round(100.0 * float(roc_auc_score(y, p)), 2)
                 rec[f"{tag}_r85_g1"] = round(op["r85_gmiou1"], 2)
+                rec[f"{tag}_r90_tnr"] = round(op["r90_tnr"], 2)
                 rec[f"{tag}_r90_g1"] = round(op["r90_gmiou1"], 2)
                 rec[f"{tag}_ece"] = round(op["raw_ece"], 2)
                 rec[f"{tag}_cal_auc"] = round(op["cal_gmiou1_auc"], 2)
@@ -261,6 +262,7 @@ def evaluate_table4(data_root: Path, out_dir: Path, verify: bool) -> dict:
                 "method": method_name,
                 "mAP": round(loc_summary[bb, loc_m]["mAP"], 2),
                 "Multi.AP": round(loc_summary[bb, loc_m]["Multi.AP"], 2),
+                "N_Acc": round(mean(r[f"{tag}_r90_tnr"] for r in sub), 2),
                 "AUROC": round(mean(r[f"{tag}_AUROC"] for r in sub), 2),
                 "R85_G1": round(mean(r[f"{tag}_r85_g1"] for r in sub), 2),
                 "R90_G1": round(mean(r[f"{tag}_r90_g1"] for r in sub), 2),
@@ -275,6 +277,7 @@ def evaluate_table4(data_root: Path, out_dir: Path, verify: bool) -> dict:
             "method": method_name,
             "mAP": round(mean(r["mAP"] for r in sub), 2),
             "Multi.AP": round(mean(r["Multi.AP"] for r in sub), 2),
+            "N_Acc": round(mean(r["N_Acc"] for r in sub), 2),
             "AUROC": round(mean(r["AUROC"] for r in sub), 2),
             "R85_G1": round(mean(r["R85_G1"] for r in sub), 2),
             "R90_G1": round(mean(r["R90_G1"] for r in sub), 2),
@@ -293,15 +296,15 @@ def evaluate_table4(data_root: Path, out_dir: Path, verify: bool) -> dict:
         w.writerows(summary_rows)
 
     md = [
-        "# Paper Table 4: Open-Domain Generalization on QV-M²-GMR (17 Video-Disjoint ID/OOD Splits, %)",
+        "# Paper Table 3(a): Open-Domain Generalization on QV-M²-GMR (17 Video-Disjoint ID/OOD Splits, %)",
         "",
-        "| Model | Method | mAP ↑ | Multi.AP ↑ | AUROC ↑ | R90 G@1 ↑ | G-AUC ↑ | (R85 G@1) |",
+        "| Model | Method | mAP ↑ | M.AP ↑ | N-Acc ↑ | G@1 (R90) ↑ | G-AUC ↑ | (R85 G@1) |",
         "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for r in summary_rows:
         md.append(
             f"| {r['display']} | {r['method']} | {r['mAP']:.2f} | {r['Multi.AP']:.2f} | "
-            f"{r['AUROC']:.2f} | {r['R90_G1']:.2f} | {r['G_AUC']:.2f} | {r['R85_G1']:.2f} |"
+            f"{r['N_Acc']:.2f} | {r['R90_G1']:.2f} | {r['G_AUC']:.2f} | {r['R85_G1']:.2f} |"
         )
     (out_dir / "table4.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
