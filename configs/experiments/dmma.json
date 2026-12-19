@@ -1,0 +1,18 @@
+{
+  "experiment": "dmma",
+  "_method": "dmma",
+  "description": "Stage-1 Full DMMA (RTR + DQR + GSD, +0.99M params, L_bind=0.20).",
+  "architecture": {
+    "interlayer_adapter_type": "dmma",
+    "interlayer_variant": "DMMA",
+    "dmma_active_modules": "ABC",
+    "dmma_beta": 0.05,
+    "dmma_lambda_nov": 0.2,
+    "dmma_p_max": 0.25,
+    "dmma_alpha": 0.25,
+    "dmma_warmup": 5,
+    "dmma_ema_decay": 0.95,
+    "dmma_loss_coef": 0.2,
+    "use_query_cgp": false
+  }
+}

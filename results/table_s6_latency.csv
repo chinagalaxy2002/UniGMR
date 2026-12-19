@@ -1,0 +1,5 @@
+backbone,display,base_params_M,dmma_delta_params_M,geq_delta_params_M,base_ms,dmma_ms,stage1_delta_ms,unigmr_ms,stage2_delta_ms,total_delta_ms
+moment_detr,Moment-DETR,4.89,+0.99,+1.58,9.85,12.94,+3.09,15.47,+2.53,+5.63
+cg_detr,CG-DETR,12.68,+0.99,+2.11,28.91,31.30,+2.39,35.74,+4.43,+6.83
+sim_detr,Sim-DETR,11.14,+0.99,+1.58,37.37,40.33,+2.96,42.78,+2.46,+5.41
+bam_detr,BAM-DETR,15.10,+0.99,+1.58,72.14,82.51,+10.38,86.47,+3.95,+14.33

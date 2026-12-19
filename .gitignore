@@ -1,0 +1,44 @@
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & editor state
+.venv/
+venv/
+.env
+/.idea/
+/.vscode/
+.DS_Store
+
+# Large local assets & symlinks (not tracked in git)
+/data
+/data/
+/checkpoints
+/checkpoints/
+/recorded
+/recorded/
+/runs/
+/outputs/
+/.runtime/
+/inputs/
+
+# Binary weights, features, and generated JSONL artifacts
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pkl
+*.npz
+*.npy
+*.jsonl
+*.mp4
+*.zip
+*.tar.gz

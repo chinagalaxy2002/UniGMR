@@ -1,0 +1,11 @@
+group,method,AUROC,mAP,source
+Video MLLM,TimeChat-7B,50.85,0.49,published
+Video MLLM,TRACE-7B,50.00,1.40,published
+Video MLLM,Qwen3-VL-4B (ZS),47.66,2.15,published
+Video MLLM,Qwen3-VL-4B (GRPO),53.21,2.91,published
+Video MLLM,VideoJev-4B,64.18,1.98,archived_shard_eval
+Video MLLM,Video-ORA-4B,62.44,1.61,archived_shard_eval
+Video MLLM,TimeLens2-4B,58.79,1.79,archived_shard_eval
+DETR + UniGMR,UVCOM+UniGMR,79.11,19.29,live_checkpoint_eval
+DETR + UniGMR,AMR+UniGMR,76.83,21.43,live_checkpoint_eval
+DETR + UniGMR,BAM+UniGMR,77.99,23.76,live_checkpoint_eval

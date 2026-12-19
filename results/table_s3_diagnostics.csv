@@ -1,0 +1,19 @@
+panel,split,method,Act_Slots,SlotPrec,SameDup,BgMiss,M_AP,Oracle_NoDup,Oracle_NoBg,FG_Top1,FG_Act,mAP
+panel_a_9bb_slot_decomp,test_standard,Baseline,5.24,20.04,3.43,76.54,16.75,15.81,27.93,,,
+panel_a_9bb_slot_decomp,test_standard,-SA+QD,7.09,17.64,5.48,76.87,15.97,14.98,27.23,,,
+panel_a_9bb_slot_decomp,test_standard,-SA+QD + NMS@0.7,6.41,19.13,3.01,77.86,15.69,15.01,26.72,,,
+panel_a_9bb_slot_decomp,test_standard,Full DMMA,5.08,22.85,4.63,72.52,19.81,18.86,32.22,,,
+panel_a_9bb_slot_decomp,test_full,Baseline,3.82,18.22,3.62,78.16,12.51,11.90,21.69,,,
+panel_a_9bb_slot_decomp,test_full,-SA+QD,6.16,14.55,5.51,79.95,12.46,11.63,22.45,,,
+panel_a_9bb_slot_decomp,test_full,-SA+QD + NMS@0.7,5.40,16.67,2.82,80.51,12.34,11.77,21.96,,,
+panel_a_9bb_slot_decomp,test_full,Full DMMA,3.92,21.12,4.35,74.54,15.63,14.92,26.48,,,
+panel_b_3bb_probing,test_standard,RTR w/o L_bind,,17.80,,,14.44,,,13.61,13.54,13.77
+panel_b_3bb_probing,test_standard,RTR,,19.25,,,17.08,,,42.38,38.05,16.50
+panel_b_3bb_probing,test_standard,RTR + DQR,,18.66,,,16.46,,,42.76,38.21,16.65
+panel_b_3bb_probing,test_standard,RTR + GSD,,18.40,,,17.45,,,44.53,38.36,16.29
+panel_b_3bb_probing,test_standard,Full DMMA,,21.28,,,19.80,,,45.85,40.73,18.11
+panel_b_3bb_probing,test_full,RTR w/o L_bind,,14.96,,,9.80,,,14.37,14.30,11.93
+panel_b_3bb_probing,test_full,RTR,,17.00,,,12.31,,,39.97,36.64,14.36
+panel_b_3bb_probing,test_full,RTR + DQR,,17.23,,,12.69,,,41.46,37.64,15.21
+panel_b_3bb_probing,test_full,RTR + GSD,,18.35,,,13.95,,,41.70,37.76,15.23
+panel_b_3bb_probing,test_full,Full DMMA,,20.46,,,14.84,,,43.50,40.45,16.71

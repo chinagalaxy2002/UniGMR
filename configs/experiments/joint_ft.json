@@ -1,0 +1,28 @@
+{
+  "experiment": "joint_ft",
+  "_method": "dmma",
+  "description": "Table S4 ablation: Joint end-to-end fine-tuning of Stage-1 + GEQ (stage='gmr_geq').",
+  "protocol": {
+    "geq_max_epochs": 200,
+    "geq_patience": 20,
+    "geq_lr_native": 1e-05,
+    "geq_lr_head": 3e-05
+  },
+  "architecture": {
+    "interlayer_adapter_type": "dmma",
+    "interlayer_variant": "DMMA",
+    "dmma_active_modules": "ABC",
+    "dmma_beta": 0.05,
+    "dmma_lambda_nov": 0.2,
+    "dmma_p_max": 0.25,
+    "dmma_alpha": 0.25,
+    "dmma_warmup": 5,
+    "dmma_ema_decay": 0.95,
+    "dmma_loss_coef": 0.2,
+    "use_query_cgp": false
+  },
+  "extra": {
+    "freeze_stage1": false,
+    "selection_metric": "val_orc_gap"
+  }
+}

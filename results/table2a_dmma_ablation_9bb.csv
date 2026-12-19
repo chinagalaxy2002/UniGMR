@@ -1,0 +1,61 @@
+backbone,variant,RTR,DQR,GSD,std_mAP,std_M_AP,full_mAP,full_M_AP,wins_gt_base
+moment_detr,Baseline,no,no,no,5.92,5.17,5.04,4.17,--
+qd_detr,Baseline,no,no,no,15.47,17.20,13.36,11.80,--
+eatr,Baseline,no,no,no,16.22,18.71,15.28,15.47,--
+uvcom,Baseline,no,no,no,18.33,23.62,15.00,14.78,--
+bam_detr,Baseline,no,no,no,21.98,22.33,19.31,16.75,--
+bm_detr,Baseline,no,no,no,4.00,3.59,3.65,3.12,--
+sim_detr,Baseline,no,no,no,20.30,20.49,19.47,19.17,--
+amr,Baseline,no,no,no,18.38,21.27,17.23,16.03,--
+cg_detr,Baseline,no,no,no,16.51,18.38,14.22,11.28,--
+macro_9bb,Baseline,no,no,no,15.23,16.75,13.62,12.51,--
+moment_detr,DQR+GSD,no,yes,yes,4.99,4.86,4.89,3.92,0/2
+qd_detr,DQR+GSD,no,yes,yes,16.07,19.31,13.10,11.65,1/2
+eatr,DQR+GSD,no,yes,yes,16.65,18.54,15.18,14.09,1/2
+uvcom,DQR+GSD,no,yes,yes,16.54,20.30,15.40,15.33,1/2
+bam_detr,DQR+GSD,no,yes,yes,22.91,22.93,20.26,18.13,2/2
+bm_detr,DQR+GSD,no,yes,yes,10.74,9.66,9.29,7.05,2/2
+sim_detr,DQR+GSD,no,yes,yes,15.68,15.54,14.11,12.62,0/2
+amr,DQR+GSD,no,yes,yes,20.98,22.43,18.58,18.15,2/2
+cg_detr,DQR+GSD,no,yes,yes,14.80,18.66,13.29,12.94,0/2
+macro_9bb,DQR+GSD,no,yes,yes,15.48,16.91,13.79,12.65,9/18
+moment_detr,RTR,yes,no,no,12.91,14.89,12.32,11.98,2/2
+qd_detr,RTR,yes,no,no,16.37,16.24,13.06,9.03,1/2
+eatr,RTR,yes,no,no,13.41,13.08,12.58,11.37,0/2
+uvcom,RTR,yes,no,no,20.31,23.99,20.02,21.82,2/2
+bam_detr,RTR,yes,no,no,22.57,23.50,20.75,20.12,2/2
+bm_detr,RTR,yes,no,no,6.36,3.54,5.68,2.74,2/2
+sim_detr,RTR,yes,no,no,18.99,18.22,16.94,14.74,0/2
+amr,RTR,yes,no,no,20.52,21.45,19.56,19.00,2/2
+cg_detr,RTR,yes,no,no,14.99,16.45,12.68,9.39,0/2
+macro_9bb,RTR,yes,no,no,16.27,16.82,14.84,13.35,11/18
+moment_detr,RTR+DQR,yes,yes,no,13.13,11.44,12.32,9.13,2/2
+qd_detr,RTR+DQR,yes,yes,no,17.03,18.55,14.14,10.62,2/2
+eatr,RTR+DQR,yes,yes,no,15.08,14.86,14.12,12.36,0/2
+uvcom,RTR+DQR,yes,yes,no,18.43,21.11,17.83,19.96,2/2
+bam_detr,RTR+DQR,yes,yes,no,22.21,22.55,21.61,20.76,2/2
+bm_detr,RTR+DQR,yes,yes,no,7.41,3.69,7.52,4.14,2/2
+sim_detr,RTR+DQR,yes,yes,no,17.94,17.30,16.88,15.45,0/2
+amr,RTR+DQR,yes,yes,no,21.44,22.02,18.67,17.17,2/2
+cg_detr,RTR+DQR,yes,yes,no,18.28,19.70,16.55,16.13,2/2
+macro_9bb,RTR+DQR,yes,yes,no,16.77,16.80,15.52,13.97,14/18
+moment_detr,RTR+GSD,yes,no,yes,11.81,11.95,9.38,7.34,2/2
+qd_detr,RTR+GSD,yes,no,yes,14.53,16.01,12.93,10.81,0/2
+eatr,RTR+GSD,yes,no,yes,15.28,17.15,14.69,15.14,0/2
+uvcom,RTR+GSD,yes,no,yes,19.06,23.04,18.32,18.82,2/2
+bam_detr,RTR+GSD,yes,no,yes,22.47,26.13,21.08,21.22,2/2
+bm_detr,RTR+GSD,yes,no,yes,12.26,10.27,10.92,7.87,2/2
+sim_detr,RTR+GSD,yes,no,yes,15.69,15.63,14.54,13.58,0/2
+amr,RTR+GSD,yes,no,yes,21.38,22.00,20.17,19.07,2/2
+cg_detr,RTR+GSD,yes,no,yes,15.22,17.15,13.36,12.76,0/2
+macro_9bb,RTR+GSD,yes,no,yes,16.41,17.70,15.04,14.07,10/18
+moment_detr,Full DMMA,yes,yes,yes,13.35,13.81,12.99,11.69,2/2
+qd_detr,Full DMMA,yes,yes,yes,16.77,18.38,14.96,10.99,2/2
+eatr,Full DMMA,yes,yes,yes,17.17,19.92,15.25,14.84,1/2
+uvcom,Full DMMA,yes,yes,yes,19.29,20.54,18.40,18.94,2/2
+bam_detr,Full DMMA,yes,yes,yes,23.76,24.94,22.00,20.00,2/2
+bm_detr,Full DMMA,yes,yes,yes,10.72,12.70,9.54,9.00,2/2
+sim_detr,Full DMMA,yes,yes,yes,21.34,22.04,20.46,18.89,2/2
+amr,Full DMMA,yes,yes,yes,21.43,23.44,19.77,18.89,2/2
+cg_detr,Full DMMA,yes,yes,yes,18.76,21.10,17.41,15.26,2/2
+macro_9bb,Full DMMA,yes,yes,yes,18.07,19.65,16.75,15.39,17/18

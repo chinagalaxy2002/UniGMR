@@ -1,0 +1,38 @@
+{
+  "experiment": "capacity_lbind",
+  "_method": "dmma",
+  "description": "Table 2(b) / Table S2 capacity-matched controls and L_bind decoupling on 3 backbones (moment_detr, qd_detr, bam_detr).",
+  "extra": {
+    "backbones": [
+      "moment_detr",
+      "qd_detr",
+      "bam_detr"
+    ],
+    "variants": {
+      "mlp_adapter": {
+        "description": "Zero-initialized +0.99M slot-wise residual MLP shell without L_bind",
+        "interlayer_adapter_type": "mlp_shell",
+        "mlp_shell_dim": 1924,
+        "dmma_loss_coef": 0.0
+      },
+      "rtr_noloss": {
+        "description": "RTR (mask A) with L_bind disabled (weight=0.0)",
+        "interlayer_adapter_type": "dmma",
+        "dmma_active_modules": "A",
+        "dmma_loss_coef": 0.0
+      },
+      "dmma_noloss": {
+        "description": "Full DMMA (mask ABC) with L_bind disabled (weight=0.0)",
+        "interlayer_adapter_type": "dmma",
+        "dmma_active_modules": "ABC",
+        "dmma_loss_coef": 0.0
+      },
+      "baseline_native_lbind": {
+        "description": "Baseline (+0M) with L_bind=0.20 applied to native Decoder Layer-1 cross-attention",
+        "interlayer_adapter_type": null,
+        "native_lbind": true,
+        "dmma_loss_coef": 0.2
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "experiment": "sa_qd",
+  "_method": "baseline",
+  "description": "Fig. 3(a) / Table S3(a) ablation: removing decoder self-attention + query dropout (-SA+QD) across all 9 backbones.",
+  "architecture": {
+    "interlayer_adapter_type": null,
+    "use_query_cgp": false
+  },
+  "backbone_overrides": {
+    "eatr": {
+      "protocol": {
+        "batch_size": 32,
+        "patience": 50
+      }
+    },
+    "bm_detr": {
+      "protocol": {
+        "patience": 50
+      }
+    }
+  },
+  "extra": {
+    "disable_decoder_self_attn": true,
+    "query_dropout_rate": 0.25,
+    "nms_iou_threshold": 0.7
+  }
+}

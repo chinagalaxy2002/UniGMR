@@ -1,0 +1,25 @@
+section,model_or_tier,num_splits,method,mAP,M_AP,N_Acc,G1_R90,G_AUC,d_mAP,d_M_AP,d_N_Acc,d_G1_R90,d_G_AUC
+table3a_overall,moment_detr (M-DETR),17,Baseline,16.08,12.61,82.24,49.80,47.18,,,,,
+table3a_overall,moment_detr (M-DETR),17,+ DMMA,16.81,13.03,83.36,49.86,47.43,,,,,
+table3a_overall,moment_detr (M-DETR),17,UniGMR,16.81,13.03,85.28,50.96,47.79,+0.73,+0.42,+3.03,+1.16,+0.61
+table3a_overall,cg_detr (CG),17,Baseline,28.33,24.70,86.21,54.20,50.98,,,,,
+table3a_overall,cg_detr (CG),17,+ DMMA,28.73,24.70,88.46,55.32,51.90,,,,,
+table3a_overall,cg_detr (CG),17,UniGMR,28.73,24.70,89.28,55.72,52.17,+0.40,+0.00,+3.07,+1.52,+1.18
+table3a_overall,sim_detr (Sim),17,Baseline,31.66,27.91,88.93,56.36,53.09,,,,,
+table3a_overall,sim_detr (Sim),17,+ DMMA,33.37,28.32,89.94,57.18,54.63,,,,,
+table3a_overall,sim_detr (Sim),17,UniGMR,33.37,28.32,90.74,57.55,54.61,+1.71,+0.41,+1.80,+1.19,+1.52
+table3a_overall,macro_3bb (3-Backbone Macro),17,Baseline,25.36,21.74,85.79,53.45,50.42,,,,,
+table3a_overall,macro_3bb (3-Backbone Macro),17,+ DMMA,26.30,22.02,87.25,54.12,51.32,,,,,
+table3a_overall,macro_3bb (3-Backbone Macro),17,UniGMR,26.30,22.02,88.43,54.74,51.52,+0.94,+0.28,+2.64,+1.29,+1.10
+table_s8_5tier,100% ID,1,Baseline,,,89.17,55.14,52.20,,,,,
+table_s8_5tier,100% ID,1,UniGMR,,,91.04,56.05,52.97,,,+1.88,+0.91,+0.77
+table_s8_5tier,75% ID / 25% OOD,4,Baseline,,,88.10,54.60,51.63,,,,,
+table_s8_5tier,75% ID / 25% OOD,4,UniGMR,,,90.03,55.54,52.56,,,+1.93,+0.94,+0.93
+table_s8_5tier,50% ID / 50% OOD,4,Baseline,,,86.12,53.61,50.54,,,,,
+table_s8_5tier,50% ID / 50% OOD,4,UniGMR,,,88.86,54.95,51.69,,,+2.74,+1.34,+1.15
+table_s8_5tier,25% ID / 75% OOD,4,Baseline,,,84.56,52.83,49.80,,,,,
+table_s8_5tier,25% ID / 75% OOD,4,UniGMR,,,87.24,54.15,50.78,,,+2.68,+1.32,+0.98
+table_s8_5tier,0% ID / 100% OOD,4,Baseline,,,83.57,52.34,49.25,,,,,
+table_s8_5tier,0% ID / 100% OOD,4,UniGMR,,,86.95,54.00,50.70,,,+3.38,+1.66,+1.45
+table_s8_5tier,17-Split Mean,17,Baseline,,,85.79,53.45,50.42,,,,,
+table_s8_5tier,17-Split Mean,17,UniGMR,,,88.43,54.74,51.52,,,+2.64,+1.29,+1.10

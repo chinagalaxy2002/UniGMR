@@ -1,0 +1,30 @@
+{
+  "backbone": "uvcom",
+  "base": "checkpoints/dmma_main/uvcom/best.pt",
+  "geq_head": "checkpoints/dmma_geq_auroc/uvcom/best_head.pt",
+  "dmma_sha256": "2e654b9bb4ebf066b28aa7015ed325662a97655718632b47846b1b69e9bfb0b0",
+  "geq_sha256": "12731898f7697b0413af1f18119b7d02381d22a696d449d689222e445107bc5c",
+  "input": "DMMA and GEQ existence probabilities; clip to [1e-6, 1-1e-6] before logit",
+  "calibration_split": "Standard val",
+  "validation_labels_sha256": "218537b2fccd604d795c3237a1b351e7288c2ff909a722f1f23b82d1082240a0",
+  "C": 0.01,
+  "w_dmma": 0.24665256080723302,
+  "w_geq": 0.19550866890043558,
+  "intercept": 0.18514355770027718,
+  "validation_bce": 0.5314688605231809,
+  "validation_auroc": 77.68814192343604,
+  "platt": {
+    "a": 1.2119635474031534,
+    "b": 0.014973716225738572
+  },
+  "probability": "sigmoid(w_dmma * logit(p_dmma) + w_geq * logit(p_geq) + intercept)",
+  "validation_queries": 465,
+  "training_budget": {
+    "optimizer": "validation-only L2 logistic regression, three fitted parameters",
+    "neural_training_epochs": 0,
+    "C": 0.01
+  },
+  "constraint": "w_dmma >= 0, w_geq >= 0; intercept unrestricted",
+  "val_only": true,
+  "test_used": false
+}

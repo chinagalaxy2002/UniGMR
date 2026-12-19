@@ -1,0 +1,9 @@
+{
+  "experiment": "baseline",
+  "_method": "baseline",
+  "description": "Stage-1 GMR Baseline (native DETR backbone + GMR Baseline Head, no DMMA).",
+  "architecture": {
+    "interlayer_adapter_type": null,
+    "use_query_cgp": false
+  }
+}

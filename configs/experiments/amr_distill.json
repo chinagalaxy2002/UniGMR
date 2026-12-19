@@ -1,0 +1,31 @@
+{
+  "experiment": "amr_distill",
+  "_method": "dmma",
+  "description": "AMR native Stage-2 self-distillation (pretrain K=10 200ep -> distill K=20 100ep pat=30) with shared DMMA.",
+  "protocol": {
+    "max_epochs": 100,
+    "patience": 30,
+    "learning_rate": 3e-05,
+    "batch_size": 8
+  },
+  "architecture": {
+    "interlayer_adapter_type": "dmma",
+    "interlayer_variant": "DMMA",
+    "dmma_active_modules": "ABC",
+    "dmma_beta": 0.05,
+    "dmma_lambda_nov": 0.2,
+    "dmma_p_max": 0.25,
+    "dmma_alpha": 0.25,
+    "dmma_warmup": 5,
+    "dmma_ema_decay": 0.95,
+    "dmma_loss_coef": 0.2,
+    "use_query_cgp": false,
+    "stage": "distill",
+    "dill_loss_coef": 0.5,
+    "disc_loss_coef": 0.5
+  },
+  "extra": {
+    "hard_neg_iou_thresh": 0.3,
+    "hard_neg_top_k": 3
+  }
+}

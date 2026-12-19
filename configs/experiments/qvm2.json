@@ -1,0 +1,35 @@
+{
+  "experiment": "qvm2",
+  "_method": "dmma",
+  "description": "Table 3(a) / Table S8 open-domain QV-M^2-GMR benchmark (3 backbones, 17 video-disjoint splits across 5 ID/OOD tiers).",
+  "architecture": {
+    "interlayer_adapter_type": "dmma",
+    "interlayer_variant": "DMMA",
+    "dmma_active_modules": "ABC",
+    "dmma_beta": 0.05,
+    "dmma_lambda_nov": 0.2,
+    "dmma_p_max": 0.25,
+    "dmma_alpha": 0.25,
+    "dmma_warmup": 5,
+    "dmma_ema_decay": 0.95,
+    "dmma_loss_coef": 0.2,
+    "use_query_cgp": false
+  },
+  "extra": {
+    "backbones": [
+      "moment_detr",
+      "cg_detr",
+      "sim_detr"
+    ],
+    "num_splits": 17,
+    "tiers": [
+      "100_id",
+      "75_25",
+      "50_50",
+      "25_75",
+      "100_ood"
+    ],
+    "tpr_target": 0.9,
+    "fusion_c": 0.01
+  }
+}

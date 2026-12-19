@@ -1,0 +1,86 @@
+{
+  "backbone": "uvcom",
+  "description": "Base architecture and Table S1 Stage-1 schedule for uvcom.",
+  "data": {
+    "max_video_tokens": 128,
+    "max_text_tokens": 32,
+    "clip_seconds": 2.0,
+    "full_label": "Full Test"
+  },
+  "protocol": {
+    "seed": 2023,
+    "eval_batch_size": 8,
+    "accumulation": 1,
+    "workers": 2,
+    "validation_every": 1,
+    "weight_decay": 0.0001,
+    "gradient_clip": 0.1,
+    "geq_max_epochs": 200,
+    "geq_patience": 20,
+    "geq_lr_native": 1e-05,
+    "geq_lr_head": 3e-05,
+    "thresholds": [
+      0.4,
+      0.5,
+      0.6
+    ],
+    "amp": false,
+    "batch_size": 8,
+    "learning_rate": 3e-05,
+    "max_epochs": 200,
+    "patience": 50
+  },
+  "architecture": {
+    "t_feat_dim": 512,
+    "v_feat_dim": 2818,
+    "a_feat_dir": null,
+    "dset_name": "charades",
+    "position_embedding": "sine",
+    "enc_layers": 3,
+    "dec_layers": 3,
+    "dim_feedforward": 1024,
+    "hidden_dim": 256,
+    "input_dropout": 0.5,
+    "dropout": 0.1,
+    "use_txt_pos": false,
+    "nheads": 8,
+    "num_queries": 30,
+    "pre_norm": false,
+    "n_input_proj": 2,
+    "aux_loss": true,
+    "span_loss_type": "l1",
+    "set_cost_span": 10,
+    "set_cost_giou": 1,
+    "set_cost_class": 4,
+    "span_loss_coef": 10,
+    "giou_loss_coef": 1,
+    "label_loss_coef": 4,
+    "eos_coef": 0.1,
+    "lw_saliency": 1,
+    "saliency_margin": 0.2,
+    "sim_loss_coef": 1,
+    "neg_choose_epoch": 70,
+    "em_iter": 5,
+    "n_txt_mu": 5,
+    "n_visual_mu": 30,
+    "cross_fusion": false,
+    "train_path": null,
+    "eval_path": null,
+    "test_path": null,
+    "v_feat_dirs": null,
+    "t_feat_dir": null,
+    "results_dir": null,
+    "resume": null,
+    "ckpt_filepath": null,
+    "use_query_cgp": false,
+    "interlayer_adapter_type": null
+  },
+  "experiment_overrides": {
+    "dmma": {
+      "protocol": {
+        "patience": 20
+      },
+      "note": "UVCOM +DMMA converges earlier under patience=20 (best ep. 152/172) while Baseline trains with patience=50 per Supplement Table S1 footnote."
+    }
+  }
+}

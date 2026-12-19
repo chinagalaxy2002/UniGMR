@@ -1,0 +1,14 @@
+{
+  "experiment": "flashvtg",
+  "_method": "baseline",
+  "description": "Table 3(b) non-DETR FlashVTG-GMR Stage-2 GEQ transfer on Soccer-GMR Full-Decodable (frozen spans, 3 encoder levels, +2.11M params).",
+  "extra": {
+    "encoder_levels": 3,
+    "freeze_stage1": true,
+    "geq_lr": 3e-05,
+    "geq_max_epochs": 200,
+    "geq_patience": 20,
+    "tpr_target": 0.85,
+    "fusion_c": 0.01
+  }
+}
