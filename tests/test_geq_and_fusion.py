@@ -183,7 +183,7 @@ def test_training_modules_enforce_val_only_selection():
 def test_readme_retrain_commands_have_distinct_outputs_and_amr_chaining():
     """Ensure README Training-from-Scratch loops do not collide on a single --output directory."""
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-    retrain_sec = readme.split("## Training from Scratch", 1)[1].split("## Validation-Only", 1)[0]
+    retrain_sec = readme.split("## Training from Scratch", 1)[1].split("\n## ", 1)[0]
     train_lines = [ln.strip() for ln in retrain_sec.splitlines() if ln.strip().startswith("./reproduce.sh train")]
     assert len(train_lines) >= 14
     for ln in train_lines:
