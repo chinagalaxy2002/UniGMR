@@ -51,6 +51,7 @@ def _run_script(script_name: str, extra_args: Sequence[str] = ()) -> int:
 def _cmd_train(args: argparse.Namespace) -> int:
     method = args.method
     bb = args.backbone
+    smoke_steps = int(args.smoke_steps) if args.smoke_steps else (2 if args.smoke else 0)
 
     if method in ("baseline-geq", "dmma-geq"):
         from .training.stage2_geq import train_stage2_geq
@@ -64,7 +65,8 @@ def _cmd_train(args: argparse.Namespace) -> int:
             max_epochs=args.max_epochs,
             patience=args.patience if args.patience is not None else 20,
             resume=args.resume,
-            smoke=args.smoke,
+            smoke=bool(args.smoke and not args.smoke_steps),
+            smoke_steps=int(args.smoke_steps or 0),
         )
         print(json.dumps(res, indent=2))
         return 0
@@ -80,6 +82,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
             max_epochs=args.max_epochs or 200,
             patience=args.patience or 50,
             lr=args.lr,
+            smoke_steps=smoke_steps,
             resume=args.resume,
         )
         print(json.dumps(res, indent=2))
@@ -96,6 +99,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
             lr=args.lr,
             max_epochs=args.max_epochs,
             patience=args.patience,
+            smoke_steps=smoke_steps,
             resume=args.resume,
         )
         print(json.dumps(res, indent=2))
@@ -123,6 +127,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 max_epochs=args.max_epochs or 200,
                 patience=args.patience or 50,
                 resume=args.resume,
+                smoke_steps=smoke_steps,
             )
         elif method == "amr-distill":
             res = train_amr_distill(
@@ -135,6 +140,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 max_epochs=args.max_epochs or 100,
                 patience=args.patience or 30,
                 resume=args.resume,
+                smoke_steps=smoke_steps,
             )
         elif method in ("amr-geq", "amr-base-geq"):
             res = train_amr_geq(
@@ -145,7 +151,8 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 max_epochs=args.max_epochs or 200,
                 patience=args.patience or 20,
                 resume=args.resume,
-                smoke=args.smoke,
+                smoke=bool(args.smoke and not args.smoke_steps),
+                smoke_steps=int(args.smoke_steps or 0),
             )
         elif method == "amr-joint-ft":
             res = train_amr_joint_ft(
@@ -156,6 +163,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 patience=args.patience or 20,
                 workers=args.workers if args.workers is not None else 0,
                 resume=args.resume,
+                smoke_steps=smoke_steps,
             )
         elif method == "amr-abc":
             if not args.mask:
@@ -166,6 +174,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 device=args.device,
                 workers=args.workers if args.workers is not None else 2,
                 resume=args.resume,
+                smoke_steps=smoke_steps,
             )
         elif method == "amr-sa-qd":
             res = train_amr_sa_qd(
@@ -173,6 +182,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
                 device=args.device,
                 workers=args.workers if args.workers is not None else 2,
                 resume=args.resume,
+                smoke_steps=smoke_steps,
             )
         else:
             raise ValueError(f"Unknown AMR method: {method!r}")
@@ -191,6 +201,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
             patience=args.patience,
             workers=args.workers if args.workers is not None else 0,
             resume=args.resume,
+            smoke_steps=smoke_steps,
         )
         print(json.dumps(res, indent=2))
         return 0
@@ -209,6 +220,7 @@ def _cmd_train(args: argparse.Namespace) -> int:
         learning_rate=args.lr,
         workers=args.workers,
         resume=args.resume,
+        smoke_steps=smoke_steps,
     )
     print(json.dumps(res, indent=2))
     return 0
@@ -278,34 +290,53 @@ def _cmd_fuse(args: argparse.Namespace) -> int:
 
 def _cmd_table(args: argparse.Namespace) -> int:
     mapping = {
-        "table1": ["run_table1_main.py"],
-        "table2": ["run_table2_ablations.py"],
-        "table3": ["run_table3_transfer.py"],
-        "supp-diagnostics": ["run_supp_diagnostics.py"],
-        "supp-benchmarks": ["run_supp_benchmarks.py"],
+        "table1": [("table1", "run_table1_main.py")],
+        "table2": [("table2", "run_table2_ablations.py")],
+        "table3": [("table3", "run_table3_transfer.py")],
+        "supp-diagnostics": [("supp_diagnostics", "run_supp_diagnostics.py")],
+        "supp-benchmarks": [("supp_benchmarks", "run_supp_benchmarks.py")],
         "all": [
-            "run_table1_main.py",
+            ("table1", "run_table1_main.py"),
+            ("table2", "run_table2_ablations.py"),
+            ("table3", "run_table3_transfer.py"),
+            ("supp_diagnostics", "run_supp_diagnostics.py"),
+            ("supp_benchmarks", "run_supp_benchmarks.py"),
+        ],
+    }
+    common: list[str] = []
+    if args.devices:
+        from .evaluation.inference import normalize_devices
+
+        common.extend(["--devices", *normalize_devices(args.devices)])
+    if args.jobs_per_device is not None:
+        common.extend(["--jobs-per-device", str(args.jobs_per_device)])
+    if args.skip_existing:
+        common.append("--skip-existing")
+    if args.verify:
+        common.append("--verify")
+
+    main_preds_arg = args.main_preds
+    if args.target == "all" and args.output is not None and main_preds_arg is None:
+        main_preds_arg = Path(args.output) / "table1"
+
+    for subdir, script_name in mapping[args.target]:
+        extra = list(common)
+        if args.output is not None:
+            target_out = (Path(args.output) / subdir) if args.target == "all" else Path(args.output)
+            extra.extend(["--output", str(target_out)])
+        if args.part is not None and script_name in (
             "run_table2_ablations.py",
             "run_table3_transfer.py",
             "run_supp_diagnostics.py",
             "run_supp_benchmarks.py",
-        ],
-    }
-    extra: list[str] = []
-    if args.devices:
-        from .evaluation.inference import normalize_devices
-
-        extra.extend(["--devices", *normalize_devices(args.devices)])
-    if args.jobs_per_device is not None:
-        extra.extend(["--jobs-per-device", str(args.jobs_per_device)])
-    if args.output is not None:
-        extra.extend(["--output", str(args.output)])
-    if args.skip_existing:
-        extra.append("--skip-existing")
-    if args.verify:
-        extra.append("--verify")
-
-    for script_name in mapping[args.target]:
+        ):
+            extra.extend(["--part", str(args.part)])
+        if main_preds_arg is not None and script_name in (
+            "run_table2_ablations.py",
+            "run_supp_diagnostics.py",
+            "run_supp_benchmarks.py",
+        ):
+            extra.extend(["--main-preds", str(main_preds_arg)])
         rc = _run_script(script_name, extra)
         if rc != 0:
             return rc
@@ -327,6 +358,8 @@ def _cmd_diagnose(args: argparse.Namespace) -> int:
         print(json.dumps(res["macro"], indent=2))
         return 0
 
+    if args.native_preds is None:
+        raise ValueError("--native-preds is required when --mode slots")
     from .evaluation.diagnostics import apply_temporal_nms, compute_3way_and_oracle
 
     preds = read_jsonl(args.native_preds)
@@ -369,6 +402,8 @@ def _cmd_verify(args: argparse.Namespace) -> int:
         extra.append("--sha256")
     if args.quick_parity:
         extra.append("--quick-parity")
+    if args.device is not None:
+        extra.extend(["--device", str(args.device)])
     if args.manifest is not None:
         extra.extend(["--manifest", str(args.manifest)])
     return _run_script("verify_checkpoints.py", extra)
@@ -416,7 +451,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_tr.add_argument("--amr-regime", choices=("baseline", "dmma"), default="dmma")
     p_tr.add_argument("--mask", default=None, help="DMMA mask for amr-abc / amr-pretrain / amr-distill")
     p_tr.add_argument("--resume", action="store_true")
-    p_tr.add_argument("--smoke", action="store_true", help="1-batch frozen-weight smoke test for Stage-2 GEQ")
+    p_tr.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Fast smoke run (1-batch freeze check for Stage-2 GEQ; 2-batch epoch for Stage-1/ablations/AMR)",
+    )
+    p_tr.add_argument(
+        "--smoke-steps",
+        type=int,
+        default=0,
+        help="Optional cap on training batches per smoke epoch across trainers (0 = full training)",
+    )
     p_tr.set_defaults(func=_cmd_train)
 
     # 2. eval
@@ -471,6 +516,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Concurrent subprocesses per GPU (table runners default to 4)",
     )
+    p_tb.add_argument("--part", default=None, help="Optional table sub-part (e.g. 2a, 2b, qvm2, flashvtg, s3a, s3b, s4, s5, s6, s7)")
+    p_tb.add_argument("--main-preds", type=Path, default=None, help="Optional Table 1 output directory to reuse cached predictions")
     p_tb.add_argument("--output", type=Path, default=None)
     p_tb.add_argument("--skip-existing", action="store_true")
     p_tb.add_argument("--verify", action="store_true")
@@ -512,6 +559,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_vf = sub.add_parser("verify", help="Verify checkpoints manifest, splits, and optional parity")
     p_vf.add_argument("--sha256", action="store_true")
     p_vf.add_argument("--quick-parity", action="store_true")
+    p_vf.add_argument("--device", default="cpu", help="Device for --quick-parity loading checks")
     p_vf.add_argument("--manifest", type=Path, default=None)
     p_vf.set_defaults(func=_cmd_verify)
 

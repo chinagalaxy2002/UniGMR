@@ -7,6 +7,7 @@ per-item SHA-256 verification, frozen encoder integrity checks, and atomic write
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
@@ -17,10 +18,12 @@ import sys
 from pathlib import Path
 from types import MethodType
 
+from unigmr.paths import REPO_ROOT
+
 PACKAGE_DIR = Path(__file__).resolve().parent
-REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ENCODERS_DIR = REPO_ROOT / ".runtime/encoders"
 MEDIA_EXTENSIONS = {".mp4", ".mkv", ".webm", ".avi", ".mov"}
+CLIP_BPE_VOCAB_REL = Path("clip_source/clip/bpe_simple_vocab_16e6.txt.gz")
 
 FULL_DECODABLE_PROTOCOL: dict = {
     "protocol": "soccer_full_lighthouse_standard_bn45_v1",
@@ -120,6 +123,10 @@ def _encoder_info(clip_weights: Path, slowfast_weights: Path, text_only: bool, p
         paths["slowfast"] = Path(slowfast_weights)
     record: dict[str, dict] = {}
     for kind, path in paths.items():
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Missing {kind} encoder checkpoint: {path}. Pass --{kind}-weights <path>."
+            )
         digest = sha256_file(path)
         if digest != expected[kind]["sha256"]:
             raise ValueError(f"Unexpected {kind} encoder checkpoint SHA-256: {path}")
@@ -226,6 +233,8 @@ def prepare_extraction(
 
 def load_manifest(output: Path) -> tuple[dict, str]:
     path = Path(output) / ".extraction/MANIFEST.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"Feature extraction manifest not found: {path}. Run `prepare` first.")
     return read_json(path), sha256_file(path)
 
 
@@ -271,19 +280,74 @@ def _save_item(output: Path, digest: str, kind: str, key: str, arrays: list[dict
     )
 
 
+def verify_vendored_assets() -> dict[str, Path]:
+    """Verify vendored CLIP, Lighthouse, and BPE vocabulary assets exist in the package."""
+    clip_root = PACKAGE_DIR / "clip_source"
+    lh_root = PACKAGE_DIR / "lighthouse_source"
+    bpe_vocab = PACKAGE_DIR / CLIP_BPE_VOCAB_REL
+    required = {
+        "clip_init": clip_root / "clip" / "__init__.py",
+        "bpe_vocab": bpe_vocab,
+        "lighthouse_init": lh_root / "lighthouse" / "__init__.py",
+    }
+    missing = [f"{name}: {path}" for name, path in required.items() if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "Vendored feature extraction assets are missing from the installed package: "
+            + "; ".join(missing)
+        )
+    return {
+        "clip_source": clip_root,
+        "lighthouse_source": lh_root,
+        "bpe_vocab": bpe_vocab,
+    }
+
+
+@contextmanager
+def _vendored_feature_sys_path():
+    """Temporarily expose vendored ``clip_source`` and ``lighthouse_source`` without ``sys.path`` pollution."""
+    assets = verify_vendored_assets()
+    for pkg_name, root_key in (("clip", "clip_source"), ("lighthouse", "lighthouse_source")):
+        existing = sys.modules.get(pkg_name)
+        if existing is not None and getattr(existing, "__file__", None):
+            mod_path = Path(existing.__file__).resolve()
+            if not mod_path.is_relative_to(assets[root_key].resolve()):
+                raise RuntimeError(
+                    f"Foreign {pkg_name!r} package already imported from {mod_path}; "
+                    f"expected vendored package under {assets[root_key]}."
+                )
+    added: list[str] = []
+    for key in ("clip_source", "lighthouse_source"):
+        src = str(assets[key])
+        if src not in sys.path:
+            sys.path.insert(0, src)
+            added.append(src)
+    try:
+        yield assets
+    finally:
+        for src in added:
+            try:
+                sys.path.remove(src)
+            except ValueError:
+                pass
+
+
 def initialize_encoders(manifest: dict, device: str):
     """Load frozen CLIP (and optionally SlowFast BN45) encoders using vendored sources."""
     import torch
     import torch.nn.functional as functional
 
-    for subdir in ("clip_source", "lighthouse_source"):
-        src = str(PACKAGE_DIR / subdir)
-        if src not in sys.path:
-            sys.path.insert(0, src)
+    with _vendored_feature_sys_path():
+        import clip  # type: ignore[import-not-found]
+        from lighthouse.feature_extractor.text_encoders.clip_t import CLIPText  # type: ignore[import-not-found]
+        from lighthouse.feature_extractor.vision_encoders.clip_v import CLIPVision  # type: ignore[import-not-found]
 
-    import clip  # type: ignore[import-not-found]
-    from lighthouse.feature_extractor.text_encoders.clip_t import CLIPText  # type: ignore[import-not-found]
-    from lighthouse.feature_extractor.vision_encoders.clip_v import CLIPVision  # type: ignore[import-not-found]
+        if not manifest["text_only"]:
+            import ffmpeg  # type: ignore[import-not-found]
+            from lighthouse.feature_extractor.vision_encoders.slowfast import SlowFast  # type: ignore[import-not-found]
+            from lighthouse.frame_loaders.base_loader import BaseLoader, convert_to_float  # type: ignore[import-not-found]
+            from lighthouse.frame_loaders.clip_loader import CLIPLoader  # type: ignore[import-not-found]
+            from lighthouse.frame_loaders.slowfast_loader import SlowFastLoader  # type: ignore[import-not-found]
 
     clip_weights = str(_resolve_recorded_path(manifest["encoders"]["clip"]["path"]))
     vision = CLIPVision(device, clip_weights)
@@ -294,12 +358,6 @@ def initialize_encoders(manifest: dict, device: str):
     if manifest["text_only"]:
         models[0].eval().requires_grad_(False)
         return text, None, models
-
-    import ffmpeg  # type: ignore[import-not-found]
-    from lighthouse.feature_extractor.vision_encoders.slowfast import SlowFast  # type: ignore[import-not-found]
-    from lighthouse.frame_loaders.base_loader import BaseLoader, convert_to_float  # type: ignore[import-not-found]
-    from lighthouse.frame_loaders.clip_loader import CLIPLoader  # type: ignore[import-not-found]
-    from lighthouse.frame_loaders.slowfast_loader import SlowFastLoader  # type: ignore[import-not-found]
 
     if any(shutil.which(tool) is None for tool in ("ffmpeg", "ffprobe")):
         raise FileNotFoundError("Visual feature extraction requires ffmpeg and ffprobe on PATH")

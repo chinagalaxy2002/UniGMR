@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .io import fingerprint, read_json
-from .paths import BACKBONES, CONFIGS_DIR, feature_root, label_path
+from .paths import BACKBONES, QUERY_STYLES, feature_root, get_configs_dir, label_path
 
 DEFAULT_PROTOCOL: dict[str, Any] = {
     "seed": 2023,
@@ -116,41 +116,15 @@ def configure_data(
 ) -> dict[str, Any]:
     """Populate ``config['data']['splits']`` and ``config['data']['features']`` cleanly."""
     data = dict(DEFAULT_DATA_META, **config.get("data", {}))
-    if data_root is not None:
-        root = Path(data_root).expanduser().resolve()
-        labels_dir = root / "labels"
-        data["splits"] = {
-            "train": str(labels_dir / "stage2_train.jsonl"),
-            "val": str(labels_dir / "val.jsonl"),
-            "test_standard": str(labels_dir / "test_standard.jsonl"),
-            "test_full": str(labels_dir / "test_full.jsonl"),
-        }
-        feat_base = root / "SoccerGMR_release_data_20261113/features"
-        std_feat = (
-            root / "query_style_text_features" / split
-            if split in ("question", "noun_phrase", "keyword", "verbose")
-            else feat_base / "Standard"
-        )
-        data["features"] = {
-            "standard": str(std_feat),
-            "full": str(feat_base / "Full"),
-        }
-    else:
-        data["splits"] = {
-            "train": str(label_path("train")),
-            "val": str(label_path("val")),
-            "test_standard": str(label_path("test_standard")),
-            "test_full": str(label_path("test_full")),
-            "question": str(label_path("question")),
-            "noun_phrase": str(label_path("noun_phrase")),
-            "keyword": str(label_path("keyword")),
-            "verbose": str(label_path("verbose")),
-        }
-        std_split = split if split != "test_full" else "test_standard"
-        data["features"] = {
-            "standard": str(feature_root(std_split)),
-            "full": str(feature_root("test_full")),
-        }
+    data["splits"] = {
+        name: str(label_path(name, data_dir=data_root))
+        for name in ("train", "val", "test_standard", "test_full", *QUERY_STYLES)
+    }
+    std_split = split if split != "test_full" else "test_standard"
+    data["features"] = {
+        "standard": str(feature_root(std_split, data_dir=data_root)),
+        "full": str(feature_root("test_full", data_dir=data_root)),
+    }
     config["data"] = data
     return config
 
@@ -165,7 +139,7 @@ def _resolve_experiment_path(experiment: str) -> Path:
         mask = exp[4:]
         mask = "none" if mask.lower() == "none" else mask.upper()
         exp = f"abc/{mask}"
-    candidate = CONFIGS_DIR / "experiments" / f"{exp}.json"
+    candidate = get_configs_dir() / "experiments" / f"{exp}.json"
     if candidate.is_file():
         return candidate
     raise FileNotFoundError(f"Unknown experiment config {experiment!r} (looked for {candidate})")
@@ -187,7 +161,7 @@ def compose_config(
     if backbone not in BACKBONES:
         raise ValueError(f"Unknown backbone {backbone!r}; choose from {BACKBONES}")
 
-    base_path = CONFIGS_DIR / "backbones" / f"{backbone}.json"
+    base_path = get_configs_dir() / "backbones" / f"{backbone}.json"
     base_raw = read_json(base_path)
     exp_path = _resolve_experiment_path(experiment)
     exp_raw = read_json(exp_path)
@@ -245,6 +219,7 @@ def compose_config(
         config = deep_merge(config, overrides)
         config["protocol"] = _validate_protocol(config["protocol"])
         config["architecture"] = _sanitize_architecture(config["architecture"])
+        config["architecture"] = _sanitize_architecture(config["architecture"])
 
     configure_data(config, split=split)
     config["identity"] = fingerprint(
@@ -288,7 +263,7 @@ def load_config(path: str | Path, overrides: dict[str, Any] | None = None) -> di
 
     architecture_spec = raw.get("architecture")
     if architecture_spec is None:
-        architecture = read_json(CONFIGS_DIR / "backbones" / f"{backbone}.json")["architecture"]
+        architecture = read_json(get_configs_dir() / "backbones" / f"{backbone}.json")["architecture"]
     elif isinstance(architecture_spec, dict):
         architecture = dict(architecture_spec)
     else:
@@ -318,6 +293,7 @@ def load_config(path: str | Path, overrides: dict[str, Any] | None = None) -> di
     if overrides:
         config = deep_merge(config, overrides)
         config["protocol"] = _validate_protocol(config["protocol"])
+        config["architecture"] = _sanitize_architecture(config["architecture"])
 
     config["identity"] = fingerprint(
         {
@@ -343,7 +319,10 @@ def config_from_checkpoint(
     """
     import torch
 
-    saved = torch.load(Path(ckpt_path), map_location="cpu", weights_only=False)
+    ckpt_file = Path(ckpt_path)
+    if not ckpt_file.is_file():
+        raise FileNotFoundError(f"Checkpoint file not found: {ckpt_file}")
+    saved = torch.load(ckpt_file, map_location="cpu", weights_only=False)
     embedded = saved.get("config") if isinstance(saved, dict) else None
 
     if isinstance(embedded, dict) and "backbone" in embedded and "architecture" in embedded:

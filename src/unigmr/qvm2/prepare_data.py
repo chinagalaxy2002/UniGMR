@@ -15,6 +15,8 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from unigmr.paths import qvm2_data_dir
+
 SPLITS = ("train", "val", "test")
 EXPECTED_SPLITS = {
     "train": "bd8258de6408499ce026119c3a5769046bdea0ff52d8e8aabc3e0218c7ed7378",
@@ -343,13 +345,13 @@ def build_clean_5tier_disjoint(
     txt_dir.mkdir(parents=True, exist_ok=True)
     for kind in ("clip", "slowfast"):
         link = feat_root / kind
-        if not link.exists():
+        if not (link.exists() or link.is_symlink()):
             os.symlink((work_root / "data/features" / kind).resolve(), link)
 
     src_fixed_txt = work_root / "data/features/clip_text"
     for row in fixed_rows:
         dst = txt_dir / f"qid{row['qid']}.npz"
-        if not dst.exists():
+        if not (dst.exists() or dst.is_symlink()):
             os.symlink((src_fixed_txt / f"qid{row['qid']}.npz").resolve(), dst)
 
     next_qid = CLEAN_5TIER_OOD_QID_BASE
@@ -379,7 +381,7 @@ def build_clean_5tier_disjoint(
                     "negative_type": "ood",
                 }
                 dst = txt_dir / f"qid{qid}.npz"
-                if not dst.exists():
+                if not (dst.exists() or dst.is_symlink()):
                     os.symlink(src_txt, dst)
                 chosen_ood.append(row)
                 union_by_qid[qid] = row
@@ -423,11 +425,17 @@ def build_clean_5tier_disjoint(
     return audit
 
 
-def verify_disjoint_suite(data_root: Path) -> dict:
+def verify_disjoint_suite(data_root: Path | None = None) -> dict:
     """Verify integrity and strict train/val video disjointness of the 17-split 5-tier suite."""
-    data_root = Path(data_root).expanduser().resolve()
-    ann_dir = data_root / "annotations"
-    clean_dir = data_root / "clean_5tier_disjoint"
+    resolved_root = (Path(data_root) if data_root is not None else qvm2_data_dir()).expanduser().resolve()
+    ann_dir = resolved_root / "annotations"
+    clean_dir = resolved_root / "clean_5tier_disjoint"
+    for req in (ann_dir / "train.jsonl", ann_dir / "val.jsonl", ann_dir / "test.jsonl", clean_dir / "AUDIT.json"):
+        if not req.is_file():
+            raise FileNotFoundError(
+                f"Missing QV-M^2-GMR file: {req}. "
+                "Run `bash scripts/setup_symlinks.sh <assets_root>`, set UNIGMR_ASSETS, or pass --data-root."
+            )
 
     train_vids = {r["vid"] for r in read_jsonl(ann_dir / "train.jsonl")}
     val_vids = {r["vid"] for r in read_jsonl(ann_dir / "val.jsonl")}
@@ -492,7 +500,7 @@ def main(argv: list[str] | None = None) -> None:
     p_5t.add_argument("--output", type=Path, default=None)
 
     p_ver = sub.add_parser("verify-disjoint", help="Verify the 17-split / 5-tier video-disjoint suite.")
-    p_ver.add_argument("--data-root", type=Path, required=True)
+    p_ver.add_argument("--data-root", type=Path, default=None, help="QV-M^2 data root (default: data/qvm2_gmr)")
 
     args = parser.parse_args(argv)
     if args.command == "splits":

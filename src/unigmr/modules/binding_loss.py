@@ -29,7 +29,10 @@ def compute_binding_loss(
         "query_cgp_video_mask",
     }
     if targets is None or "span_labels" not in targets or not required.issubset(outputs):
-        zero = outputs.get("pred_logits", torch.tensor(0.0)).sum() * 0.0
+        ref = outputs.get("pred_logits")
+        if ref is None:
+            ref = outputs.get("query_cgp_temporal_attention")
+        zero = (ref.sum() * 0.0) if torch.is_tensor(ref) else torch.tensor(0.0)
         return {
             "loss_query_cgp_bind": zero,
             "loss_query_cgp_route": zero,
@@ -43,7 +46,7 @@ def compute_binding_loss(
     eps = torch.finfo(attention.dtype).eps
 
     if indices is None:
-        if matcher is None:
+        if matcher is None or not any(len(item["spans"]) for item in targets["span_labels"]):
             zero = attention.sum() * 0.0
             return {"loss_query_cgp_bind": zero, "loss_query_cgp_route": zero}
         out_no_aux = {k: v for k, v in outputs.items() if k != "aux_outputs"}

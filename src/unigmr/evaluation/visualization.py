@@ -102,48 +102,49 @@ def plot_fig1(
         facecolor="white",
         gridspec_kw={"wspace": 0.24, "left": 0.08, "right": 0.99, "top": 0.78, "bottom": 0.16},
     )
+    try:
+        x = np.arange(len(backbones))
+        w = 0.36
+        panels = [
+            (ax1, "(a) N-Acc (%)", base_nacc, uni_nacc, (0, 60), [0, 15, 30, 45, 60], 1.2),
+            (ax2, "(b) M.AP (%)", base_map, uni_map, (0, 26), [0, 6, 12, 18, 24], 0.55),
+        ]
+        for ax, title, bv, uv, ylim, yticks, pad in panels:
+            ax.bar(x - w / 2, bv, width=w, color=C_FIG1_BASE, edgecolor=C_EDGE, linewidth=0.65, zorder=3)
+            ax.bar(x + w / 2, uv, width=w, color=C_FIG1_OURS, edgecolor=C_EDGE, linewidth=0.65, zorder=3)
+            for xi, (bval, uval) in enumerate(zip(bv, uv)):
+                ax.text(xi - w / 2, bval + pad, f"{bval:.1f}", ha="center", va="bottom", fontsize=6.0, color=C_TEXT)
+                ax.text(
+                    xi + w / 2,
+                    uval + pad,
+                    f"{uval:.1f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=6.2,
+                    fontweight="bold",
+                    color=C_FIG1_OURS,
+                )
+            ax.set_title(title, fontsize=7.6, fontweight="bold", color=C_TEXT, pad=4.0)
+            ax.set_xticks(x)
+            ax.set_xticklabels(xlabels, fontsize=7.0, fontweight="bold", color=C_TEXT)
+            ax.set_ylim(*ylim)
+            ax.set_yticks(yticks)
+            ax.yaxis.grid(True, color="#D9DEE5", linestyle="--", linewidth=0.5, zorder=0)
+            ax.set_axisbelow(True)
 
-    x = np.arange(len(backbones))
-    w = 0.36
-    panels = [
-        (ax1, "(a) N-Acc (%)", base_nacc, uni_nacc, (0, 60), [0, 15, 30, 45, 60], 1.2),
-        (ax2, "(b) M.AP (%)", base_map, uni_map, (0, 26), [0, 6, 12, 18, 24], 0.55),
-    ]
-    for ax, title, bv, uv, ylim, yticks, pad in panels:
-        ax.bar(x - w / 2, bv, width=w, color=C_FIG1_BASE, edgecolor=C_EDGE, linewidth=0.65, zorder=3)
-        ax.bar(x + w / 2, uv, width=w, color=C_FIG1_OURS, edgecolor=C_EDGE, linewidth=0.65, zorder=3)
-        for xi, (bval, uval) in enumerate(zip(bv, uv)):
-            ax.text(xi - w / 2, bval + pad, f"{bval:.1f}", ha="center", va="bottom", fontsize=6.0, color=C_TEXT)
-            ax.text(
-                xi + w / 2,
-                uval + pad,
-                f"{uval:.1f}",
-                ha="center",
-                va="bottom",
-                fontsize=6.2,
-                fontweight="bold",
-                color=C_FIG1_OURS,
-            )
-        ax.set_title(title, fontsize=7.6, fontweight="bold", color=C_TEXT, pad=4.0)
-        ax.set_xticks(x)
-        ax.set_xticklabels(xlabels, fontsize=7.0, fontweight="bold", color=C_TEXT)
-        ax.set_ylim(*ylim)
-        ax.set_yticks(yticks)
-        ax.yaxis.grid(True, color="#D9DEE5", linestyle="--", linewidth=0.5, zorder=0)
-        ax.set_axisbelow(True)
+        handles = [
+            Patch(facecolor=C_FIG1_BASE, edgecolor=C_EDGE, linewidth=0.65, label="GMR Baseline"),
+            Patch(facecolor=C_FIG1_OURS, edgecolor=C_EDGE, linewidth=0.65, label="UniGMR"),
+        ]
+        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.99), ncol=2, frameon=False, fontsize=7.0)
 
-    handles = [
-        Patch(facecolor=C_FIG1_BASE, edgecolor=C_EDGE, linewidth=0.65, label="GMR Baseline"),
-        Patch(facecolor=C_FIG1_OURS, edgecolor=C_EDGE, linewidth=0.65, label="UniGMR"),
-    ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.99), ncol=2, frameon=False, fontsize=7.0)
-
-    pdf_path = out_dir / "fig1_nacc_map.pdf"
-    png_path = out_dir / "fig1_nacc_map.png"
-    fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.03)
-    fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.03)
-    plt.close(fig)
-    return {"pdf": pdf_path, "png": png_path}
+        pdf_path = out_dir / "fig1_nacc_map.pdf"
+        png_path = out_dir / "fig1_nacc_map.png"
+        fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.03)
+        fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.03)
+        return {"pdf": pdf_path, "png": png_path}
+    finally:
+        plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
@@ -289,9 +290,11 @@ def plot_fig3(
 
     pdf_path = out_dir / "fig3_diagnostics_combined.pdf"
     png_path = out_dir / "fig3_diagnostics_combined.png"
-    fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.02)
-    plt.close(fig)
+    try:
+        fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.02)
+        fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.02)
+    finally:
+        plt.close(fig)
     return {"pdf": pdf_path, "png": png_path}
 
 
@@ -366,6 +369,8 @@ def _extract_single_bam_model_attention(
                 }
     finally:
         handle.remove()
+        if hasattr(model, "close"):
+            model.close()
         del model
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -564,10 +569,12 @@ def plot_fig_s1(
     png_path = out_dir / "fig_s1_slot_attention.png"
     pdf_path = out_dir / "fig_s1_slot_attention.pdf"
     json_path = out_dir / "fig_s1_slot_attention.json"
-    fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.06)
-    fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.06)
-    dump_json(json_path, attn_data)
-    plt.close(fig)
+    try:
+        fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.06)
+        fig.savefig(pdf_path, dpi=300, bbox_inches="tight", pad_inches=0.06)
+        dump_json(json_path, attn_data)
+    finally:
+        plt.close(fig)
     return {"png": png_path, "pdf": pdf_path, "json": json_path}
 
 
@@ -620,6 +627,8 @@ def _main() -> None:
         attn_data = extract_bam_slot_attention(qid=args.qid, split=args.split, device=args.device)
         paths = plot_fig_s1(attn_data, output_dir=args.output)
         print(f"[viz] Saved Fig. S1 (qid={attn_data['qid']}) -> {paths['png']}", flush=True)
+    else:
+        parser.error("--worker-figs1 is required")
 
 
 if __name__ == "__main__":

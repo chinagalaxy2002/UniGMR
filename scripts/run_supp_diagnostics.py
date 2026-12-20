@@ -39,10 +39,20 @@ from unigmr.paths import (
 )
 
 
-def _pred_dir(out_root: Path, main_preds: Path | None, task: str, bb: str) -> Path:
+def _has_files(pred_dir: Path, required: tuple[str, ...]) -> bool:
+    return all((pred_dir / fname).is_file() and (pred_dir / fname).stat().st_size > 0 for fname in required)
+
+
+def _pred_dir(
+    out_root: Path,
+    main_preds: Path | None,
+    task: str,
+    bb: str,
+    required: tuple[str, ...] = ("test_standard_native.jsonl", "test_full_native.jsonl"),
+) -> Path:
     if main_preds is not None:
         cand = main_preds / "preds" / task / bb
-        if (cand / "test_standard_native.jsonl").is_file():
+        if _has_files(cand, required):
             return cand
     return out_root / "preds" / task / bb
 
@@ -55,11 +65,12 @@ def run_part_s3a(
     skip_existing: bool,
     verify: bool,
 ) -> dict:
+    req_s3a = ("test_standard_native.jsonl", "test_full_native.jsonl")
     tasks: list[tuple[str, str]] = [("sa_qd", bb) for bb in BACKBONES]
     for bb in BACKBONES:
-        if not (main_preds and (main_preds / "preds" / "base_pair" / bb / "test_standard_native.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "base_pair" / bb, req_s3a)):
             tasks.append(("base_pair", bb))
-        if not (main_preds and (main_preds / "preds" / "dmma_pair" / bb / "test_standard_native.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "dmma_pair" / bb, req_s3a)):
             tasks.append(("dmma_pair", bb))
 
     print(f"[table_s3a] Running {len(tasks)} process-isolated GPU jobs on {devices}...", flush=True)
@@ -261,11 +272,19 @@ def run_part_s4(
     skip_existing: bool,
     verify: bool,
 ) -> dict:
+    req_s4 = (
+        "val_local.jsonl",
+        "val_geq.jsonl",
+        "test_standard_local.jsonl",
+        "test_standard_geq.jsonl",
+        "test_full_local.jsonl",
+        "test_full_geq.jsonl",
+    )
     tasks: list[tuple[str, str]] = [("joint_ft", bb) for bb in BACKBONES]
     for bb in BACKBONES:
-        if not (main_preds and (main_preds / "preds" / "base_pair" / bb / "val_local.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "base_pair" / bb, req_s4)):
             tasks.append(("base_pair", bb))
-        if not (main_preds and (main_preds / "preds" / "dmma_pair" / bb / "val_local.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "dmma_pair" / bb, req_s4)):
             tasks.append(("dmma_pair", bb))
 
     print(f"[table_s4] Running {len(tasks)} process-isolated GPU jobs on {devices}...", flush=True)
@@ -282,9 +301,9 @@ def run_part_s4(
     per_bb: dict[tuple[str, str, str], dict[str, float]] = {}
 
     for bb in BACKBONES:
-        bdir = _pred_dir(out_root, main_preds, "base_pair", bb)
-        ddir = _pred_dir(out_root, main_preds, "dmma_pair", bb)
-        jdir = _pred_dir(out_root, main_preds, "joint_ft", bb)
+        bdir = _pred_dir(out_root, main_preds, "base_pair", bb, required=req_s4)
+        ddir = _pred_dir(out_root, main_preds, "dmma_pair", bb, required=req_s4)
+        jdir = _pred_dir(out_root, main_preds, "joint_ft", bb, required=req_s4)
 
         _, vb_l, vy = aligned_predictions(read_jsonl(bdir / "val_local.jsonl"), truth["val"])
         _, vb_g, _ = aligned_predictions(read_jsonl(bdir / "val_geq.jsonl"), truth["val"])

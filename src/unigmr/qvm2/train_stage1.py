@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import signal
+import threading
 import time
 from pathlib import Path
 from typing import Any
 
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 
 from unigmr import checkpoint as ck
 from unigmr.backbones.registry import SPECS, build, forward, get_spec
@@ -23,7 +24,7 @@ from unigmr.evaluation.official.metrics import (
     compute_mAP,
 )
 from unigmr.io import dump_json, dump_jsonl, fingerprint, read_json, sha256
-from unigmr.paths import QVM2_BACKBONES
+from unigmr.paths import QVM2_BACKBONES, ensure_output_dir, qvm2_data_dir
 from unigmr.selection import Selector
 
 QVM2_METHODS: tuple[str, ...] = ("baseline", "dmma")
@@ -204,10 +205,61 @@ def evaluate_qvm2_gmr(predictions: list[dict[str, Any]], ground_truth: list[dict
     return res
 
 
+def resolve_qvm2_data_root(
+    exp_root: str | Path | None = None,
+    data_root: str | Path | None = None,
+) -> Path:
+    """Resolve QV-M^2-GMR data root via explicit override, workspace layout, or ``unigmr.paths``."""
+    if data_root is not None:
+        return Path(data_root).expanduser().resolve()
+    if exp_root is not None:
+        candidate = Path(exp_root).expanduser().resolve()
+        if (candidate / "annotations").is_dir() or (candidate / "data" / "annotations").is_dir():
+            return candidate
+    return qvm2_data_dir().expanduser().resolve()
+
+
+def verify_qvm2_split_features(
+    dataset: QVM2GMRDataset,
+    split_name: str,
+    data_root: Path,
+) -> None:
+    """Validate that required QV-M^2-GMR visual and text feature arrays exist before training."""
+    missing: list[Path] = []
+    checked_vids: set[str] = set()
+    for row in dataset.data:
+        vid = str(row["vid"])
+        if vid not in checked_vids:
+            checked_vids.add(vid)
+            for kind in dataset.spec.feature_order:
+                vpath = dataset.feature_root / kind / f"{vid}.npz"
+                if not vpath.is_file():
+                    missing.append(vpath)
+        tpath = dataset.feature_root / "clip_text" / f"qid{row['qid']}.npz"
+        if not tpath.is_file():
+            missing.append(tpath)
+        if len(missing) >= 5:
+            break
+    if not missing:
+        return
+    examples = ", ".join(str(p) for p in missing[:3])
+    if split_name == "train":
+        raise FileNotFoundError(
+            f"Missing QV-M^2-GMR training feature files under {dataset.feature_root} (data_root={data_root}; "
+            f"e.g., {examples}). Training QV-M^2-GMR from scratch requires the optional 5.7 GiB full QV-M^2 "
+            "training feature bank (the default evaluation bundle only includes val/test/5-tier features). "
+            "Download the full training feature bank, extract via `python -m unigmr.qvm2.features`, or pass --data-root."
+        )
+    raise FileNotFoundError(
+        f"Missing QV-M^2-GMR {split_name!r} feature files under {dataset.feature_root} (data_root={data_root}; "
+        f"e.g., {examples}). Run `bash scripts/setup_symlinks.sh <assets_root>`, set UNIGMR_ASSETS, or pass --data-root."
+    )
+
+
 def build_qvm2_config(
     backbone: str,
     method: str,
-    data_root: Path,
+    data_root: Path | None = None,
     *,
     max_epochs: int = 260,
     patience: int = 50,
@@ -221,7 +273,7 @@ def build_qvm2_config(
     config["_method"] = "dmma" if method == "dmma" else "baseline"
     config["description"] = f"qvm2_gmr {backbone} {method}"
 
-    root = Path(data_root).expanduser().resolve()
+    root = (Path(data_root) if data_root is not None else qvm2_data_dir()).expanduser().resolve()
     ann_dir = root / "annotations" if (root / "annotations").is_dir() else (root / "data/annotations")
     feat_root = root / "features" if (root / "features").is_dir() else (root / "data/features")
 
@@ -257,38 +309,68 @@ def build_qvm2_config(
 def train_stage1(
     backbone: str,
     method: str,
-    exp_root: str | Path,
+    exp_root: str | Path | None = None,
     *,
+    data_root: str | Path | None = None,
     device: str = "cuda:0",
     max_epochs: int = 260,
     patience: int = 50,
     resume: bool = False,
     archive_epochs: bool = False,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
     """Train and evaluate Stage-1 (Baseline or +DMMA) on QV-M^2-GMR with validation-only selection."""
-    root = Path(exp_root).expanduser().resolve()
+    root = ensure_output_dir(exp_root, "qvm2_gmr") if exp_root is None else Path(exp_root).expanduser().resolve()
+    resolved_data_root = resolve_qvm2_data_root(root, data_root)
     directory = root / "runs" / "stage1" / backbone / method
     with ck.run_lock(directory):
-        return _train_stage1_locked(backbone, method, root, directory, device, max_epochs, patience, resume, archive_epochs)
+        return _train_stage1_locked(
+            backbone,
+            method,
+            root,
+            resolved_data_root,
+            directory,
+            device,
+            max_epochs,
+            patience,
+            resume,
+            archive_epochs,
+            smoke_steps,
+        )
 
 
 def _train_stage1_locked(
     backbone: str,
     method: str,
     exp_root: Path,
+    data_root: Path,
     directory: Path,
     device: str,
     max_epochs: int,
     patience: int,
     resume: bool,
     archive_epochs: bool,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
-    config = build_qvm2_config(backbone, method, exp_root, max_epochs=max_epochs, patience=patience)
+    workers = 0 if smoke_steps > 0 else 2
+    config = build_qvm2_config(backbone, method, data_root, max_epochs=max_epochs, patience=patience, workers=workers)
+    for split_key in ("train", "val", "test_standard"):
+        split_path = Path(config["data"]["splits"][split_key])
+        if not split_path.is_file():
+            raise FileNotFoundError(
+                f"Missing QV-M^2-GMR annotation file for {split_key!r}: {split_path}. "
+                "Run `bash scripts/setup_symlinks.sh <assets_root>`, set UNIGMR_ASSETS, or pass --data-root."
+            )
+
     p = config["protocol"]
     spec = get_spec(backbone)
     training = QVM2GMRDataset(config, "train", spec)
     validation = QVM2GMRDataset(config, "val", spec)
     test_ds = QVM2GMRDataset(config, "test_standard", spec)
+
+    verify_qvm2_split_features(training, "train", data_root)
+    verify_qvm2_split_features(validation, "val", data_root)
+    verify_qvm2_split_features(test_ds, "test", data_root)
 
     train_vids = {r["vid"] for r in training.data}
     val_vids = {r["vid"] for r in validation.data}
@@ -298,16 +380,17 @@ def _train_stage1_locked(
 
     source = ck.source_identity()
     ann_dir = training.path.parent
+    audit_path = ann_dir / "SPLIT_AUDIT.json"
     split_hashes = {
         "train": sha256(training.path),
         "val": sha256(validation.path),
         "test": sha256(test_ds.path),
-        "audit": sha256(ann_dir / "SPLIT_AUDIT.json"),
+        "audit": sha256(audit_path) if audit_path.is_file() else None,
     }
     assets = fingerprint(split_hashes)
     identity = fingerprint(dict(config=config["identity"], source=source, assets=assets, dataset="qv_m2_gmr", method=method))
 
-    if (directory / "complete.json").is_file():
+    if smoke_steps <= 0 and (directory / "complete.json").is_file():
         complete = read_json(directory / "complete.json")
         if complete.get("identity") != identity:
             raise ValueError(f"Completed Stage-1 run does not match requested config: {directory}")
@@ -321,10 +404,10 @@ def _train_stage1_locked(
 
     last_path = directory / "last.pt"
     best_path = directory / "best.pt"
-    if not resume and (last_path.exists() or best_path.exists()):
+    if smoke_steps <= 0 and not resume and (last_path.exists() or best_path.exists()):
         raise ValueError(f"Stage-1 checkpoint already exists; pass resume=True: {directory}")
     archive_dir = exp_root / "checkpoint_backups" / "stage1" / backbone / method
-    if archive_epochs:
+    if archive_epochs and smoke_steps <= 0:
         archive_dir.mkdir(parents=True, exist_ok=True)
 
     ck.seed_all(p["seed"])
@@ -332,6 +415,7 @@ def _train_stage1_locked(
     model, criterion = build_qvm2_backbone(config, device)
     optimizer = torch.optim.AdamW([{"params": model.parameters(), "lr": p["learning_rate"]}], weight_decay=p["weight_decay"])
     generator = torch.Generator().manual_seed(p["seed"])
+    pin_mem = str(device).startswith("cuda")
     loader = DataLoader(
         training,
         batch_size=p["batch_size"],
@@ -339,8 +423,48 @@ def _train_stage1_locked(
         generator=generator,
         collate_fn=collate,
         num_workers=p["workers"],
-        pin_memory=True,
+        pin_memory=pin_mem,
     )
+
+    if smoke_steps > 0:
+        model.train()
+        criterion.train()
+        optimizer.zero_grad(set_to_none=True)
+        total_loss = 0.0
+        steps_run = 0
+        for batch_index, (metas, inputs, targets) in enumerate(loader):
+            inputs, targets = move(inputs, device), move(targets, device)
+            outputs = forward(model, backbone, inputs, targets, metas, epoch=0)
+            native_out = outputs.get("native_output", outputs)
+            loss, _ = criterion(native_out, targets, 0)
+            for module in model.modules():
+                if hasattr(module, "update_top1_ema"):
+                    top1 = extract_top1_slots(native_out, targets)
+                    module.update_top1_ema(top1 % module.num_queries if top1 is not None else None, 0)
+            if not torch.isfinite(loss):
+                raise FloatingPointError(f"Non-finite smoke loss at batch {batch_index}")
+            loss.backward()
+            total_loss += float(loss.detach())
+            torch.nn.utils.clip_grad_norm_(model.parameters(), p["gradient_clip"], error_if_nonfinite=True)
+            optimizer.step()
+            optimizer.zero_grad(set_to_none=True)
+            steps_run += 1
+            if steps_run >= smoke_steps:
+                break
+        val_subset = Subset(validation, range(min(len(validation), int(p["eval_batch_size"]))))
+        val_preds = predict_continuous(model, val_subset, config, device)
+        smoke_result = {
+            "status": "smoke_passed",
+            "stage": "stage1",
+            "backbone": backbone,
+            "method": method,
+            "steps": steps_run,
+            "loss": round(total_loss / max(1, steps_run), 4),
+            "val_samples": len(val_preds),
+        }
+        print(json.dumps(smoke_result), flush=True)
+        return smoke_result
+
     selector = Selector("Val mAP", patience=patience, mode="max")
     epoch = 0
     history: list[dict[str, Any]] = []
@@ -379,154 +503,175 @@ def _train_stage1_locked(
         dump_json(directory / "config.json", config)
 
     stop_requested: list[int] = []
-    signal.signal(signal.SIGTERM, lambda s, f: stop_requested.append(s))
-    signal.signal(signal.SIGINT, lambda s, f: stop_requested.append(s))
+    previous_handlers: dict[int, Any] = {}
+    if threading.current_thread() is threading.main_thread():
+        def _request_stop(signum, _frame):
+            stop_requested.append(signum)
+
+        previous_handlers = {
+            sig: signal.signal(sig, _request_stop)
+            for sig in (signal.SIGTERM, signal.SIGINT)
+        }
 
     t_start = time.monotonic()
-    while epoch < max_epochs and selector.stale < selector.patience:
-        t_ep = time.monotonic()
-        model.train()
-        optimizer.zero_grad(set_to_none=True)
-        total_loss = 0.0
-        batches = len(loader)
-        for batch_index, (metas, inputs, targets) in enumerate(loader):
-            if stop_requested:
-                print(json.dumps({"backbone": backbone, "method": method, "status": "interrupted", "epoch": epoch}), flush=True)
-                return {"status": "interrupted", "epoch": epoch}
-            inputs, targets = move(inputs, device), move(targets, device)
-            outputs = forward(model, backbone, inputs, targets, metas, epoch=epoch)
-            loss, _ = criterion(outputs.get("native_output", outputs), targets, epoch)
-            for module in model.modules():
-                if hasattr(module, "update_top1_ema"):
-                    top1 = extract_top1_slots(outputs.get("native_output", outputs), targets)
-                    module.update_top1_ema(top1, epoch)
-            if not torch.isfinite(loss):
-                raise FloatingPointError(f"Non-finite loss at epoch {epoch} batch {batch_index}")
-            loss.backward()
-            total_loss += float(loss.detach())
-            torch.nn.utils.clip_grad_norm_(model.parameters(), p["gradient_clip"], error_if_nonfinite=True)
-            optimizer.step()
+    try:
+        while epoch < max_epochs and selector.stale < selector.patience:
+            t_ep = time.monotonic()
+            model.train()
+            criterion.train()
             optimizer.zero_grad(set_to_none=True)
+            total_loss = 0.0
+            batches = len(loader)
+            for batch_index, (metas, inputs, targets) in enumerate(loader):
+                if stop_requested:
+                    print(json.dumps({"backbone": backbone, "method": method, "status": "interrupted", "epoch": epoch}), flush=True)
+                    return {"status": "interrupted", "epoch": epoch}
+                inputs, targets = move(inputs, device), move(targets, device)
+                outputs = forward(model, backbone, inputs, targets, metas, epoch=epoch)
+                native_out = outputs.get("native_output", outputs)
+                loss, _ = criterion(native_out, targets, epoch)
+                for module in model.modules():
+                    if hasattr(module, "update_top1_ema"):
+                        top1 = extract_top1_slots(native_out, targets)
+                        module.update_top1_ema(top1 % module.num_queries if top1 is not None else None, epoch)
+                if not torch.isfinite(loss):
+                    raise FloatingPointError(f"Non-finite loss at epoch {epoch} batch {batch_index}")
+                loss.backward()
+                total_loss += float(loss.detach())
+                torch.nn.utils.clip_grad_norm_(model.parameters(), p["gradient_clip"], error_if_nonfinite=True)
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
 
-        epoch += 1
-        val_preds = predict_continuous(model, validation, config, device)
-        val_metrics = evaluate_qvm2_gmr(val_preds, validation.data)
-        val_map = float(val_metrics["brief"]["mAP"])
-        decision = selector.update(epoch, val_map)
-        improved = decision["improved"]
+            epoch += 1
+            val_preds = predict_continuous(model, validation, config, device)
+            val_metrics = evaluate_qvm2_gmr(val_preds, validation.data)
+            val_map = float(val_metrics["brief"]["mAP"])
+            decision = selector.update(epoch, val_map)
+            improved = decision["improved"]
 
-        history.append(
-            {
-                "epoch": epoch,
-                "loss": round(total_loss / batches, 4),
-                "val_mAP": val_map,
-                "val_multi_ap": val_metrics["brief"]["Multi.AP"],
-                "val_multimoment_recall_at3": val_metrics["brief"]["mR+@3"],
-                "val_pred_pct": val_metrics["brief"]["Pred%"],
-                "val_auroc": round(float(val_metrics["brief"]["AUROC"]), 2),
-                "improved": improved,
-                "stale": selector.stale,
-                "sec": round(time.monotonic() - t_ep, 1),
-            }
-        )
-        state = payload()
-        if archive_epochs:
-            ck.save(
-                archive_dir / f"epoch_{epoch:04d}.pt",
+            history.append(
                 {
-                    "identity": identity,
-                    "stage": "gmr",
                     "epoch": epoch,
-                    "config": config,
-                    "model": state["model"],
-                    "validation": val_metrics["brief"],
-                },
-            )
-        if improved:
-            ck.save(best_path, state)
-            dump_json(directory / "best_val_metrics.json", val_metrics)
-            dump_jsonl(directory / "best_val_predictions.jsonl", val_preds)
-        ck.save(last_path, state)
-        dump_jsonl(directory / "history.jsonl", history)
-
-        print(
-            json.dumps(
-                {
-                    "stage": "stage1",
-                    "backbone": backbone,
-                    "method": method,
-                    "device": device,
-                    "epoch": epoch,
-                    "val_mAP": val_map,
-                    "val_MultiAP": val_metrics["brief"]["Multi.AP"],
-                    "val_Pred%": val_metrics["brief"]["Pred%"],
-                    "val_AUROC": round(float(val_metrics["brief"]["AUROC"]), 2),
-                    "best": round(selector.best, 2),
-                    "stale": selector.stale,
                     "loss": round(total_loss / batches, 4),
-                    "ep_sec": round(time.monotonic() - t_ep, 1),
+                    "val_mAP": val_map,
+                    "val_multi_ap": val_metrics["brief"]["Multi.AP"],
+                    "val_multimoment_recall_at3": val_metrics["brief"]["mR+@3"],
+                    "val_pred_pct": val_metrics["brief"]["Pred%"],
+                    "val_auroc": round(float(val_metrics["brief"]["AUROC"]), 2),
+                    "improved": improved,
+                    "stale": selector.stale,
+                    "sec": round(time.monotonic() - t_ep, 1),
                 }
-            ),
-            flush=True,
-        )
-        if stop_requested:
-            return {"status": "interrupted", "epoch": epoch}
+            )
+            state = payload()
+            if archive_epochs:
+                ck.save(
+                    archive_dir / f"epoch_{epoch:04d}.pt",
+                    {
+                        "identity": identity,
+                        "stage": "gmr",
+                        "epoch": epoch,
+                        "config": config,
+                        "model": state["model"],
+                        "validation": val_metrics["brief"],
+                    },
+                )
+            if improved:
+                ck.save(best_path, state)
+                dump_json(directory / "best_val_metrics.json", val_metrics)
+                dump_jsonl(directory / "best_val_predictions.jsonl", val_preds)
+            ck.save(last_path, state)
+            dump_jsonl(directory / "history.jsonl", history)
 
-    best_state = ck.load(best_path, identity=identity, stage="gmr")
-    if best_state["epoch"] != selector.best_epoch:
-        raise ValueError("Selected epoch does not match best.pt")
-    model.load_state_dict(best_state["model"], strict=True)
-    val_preds_best = predict_continuous(model, validation, config, device)
-    dump_json(directory / "best_val_metrics.json", evaluate_qvm2_gmr(val_preds_best, validation.data))
-    dump_jsonl(directory / "best_val_predictions.jsonl", val_preds_best)
-    test_preds = predict_continuous(model, test_ds, config, device)
-    test_metrics = evaluate_qvm2_gmr(test_preds, test_ds.data)
-    dump_jsonl(directory / "test_predictions.jsonl", test_preds)
-    dump_json(directory / "test_metrics.json", test_metrics)
+            print(
+                json.dumps(
+                    {
+                        "stage": "stage1",
+                        "backbone": backbone,
+                        "method": method,
+                        "device": device,
+                        "epoch": epoch,
+                        "val_mAP": val_map,
+                        "val_MultiAP": val_metrics["brief"]["Multi.AP"],
+                        "val_Pred%": val_metrics["brief"]["Pred%"],
+                        "val_AUROC": round(float(val_metrics["brief"]["AUROC"]), 2),
+                        "best": round(selector.best, 2),
+                        "stale": selector.stale,
+                        "loss": round(total_loss / batches, 4),
+                        "ep_sec": round(time.monotonic() - t_ep, 1),
+                    }
+                ),
+                flush=True,
+            )
+            if stop_requested:
+                return {"status": "interrupted", "epoch": epoch}
 
-    completed = {
-        "status": "complete",
-        "stage": "stage1",
-        "backbone": backbone,
-        "method": method,
-        "dataset": "QV-M2-GMR",
-        "identity": identity,
-        "split_sha256": split_hashes,
-        "completed_epoch": epoch,
-        "best_epoch": selector.best_epoch,
-        "best_val_mAP": round(selector.best, 2),
-        "test_brief": test_metrics["brief"],
-        "total_sec": round(time.monotonic() - t_start, 1),
-        "best_sha256": sha256(best_path),
-        "test_used_for_selection": False,
-    }
-    dump_json(directory / "complete.json", completed)
-    print(json.dumps({"FINAL": completed}, ensure_ascii=False), flush=True)
-    return completed
+        best_state = ck.load(best_path, identity=identity, stage="gmr")
+        if best_state["epoch"] != selector.best_epoch:
+            raise ValueError("Selected epoch does not match best.pt")
+        model.load_state_dict(best_state["model"], strict=True)
+        val_preds_best = predict_continuous(model, validation, config, device)
+        dump_json(directory / "best_val_metrics.json", evaluate_qvm2_gmr(val_preds_best, validation.data))
+        dump_jsonl(directory / "best_val_predictions.jsonl", val_preds_best)
+        test_preds = predict_continuous(model, test_ds, config, device)
+        test_metrics = evaluate_qvm2_gmr(test_preds, test_ds.data)
+        dump_jsonl(directory / "test_predictions.jsonl", test_preds)
+        dump_json(directory / "test_metrics.json", test_metrics)
+
+        completed = {
+            "status": "complete",
+            "stage": "stage1",
+            "backbone": backbone,
+            "method": method,
+            "dataset": "QV-M2-GMR",
+            "identity": identity,
+            "split_sha256": split_hashes,
+            "completed_epoch": epoch,
+            "best_epoch": selector.best_epoch,
+            "best_val_mAP": round(selector.best, 2),
+            "test_brief": test_metrics["brief"],
+            "total_sec": round(time.monotonic() - t_start, 1),
+            "best_sha256": sha256(best_path),
+            "test_used_for_selection": False,
+        }
+        dump_json(directory / "complete.json", completed)
+        print(json.dumps({"FINAL": completed}, ensure_ascii=False), flush=True)
+        return completed
+    finally:
+        for sig, handler in previous_handlers.items():
+            signal.signal(sig, handler)
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backbone", required=True, choices=sorted(SPECS))
     parser.add_argument("--method", required=True, choices=QVM2_METHODS)
-    parser.add_argument("--exp-root", type=Path, required=True)
+    parser.add_argument("--exp-root", type=Path, default=None, help="Output workspace root (default: runs/qvm2_gmr)")
+    parser.add_argument("--data-root", type=Path, default=None, help="QV-M^2 data root (default: data/qvm2_gmr)")
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--max-epochs", type=int, default=260)
     parser.add_argument("--patience", type=int, default=50)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--archive-epochs", action="store_true")
+    parser.add_argument("--smoke", action="store_true", help="Run a fast 2-batch smoke check")
+    parser.add_argument("--smoke-steps", type=int, default=0, help="Run N training batches as a fast smoke check")
     args = parser.parse_args(argv)
     if args.max_epochs < 1 or args.patience < 1:
         parser.error("--max-epochs and --patience must be positive")
+    if args.smoke_steps < 0:
+        parser.error("--smoke-steps must be non-negative")
+    smoke_steps = args.smoke_steps if args.smoke_steps > 0 else (2 if args.smoke else 0)
     train_stage1(
         args.backbone,
         args.method,
         args.exp_root,
+        data_root=args.data_root,
         device=args.device,
         max_epochs=args.max_epochs,
         patience=args.patience,
         resume=args.resume,
         archive_epochs=args.archive_epochs,
+        smoke_steps=smoke_steps,
     )
 
 

@@ -34,6 +34,8 @@ def bounded_fit(features: np.ndarray, target: np.ndarray, c: float = FUSION_C) -
     y = np.asarray(target, dtype=np.float64).reshape(-1)
     if x_mat.ndim != 2 or x_mat.shape[1] != 2:
         raise ValueError(f"Expected 2-column logit features, got shape {x_mat.shape}")
+    if len(y) != x_mat.shape[0]:
+        raise ValueError(f"Feature row count ({x_mat.shape[0]}) does not match target length ({len(y)})")
 
     def objective(parameters: np.ndarray) -> tuple[float, np.ndarray]:
         weights, intercept = parameters[:2], parameters[2]
@@ -92,7 +94,10 @@ def apply_fusion(
 ) -> np.ndarray:
     """Apply fitted non-negative local-global fusion weights to probabilities."""
     if isinstance(params, Mapping):
-        w_dmma = float(params.get("w_dmma", params.get("w_local")))
+        raw_dmma = params.get("w_dmma", params.get("w_local"))
+        if raw_dmma is None:
+            raise KeyError("Fusion params mapping must contain 'w_dmma' (or legacy 'w_local')")
+        w_dmma = float(raw_dmma)
         w_geq = float(params["w_geq"])
         intercept = float(params["intercept"])
     else:

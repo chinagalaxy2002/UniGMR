@@ -49,18 +49,33 @@ TABLE2B_META: dict[str, tuple[str, str, str, str]] = {
 }
 
 
-def _find_pred_dir(out_root: Path, main_preds: Path | None, task: str, bb: str) -> Path:
+def _has_files(pred_dir: Path, required: tuple[str, ...]) -> bool:
+    return all((pred_dir / fname).is_file() and (pred_dir / fname).stat().st_size > 0 for fname in required)
+
+
+def _find_pred_dir(
+    out_root: Path,
+    main_preds: Path | None,
+    task: str,
+    bb: str,
+    required: tuple[str, ...] = (
+        "test_standard_local.jsonl",
+        "test_standard_native.jsonl",
+        "test_full_local.jsonl",
+        "test_full_native.jsonl",
+    ),
+) -> Path:
     if task == "baseline":
         for root in (main_preds, out_root):
             if root is not None:
                 for cand in (root / "preds" / "base_pair" / bb, root / "preds" / "baseline" / bb):
-                    if (cand / "test_standard_local.jsonl").is_file():
+                    if _has_files(cand, required):
                         return cand
     elif task in ("full_dmma", "abc-ABC") and bb != "sim_detr":
         for root in (main_preds, out_root):
             if root is not None:
                 for cand in (root / "preds" / "dmma_pair" / bb, root / "preds" / "dmma" / bb, root / "preds" / "abc-ABC" / bb):
-                    if (cand / "test_standard_local.jsonl").is_file():
+                    if _has_files(cand, required):
                         return cand
     return out_root / "preds" / task / bb
 
@@ -73,12 +88,18 @@ def run_part_2a(
     skip_existing: bool,
     verify: bool,
 ) -> dict:
+    req_2a = (
+        "test_standard_local.jsonl",
+        "test_standard_native.jsonl",
+        "test_full_local.jsonl",
+        "test_full_native.jsonl",
+    )
     tasks: list[tuple[str, str]] = []
     for _, _, _, _, task_key in TABLE2A_ROWS:
         for bb in BACKBONES:
-            if task_key == "baseline" and main_preds and (main_preds / "preds" / "base_pair" / bb / "test_standard_local.jsonl").is_file():
+            if task_key == "baseline" and main_preds and _has_files(main_preds / "preds" / "base_pair" / bb, req_2a):
                 continue
-            if task_key == "abc-ABC" and bb != "sim_detr" and main_preds and (main_preds / "preds" / "dmma_pair" / bb / "test_standard_local.jsonl").is_file():
+            if task_key == "abc-ABC" and bb != "sim_detr" and main_preds and _has_files(main_preds / "preds" / "dmma_pair" / bb, req_2a):
                 continue
             tasks.append((task_key, bb))
 
@@ -188,25 +209,27 @@ def run_part_2b(
     skip_existing: bool,
     verify: bool,
 ) -> dict:
+    req_2b = ("test_standard_native.jsonl", "test_full_native.jsonl")
     tasks: list[tuple[str, str]] = []
     for var in CAPACITY_LBIND_VARIANTS:
         for bb in CAPACITY_ABLATION_BACKBONES:
             tasks.append((var, bb))
     for bb in CAPACITY_ABLATION_BACKBONES:
-        if not (main_preds and (main_preds / "preds" / "base_pair" / bb / "test_standard_native.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "base_pair" / bb, req_2b)):
             tasks.append(("baseline", bb))
-        if not (main_preds and (main_preds / "preds" / "dmma_pair" / bb / "test_standard_native.jsonl").is_file()):
+        if not (main_preds and _has_files(main_preds / "preds" / "dmma_pair" / bb, req_2b)):
             tasks.append(("dmma", bb))
 
-    print(f"[table2b] Running {len(tasks)} process-isolated GPU jobs on {devices}...", flush=True)
-    run_isolated_inference(
-        tasks=tasks,
-        output_root=out_root,
-        devices=devices,
-        jobs_per_device=jobs_per_device,
-        skip_existing=skip_existing,
-        splits=("test_standard", "test_full"),
-    )
+    if tasks:
+        print(f"[table2b] Running {len(tasks)} process-isolated GPU jobs on {devices}...", flush=True)
+        run_isolated_inference(
+            tasks=tasks,
+            output_root=out_root,
+            devices=devices,
+            jobs_per_device=jobs_per_device,
+            skip_existing=skip_existing,
+            splits=("test_standard", "test_full"),
+        )
 
     std_lbl = read_jsonl(label_path("test_standard"))
     full_lbl = read_jsonl(label_path("test_full"))
@@ -216,7 +239,7 @@ def run_part_2b(
         disp, arch, use_lb, dparam = TABLE2B_META[var]
         s_m, s_mt, s_pr, f_m, f_mt, f_pr = [], [], [], [], [], []
         for bb in CAPACITY_ABLATION_BACKBONES:
-            pdir = _find_pred_dir(out_root, main_preds, var, bb)
+            pdir = _find_pred_dir(out_root, main_preds, var, bb, required=req_2b)
             ds = compute_3way_and_oracle(read_jsonl(pdir / "test_standard_native.jsonl"), std_lbl)
             df = compute_3way_and_oracle(read_jsonl(pdir / "test_full_native.jsonl"), full_lbl)
             s_m.append(ds["mAP"]); s_mt.append(ds["Multi.AP"]); s_pr.append(ds["SlotPrec%"])

@@ -52,6 +52,7 @@ def run_quick_parity(device: str = "cpu") -> None:
         "exp = m if m.startswith('abc-') else None; "
         "model, cfg = load_trained_model(bb, base_p, head_p, experiment=exp, device=sys.argv[4], is_joint_ft=(m=='joint_ft')); "
         "n = sum(p.numel() for p in model.parameters()); "
+        "model.close() if hasattr(model, 'close') else None; "
         "print(f'  [parity PASS] {bb:11s} {m:10s} (head={h}): {n:,} params')"
     )
     for bb, method, head in probes:

@@ -220,7 +220,8 @@ class DMMA(nn.Module):
         if top1_slots is None or top1_slots.numel() == 0:
             return
         with torch.no_grad():
-            counts = torch.bincount(top1_slots.detach().view(-1), minlength=self.num_queries).float()
+            slots = top1_slots.detach().reshape(-1).long() % self.num_queries
+            counts = torch.bincount(slots, minlength=self.num_queries).float()
             total = counts.sum()
             if total > 0:
                 dist = counts / total

@@ -83,8 +83,15 @@ class GEQFull(nn.Module):
         self.geq = GlobalEventQueryHead(len(layers))
         self.context: dict | None = None
         self.video_length: int = 0
+        self._closed: bool = False
         self.handles = [root.input_txt_proj.register_forward_hook(self.capture_text)]
         self.handles.extend(layer.register_forward_hook(self.capture_video) for layer in layers)
+
+    def __enter__(self) -> "GEQFull":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
 
     def capture_text(self, module, args, output) -> None:
         if self.context is not None and "text" not in self.context:
@@ -96,6 +103,8 @@ class GEQFull(nn.Module):
             self.context["video"].append(output.transpose(0, 1)[:, start : start + self.video_length])
 
     def forward(self, **inputs) -> dict:
+        if self._closed or not self.handles:
+            raise RuntimeError("Cannot run forward() on a closed GEQFull wrapper; forward hooks were removed.")
         if self.context is not None:
             raise RuntimeError("Reentrant GEQFull forward")
         self.video_length = int(inputs["src_vid_mask"].shape[1])
@@ -109,6 +118,9 @@ class GEQFull(nn.Module):
                 native = self.base(**inputs)
         finally:
             self.context = None
+
+        if "text" not in context:
+            raise RuntimeError("GEQFull failed to capture projected text features from encoder root.")
 
         depth = len(self.geq.video_reads)
         passes = self.spec.encoder_passes + int(
@@ -132,6 +144,15 @@ class GEQFull(nn.Module):
         }
 
     def close(self) -> None:
-        for handle in self.handles:
+        """Idempotently remove all registered forward hooks from ``self.base``."""
+        for handle in list(self.handles):
             handle.remove()
         self.handles.clear()
+        self._closed = True
+
+    def __del__(self) -> None:
+        try:
+            if hasattr(self, "handles") and self.handles:
+                self.close()
+        except Exception:
+            pass

@@ -254,115 +254,119 @@ def evaluate_probing_variant(
         device=device,
         split="val",
     )
-    if method == "sa_qd":
-        from ..training.ablations import patch_sa_only
-
-        patch_sa_only(model, backbone, freeze_sa=False)
-    ck.seed_all(int(config["protocol"]["seed"]))
-    model.eval()
-    spec = get_spec(backbone)
-    adapter = get_dmma_adapter(model)
-
     rows_out: list[dict[str, Any]] = []
-    for sp in splits:
-        configure_data(config, split=sp)
-        labels = read_jsonl(label_path(sp))
-        ds = SoccerDataset(config, sp, spec)
-        loader = DataLoader(ds, batch_size=int(config["protocol"]["eval_batch_size"]), shuffle=False, collate_fn=collate)
+    try:
+        if method == "sa_qd":
+            from ..training.ablations import patch_sa_only
 
-        nat_preds: list[dict[str, Any]] = []
-        top1_win_counts: Counter[int] = Counter()
-        num_pos_q = 0
-        num_slots: int | None = None
-        fg_mass_all: list[float] = []
-        fg_mass_top1: list[float] = []
-        fg_mass_active: list[float] = []
-        top3_pair_ious: list[float] = []
+            patch_sa_only(model, backbone, freeze_sa=False)
+        ck.seed_all(int(config["protocol"]["seed"]))
+        model.eval()
+        spec = get_spec(backbone)
+        adapter = get_dmma_adapter(model)
 
-        with torch.inference_mode():
-            for metas, inputs, targets in loader:
-                outputs = forward(model, backbone, move(inputs, device), metas=metas)
-                loc = outputs.get("native_output", outputs)
-                nat_preds.extend(native_export(loc, metas))
+        for sp in splits:
+            configure_data(config, split=sp)
+            labels = read_jsonl(label_path(sp))
+            ds = SoccerDataset(config, sp, spec)
+            loader = DataLoader(ds, batch_size=int(config["protocol"]["eval_batch_size"]), shuffle=False, collate_fn=collate)
 
-                scores_np, bounds_np = _slot_scores_and_bounds(loc, metas)
-                if num_slots is None:
-                    num_slots = int(scores_np.shape[1])
+            nat_preds: list[dict[str, Any]] = []
+            top1_win_counts: Counter[int] = Counter()
+            num_pos_q = 0
+            num_slots: int | None = None
+            fg_mass_all: list[float] = []
+            fg_mass_top1: list[float] = []
+            fg_mass_active: list[float] = []
+            top3_pair_ious: list[float] = []
 
-                probe_attn = None
-                if (
-                    adapter is not None
-                    and getattr(adapter, "last_output", None) is not None
-                    and getattr(adapter.last_output, "temporal_attention", None) is not None
-                ):
-                    probe_attn = adapter.last_output.temporal_attention.detach().cpu().numpy()
+            with torch.inference_mode():
+                for metas, inputs, targets in loader:
+                    outputs = forward(model, backbone, move(inputs, device), metas=metas)
+                    loc = outputs.get("native_output", outputs)
+                    nat_preds.extend(native_export(loc, metas))
 
-                saliency_np = targets["saliency_all_labels"].cpu().numpy()
-                vid_mask_np = inputs["src_vid_mask"].cpu().numpy()
+                    scores_np, bounds_np = _slot_scores_and_bounds(loc, metas)
+                    if num_slots is None:
+                        num_slots = int(scores_np.shape[1])
 
-                for bi, meta in enumerate(metas):
-                    gts = meta["relevant_windows"]
-                    if not gts:
-                        continue
-                    num_pos_q += 1
-                    sc = scores_np[bi]
-                    bd = bounds_np[bi]
-                    order = np.argsort(-sc, kind="stable")
-                    top1_win_counts[int(order[0])] += 1
+                    probe_attn = None
+                    if (
+                        adapter is not None
+                        and getattr(adapter, "last_output", None) is not None
+                        and getattr(adapter.last_output, "temporal_attention", None) is not None
+                    ):
+                        probe_attn = adapter.last_output.temporal_attention.detach().cpu().numpy()
 
-                    if len(gts) >= 2:
-                        top3_pair_ious.append(_pairwise_top3_iou(bd, order))
+                    saliency_np = targets["saliency_all_labels"].cpu().numpy()
+                    vid_mask_np = inputs["src_vid_mask"].cpu().numpy()
 
-                    if probe_attn is not None:
-                        t_len = int(vid_mask_np[bi].sum())
-                        attn_bk = probe_attn[bi, :, :t_len]
-                        sal_bt = saliency_np[bi, :t_len]
-                        if sal_bt.sum() > 0:
-                            fg_per_slot = (attn_bk * sal_bt[None, :]).sum(axis=1)
-                            fg_mass_all.append(float(fg_per_slot.mean()))
-                            fg_mass_top1.append(float(fg_per_slot[order[0]]))
-                            active_idx = np.where(sc > 0.1)[0]
-                            if len(active_idx) > 0:
-                                fg_mass_active.append(float(fg_per_slot[active_idx].mean()))
+                    for bi, meta in enumerate(metas):
+                        gts = meta["relevant_windows"]
+                        if not gts:
+                            continue
+                        num_pos_q += 1
+                        sc = scores_np[bi]
+                        bd = bounds_np[bi]
+                        order = np.argsort(-sc, kind="stable")
+                        top1_win_counts[int(order[0])] += 1
 
-        assert num_slots is not None
-        probs = np.array([top1_win_counts.get(k, 0) / max(1, num_pos_q) for k in range(num_slots)], dtype=float)
-        nz = probs[probs > 0]
-        entropy = float(-(nz * np.log(nz)).sum()) if len(nz) else 0.0
-        norm_entropy = entropy / math.log(num_slots) if num_slots > 1 else 0.0
-        sorted_p = np.sort(probs)[::-1]
+                        if len(gts) >= 2:
+                            top3_pair_ious.append(_pairwise_top3_iou(bd, order))
 
-        diag = compute_3way_and_oracle(nat_preds, labels, score_thresh=0.1)
-        story = analyze_multimoment_story(nat_preds, labels, score_thresh=0.1)
-        rows_out.append(
-            {
-                "backbone": backbone,
-                "method": method,
-                "variant": display_name,
-                "split": sp,
-                "num_slots": num_slots,
-                "mAP": diag["mAP"],
-                "M_AP": diag["Multi.AP"],
-                "SlotPrec": diag["SlotPrec%"],
-                "SameDup": diag["SameDup%"],
-                "BgMiss": diag["BgMiss%"],
-                "Act_Slots": diag["Act_Slots"],
-                "Oracle_NoDup": diag["Oracle_NoDup"],
-                "Oracle_NoBg": diag["Oracle_NoBg"],
-                "FG_Top1": round(100.0 * float(np.mean(fg_mass_top1)), 2) if fg_mass_top1 else None,
-                "FG_Act": round(100.0 * float(np.mean(fg_mass_active)), 2) if fg_mass_active else None,
-                "FG_All": round(100.0 * float(np.mean(fg_mass_all)), 2) if fg_mass_all else None,
-                "Top1_Slot_Dom": round(100.0 * float(sorted_p[0]), 2),
-                "Norm_Slot_Entropy": round(norm_entropy, 4),
-                "Eff_Winning_Slots": round(math.exp(entropy), 2),
-                "Top3_Pairwise_IoU": round(float(np.mean(top3_pair_ious)), 4) if top3_pair_ious else 0.0,
-                "Total_GTCov": story["Total_GTCov%"],
-            }
-        )
+                        if probe_attn is not None:
+                            t_len = int(vid_mask_np[bi].sum())
+                            attn_bk = probe_attn[bi, :, :t_len]
+                            sal_bt = saliency_np[bi, :t_len]
+                            if sal_bt.sum() > 0:
+                                fg_per_slot = (attn_bk * sal_bt[None, :]).sum(axis=1)
+                                fg_mass_all.append(float(fg_per_slot.mean()))
+                                fg_mass_top1.append(float(fg_per_slot[order[0]]))
+                                active_idx = np.where(sc > 0.1)[0]
+                                if len(active_idx) > 0:
+                                    fg_mass_active.append(float(fg_per_slot[active_idx].mean()))
 
-    del model
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+            if num_slots is None:
+                raise ValueError(f"Empty dataset for probing split={sp!r}, backbone={backbone!r}")
+            probs = np.array([top1_win_counts.get(k, 0) / max(1, num_pos_q) for k in range(num_slots)], dtype=float)
+            nz = probs[probs > 0]
+            entropy = float(-(nz * np.log(nz)).sum()) if len(nz) else 0.0
+            norm_entropy = entropy / math.log(num_slots) if num_slots > 1 else 0.0
+            sorted_p = np.sort(probs)[::-1]
+
+            diag = compute_3way_and_oracle(nat_preds, labels, score_thresh=0.1)
+            story = analyze_multimoment_story(nat_preds, labels, score_thresh=0.1)
+            rows_out.append(
+                {
+                    "backbone": backbone,
+                    "method": method,
+                    "variant": display_name,
+                    "split": sp,
+                    "num_slots": num_slots,
+                    "mAP": diag["mAP"],
+                    "M_AP": diag["Multi.AP"],
+                    "SlotPrec": diag["SlotPrec%"],
+                    "SameDup": diag["SameDup%"],
+                    "BgMiss": diag["BgMiss%"],
+                    "Act_Slots": diag["Act_Slots"],
+                    "Oracle_NoDup": diag["Oracle_NoDup"],
+                    "Oracle_NoBg": diag["Oracle_NoBg"],
+                    "FG_Top1": round(100.0 * float(np.mean(fg_mass_top1)), 2) if fg_mass_top1 else None,
+                    "FG_Act": round(100.0 * float(np.mean(fg_mass_active)), 2) if fg_mass_active else None,
+                    "FG_All": round(100.0 * float(np.mean(fg_mass_all)), 2) if fg_mass_all else None,
+                    "Top1_Slot_Dom": round(100.0 * float(sorted_p[0]), 2),
+                    "Norm_Slot_Entropy": round(norm_entropy, 4),
+                    "Eff_Winning_Slots": round(math.exp(entropy), 2),
+                    "Top3_Pairwise_IoU": round(float(np.mean(top3_pair_ious)), 4) if top3_pair_ious else 0.0,
+                    "Total_GTCov": story["Total_GTCov%"],
+                }
+            )
+    finally:
+        if hasattr(model, "close"):
+            model.close()
+        del model
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return rows_out
 
 

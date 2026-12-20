@@ -56,6 +56,10 @@ def prepare_qvm2_features(
 
     annotations = labels or [work_root / f"data/annotations/{split}.jsonl" for split in SPLITS]
     weight_path = Path(clip_weights).expanduser().resolve()
+    if not weight_path.is_file():
+        raise FileNotFoundError(
+            f"CLIP ViT-B/32 checkpoint not found: {weight_path}. Pass --clip-weights <path/to/ViT-B-32.pt>."
+        )
     if sha256_file(weight_path) != CLIP_SHA256:
         raise ValueError(f"Wrong CLIP ViT-B/32 checkpoint SHA-256: {weight_path}")
 
@@ -64,6 +68,8 @@ def prepare_qvm2_features(
     video_ids: set[str] = set()
     for path in annotations:
         resolved = Path(path).expanduser().resolve()
+        if not resolved.is_file():
+            raise FileNotFoundError(f"QV-M^2-GMR annotation file not found: {resolved}")
         label_digests[str(resolved)] = sha256_file(resolved)
         for row in read_jsonl(resolved):
             qid = safe_key(row["qid"])
@@ -151,7 +157,10 @@ def extract_qvm2_text_worker(
     import torch
 
     out_dir = Path(output).expanduser().resolve()
-    manifest = read_json(out_dir / MANIFEST_REL)
+    manifest_path = out_dir / MANIFEST_REL
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"QV-M^2 feature extraction manifest not found: {manifest_path}. Run `prepare` first.")
+    manifest = read_json(manifest_path)
     _verify_manifest_inputs(manifest)
     reusable = _reusable_queries(manifest["reuse_text"])
     if not 0 <= shard < shards:
@@ -204,6 +213,8 @@ def verify_qvm2_features(output: Path) -> dict:
     """Verify visual and text `.npz` feature shapes, dtypes, and finiteness for QV-M^2-GMR."""
     out_dir = Path(output).expanduser().resolve()
     manifest_path = out_dir / MANIFEST_REL
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"QV-M^2 feature extraction manifest not found: {manifest_path}. Run `prepare` first.")
     manifest = read_json(manifest_path)
     _verify_manifest_inputs(manifest)
 

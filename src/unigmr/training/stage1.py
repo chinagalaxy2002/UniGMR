@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import signal
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -60,13 +61,14 @@ def train(
     device: str = "cuda:0",
     baseline: str | Path | None = None,
     resume: bool = False,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
     """Run Stage-1 (`stage='gmr'`) or Joint-FT (`stage='gmr_geq'`) training with run lock."""
     directory = Path(output).resolve()
     if stage not in ("gmr", "gmr_geq"):
         raise ValueError(f"Unknown stage: {stage!r}; expected 'gmr' or 'gmr_geq'")
     with ck.run_lock(directory):
-        return _train(config, directory, stage, device, baseline, resume)
+        return _train(config, directory, stage, device, baseline, resume, smoke_steps=int(smoke_steps))
 
 
 def _train(
@@ -76,6 +78,7 @@ def _train(
     device: str,
     baseline: str | Path | None,
     resume: bool,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
     p = config["protocol"]
     spec = get_spec(config["backbone"])
@@ -92,7 +95,7 @@ def _train(
         dict(config=config["identity"], source=source, train_val_assets=assets, stage=stage)
     )
 
-    if (directory / "complete.json").exists():
+    if smoke_steps == 0 and (directory / "complete.json").exists():
         completed = json.loads((directory / "complete.json").read_text(encoding="utf-8"))
         if completed.get("status") == "complete" and (directory / "best.pt").exists():
             if completed.get("identity") != identity:
@@ -101,7 +104,7 @@ def _train(
                 print(f"Run in {directory} is already complete.", flush=True)
                 return completed
 
-    if (directory / "last.pt").exists() and not resume:
+    if smoke_steps == 0 and (directory / "last.pt").exists() and not resume:
         raise ValueError(
             f"Existing last.pt in {directory}: pass resume=True to continue, or use a fresh directory"
         )
@@ -109,9 +112,9 @@ def _train(
         raise FileNotFoundError(f"Resume requires existing last.pt in {directory}")
 
     ck.seed_all(int(p["seed"]))
-    model, criterion = build(config, device)
     baseline_sha = None
     native_epoch_offset = 0
+    s1_state_dict = None
 
     if stage == "gmr_geq":
         if baseline is None:
@@ -122,8 +125,16 @@ def _train(
         baseline_sha = sha256(baseline_path)
         initial = ck.load(baseline_path, allow_legacy=True)
         native_epoch_offset = int(initial.get("epoch", 0))
-        state_dict = ck.extract_state_dict(initial, preferred_keys=("model", "state_dict", "model_state_dict"))
-        model.load_state_dict(state_dict, strict=True)
+        s1_state_dict = ck.extract_state_dict(initial, preferred_keys=("model", "state_dict", "model_state_dict"))
+        if config["backbone"] == "amr":
+            config["architecture"]["stage"] = (
+                "distill" if any("new_query_embed" in k for k in s1_state_dict) else "pretrain"
+            )
+
+    model, criterion = build(config, device)
+    if stage == "gmr_geq":
+        assert s1_state_dict is not None
+        model.load_state_dict(s1_state_dict, strict=True)
         model = GEQFull(model, spec, freeze_base=False).to(device)
         groups = [
             {"params": model.base.parameters(), "lr": float(p.get("geq_lr_native", 1e-5))},
@@ -132,73 +143,77 @@ def _train(
     else:
         groups = [{"params": model.parameters(), "lr": float(p["learning_rate"])}]
 
-    optimizer = torch.optim.AdamW(groups, weight_decay=float(p["weight_decay"]))
-    generator = torch.Generator().manual_seed(int(p["seed"]))
-    loader = DataLoader(
-        training,
-        batch_size=int(p["batch_size"]),
-        shuffle=True,
-        generator=generator,
-        collate_fn=collate,
-        num_workers=int(p["workers"]),
-    )
-    maximum = int(p.get("geq_max_epochs", 200) if stage == "gmr_geq" else p["max_epochs"])
-
-    if stage == "gmr_geq":
-        patience = int(p.get("geq_patience", 20))
-        selector = Selector("Val Orc-gap (%)", patience=patience, mode="min")
-    else:
-        patience = int(p["patience"])
-        selector = Selector("Val mAP", patience=patience, mode="max")
-
-    epoch = 0
-    history: list[dict[str, Any]] = []
-
-    def payload() -> dict[str, Any]:
-        return dict(
-            identity=identity,
-            stage=stage,
-            config=config,
-            source=source,
-            train_val_assets=assets,
-            model=model.state_dict(),
-            optimizer=optimizer.state_dict(),
-            selector=selector.state_dict(),
-            epoch=epoch,
-            rng=ck.rng_state(generator),
-            history=history,
-            baseline_sha256=baseline_sha,
-            test_used_for_selection=False,
-        )
-
-    if resume:
-        saved = ck.load(directory / "last.pt", identity=identity, stage=stage)
-        model.load_state_dict(saved["model"], strict=True)
-        optimizer.load_state_dict(saved["optimizer"])
-        selector = Selector.from_state(saved["selector"])
-        epoch = int(saved["epoch"])
-        history = list(saved["history"])
-        ck.restore_rng(saved["rng"], generator)
-        dump_jsonl(directory / "history.jsonl", history)
-    else:
-        dump_json(directory / "config.json", config)
-        ck.save(directory / "last.pt", payload())
-
-    stop_requested: list[int] = []
-
-    def request_stop(signum, frame):
-        stop_requested.append(signum)
-
-    previous = {s: signal.signal(s, request_stop) for s in (signal.SIGTERM, signal.SIGINT)}
-
+    previous: dict[int, Any] = {}
     try:
+        optimizer = torch.optim.AdamW(groups, weight_decay=float(p["weight_decay"]))
+        generator = torch.Generator().manual_seed(int(p["seed"]))
+        loader = DataLoader(
+            training,
+            batch_size=int(p["batch_size"]),
+            shuffle=True,
+            generator=generator,
+            collate_fn=collate,
+            num_workers=0 if smoke_steps > 0 else int(p["workers"]),
+        )
+        maximum = int(p.get("geq_max_epochs", 200) if stage == "gmr_geq" else p["max_epochs"])
+
+        if stage == "gmr_geq":
+            patience = int(p.get("geq_patience", 20))
+            selector = Selector("Val Orc-gap (%)", patience=patience, mode="min")
+        else:
+            patience = int(p["patience"])
+            selector = Selector("Val mAP", patience=patience, mode="max")
+
+        epoch = 0
+        history: list[dict[str, Any]] = []
+
+        def payload() -> dict[str, Any]:
+            return dict(
+                identity=identity,
+                stage=stage,
+                config=config,
+                source=source,
+                train_val_assets=assets,
+                model=model.state_dict(),
+                optimizer=optimizer.state_dict(),
+                selector=selector.state_dict(),
+                epoch=epoch,
+                rng=ck.rng_state(generator),
+                history=history,
+                baseline_sha256=baseline_sha,
+                test_used_for_selection=False,
+            )
+
+        if resume:
+            saved = ck.load(directory / "last.pt", identity=identity, stage=stage)
+            model.load_state_dict(saved["model"], strict=True)
+            optimizer.load_state_dict(saved["optimizer"])
+            selector = Selector.from_state(saved["selector"])
+            epoch = int(saved["epoch"])
+            history = list(saved["history"])
+            ck.restore_rng(saved["rng"], generator)
+            dump_jsonl(directory / "history.jsonl", history)
+        else:
+            dump_json(directory / "config.json", config)
+            ck.save(directory / "last.pt", payload())
+
+        stop_requested: list[int] = []
+
+        def request_stop(signum, frame):
+            stop_requested.append(signum)
+
+        if threading.current_thread() is threading.main_thread():
+            previous = {s: signal.signal(s, request_stop) for s in (signal.SIGTERM, signal.SIGINT)}
+
         accum = int(p["accumulation"])
         grad_clip = float(p["gradient_clip"])
         while epoch < maximum and selector.stale < selector.patience:
             model.train()
+            criterion.train()
             optimizer.zero_grad(set_to_none=True)
             total_loss = 0.0
             batches = len(loader)
+            effective_batches = min(batches, smoke_steps) if smoke_steps > 0 else batches
             for batch_index, (metas, inputs, targets) in enumerate(loader):
                 if stop_requested:
                     return dict(
@@ -229,15 +244,17 @@ def _train(
                 if not torch.isfinite(loss):
                     raise FloatingPointError("Nonfinite training loss")
                 window_start = (batch_index // accum) * accum
-                window_size = min(accum, batches - window_start)
+                window_size = min(accum, effective_batches - window_start)
                 (loss / window_size).backward()
                 total_loss += float(loss.detach())
-                if (batch_index + 1) % accum == 0 or batch_index + 1 == batches:
+                if (batch_index + 1) % accum == 0 or batch_index + 1 == effective_batches:
                     torch.nn.utils.clip_grad_norm_(
                         model.parameters(), grad_clip, error_if_nonfinite=True
                     )
                     optimizer.step()
                     optimizer.zero_grad(set_to_none=True)
+                if smoke_steps > 0 and batch_index + 1 >= smoke_steps:
+                    break
 
             epoch += 1
             predictions = predict(model, validation, config, device)
@@ -259,7 +276,7 @@ def _train(
             history.append(
                 dict(
                     epoch=epoch,
-                    loss=total_loss / max(1, batches),
+                    loss=total_loss / max(1, effective_batches),
                     selection_score=value,
                     improved=improved,
                     stale=selector.stale,
@@ -282,7 +299,7 @@ def _train(
                 score=round(value, 2),
                 best=round(selector.best, 2),
                 stale=selector.stale,
-                loss=round(total_loss / max(1, batches), 4),
+                loss=round(total_loss / max(1, effective_batches), 4),
             )
             if "orc_gap" in metrics:
                 log_dict["orc_gap"] = metrics["orc_gap"]["gap_pct"]
@@ -295,6 +312,21 @@ def _train(
                     4,
                 )
             print(json.dumps(log_dict), flush=True)
+
+            if smoke_steps > 0:
+                return dict(
+                    status="smoke_complete",
+                    stage=stage,
+                    backbone=config["backbone"],
+                    identity=identity,
+                    completed_epoch=epoch,
+                    best_epoch=selector.best_epoch,
+                    best_score=selector.best,
+                    metric=selector.metric,
+                    smoke_steps=smoke_steps,
+                    best_sha256=sha256(directory / "best.pt"),
+                    test_used_for_selection=False,
+                )
 
             if stop_requested:
                 return dict(
@@ -324,6 +356,8 @@ def _train(
     finally:
         for signum, handler in previous.items():
             signal.signal(signum, handler)
+        if hasattr(model, "close"):
+            model.close()
 
 
 def train_stage1(
@@ -339,6 +373,7 @@ def train_stage1(
     workers: int | None = None,
     resume: bool = False,
     overrides: dict[str, Any] | None = None,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
     """High-level entrypoint composing hierarchical configs and running Stage-1 or Joint-FT."""
     torch.set_num_threads(2)
@@ -372,4 +407,12 @@ def train_stage1(
             if stage1_checkpoint is not None
             else resolve_checkpoint_path(backbone, "dmma", must_exist=True)
         )
-    return train(config, out_dir, stage=stage, device=device, baseline=base_ckpt, resume=resume)
+    return train(
+        config,
+        out_dir,
+        stage=stage,
+        device=device,
+        baseline=base_ckpt,
+        resume=resume,
+        smoke_steps=smoke_steps,
+    )

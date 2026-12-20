@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -66,10 +67,15 @@ def compute_gmiou_k_auc(
     k: int = 3,
 ) -> float:
     """Compute G-mIoU@k AUC (%) across decision thresholds [0.00, 0.01, ..., 1.00]."""
+    if not ground_truth:
+        raise ValueError("ground_truth must be non-empty")
     by_qid = {p["qid"]: p for p in predictions}
-    ordered = [by_qid[g["qid"]] for g in ground_truth if g["qid"] in by_qid]
+    missing = [g["qid"] for g in ground_truth if g["qid"] not in by_qid]
+    if missing:
+        raise ValueError(f"Missing predictions for {len(missing)} ground-truth qid(s), e.g. {missing[:5]}")
+    ordered = [by_qid[g["qid"]] for g in ground_truth]
     rejected, accepted, scores = [], [], []
-    for pred, gt in zip(ordered, ground_truth):
+    for pred, gt in zip(ordered, ground_truth, strict=True):
         score_val, _ = get_existence_score(pred)
         scores.append(float(score_val))
         rejected.append(_compute_set_iou_score([], gt["relevant_windows"]))
@@ -82,27 +88,45 @@ def compute_gmiou_k_auc(
     return round(_trapz(curve, thresholds) * 100.0, 2)
 
 
+VALID_SCORE_TYPES: tuple[str, ...] = ("max", "interval_max", "interval_mean")
+
+
 def _merge_shard_predictions(
     shard_files: Sequence[str | Path],
     ground_truth: Sequence[dict[str, Any]],
     score_type: str = "max",
 ) -> list[dict[str, Any]]:
+    if not shard_files:
+        raise ValueError("At least one MLLM prediction shard file is required")
+    if score_type not in VALID_SCORE_TYPES:
+        raise ValueError(f"Unsupported score_type {score_type!r}; expected one of {VALID_SCORE_TYPES}")
+
     raw_predictions: list[dict[str, Any]] = []
     seen_videos: set[str] = set()
     for shard_file in shard_files:
         path = Path(shard_file)
         if not path.is_file():
             raise FileNotFoundError(f"MLLM prediction shard not found: {path}")
-        for item in read_jsonl(path):
-            v_key = item["video_key"]
+        for line_idx, item in enumerate(read_jsonl(path), start=1):
+            if not isinstance(item, dict) or "video_key" not in item:
+                raise ValueError(f"Malformed MLLM shard entry at {path}:{line_idx} (missing 'video_key')")
+            v_key = str(item["video_key"])
             if v_key in seen_videos:
                 continue
             seen_videos.add(v_key)
             raw_predictions.append(item)
 
+    if not raw_predictions:
+        raise ValueError(f"No prediction records found across shard file(s): {[str(p) for p in shard_files]}")
+
     preds_by_qid: dict[Any, dict[str, Any]] = {}
     for v_entry in raw_predictions:
-        for q_pred in v_entry.get("predictions", []):
+        preds = v_entry.get("predictions", [])
+        if not isinstance(preds, list):
+            raise ValueError(f"Expected list for 'predictions' on video_key={v_entry['video_key']!r}")
+        for q_pred in preds:
+            if "qid" not in q_pred:
+                raise ValueError(f"Missing 'qid' in prediction entry for video_key={v_entry['video_key']!r}")
             qid = q_pred["qid"]
             interval = q_pred.get("interval")
             max_prob = q_pred.get("max_prob", 0.0)
@@ -110,29 +134,38 @@ def _merge_shard_predictions(
             interval_mean = q_pred.get("interval_mean", max_prob)
 
             if score_type == "interval_max":
-                prob = interval_max
+                prob = float(interval_max)
             elif score_type == "interval_mean":
-                prob = interval_mean
+                prob = float(interval_mean)
             else:
-                prob = max_prob
+                prob = float(max_prob)
+            if not math.isfinite(prob):
+                raise ValueError(f"Non-finite MLLM existence score for qid={qid}: {prob}")
 
             spans = q_pred.get("spans")
             if spans is not None and isinstance(spans, list) and len(spans) > 0:
                 pred_windows = [
-                    [float(s[0]), float(s[1]), float(prob)]
+                    [float(s[0]), float(s[1]), prob]
                     for s in spans
                     if len(s) >= 2 and float(s[1]) > float(s[0])
                 ]
-            elif interval and float(interval[1]) > float(interval[0]):
-                pred_windows = [[float(interval[0]), float(interval[1]), float(prob)]]
+            elif interval and len(interval) >= 2 and float(interval[1]) > float(interval[0]):
+                pred_windows = [[float(interval[0]), float(interval[1]), prob]]
             else:
                 pred_windows = []
 
             preds_by_qid[qid] = {
                 "qid": qid,
                 "pred_relevant_windows": pred_windows,
-                "pred_exist_score": float(prob),
+                "pred_exist_score": prob,
             }
+
+    matched_qids = sum(1 for gt in ground_truth if gt["qid"] in preds_by_qid)
+    if matched_qids == 0:
+        raise ValueError(
+            "Zero ground-truth qids matched the provided MLLM prediction shards. "
+            "Check that shard files correspond to the selected Soccer-GMR split."
+        )
 
     for gt in ground_truth:
         qid = gt["qid"]
@@ -156,7 +189,18 @@ def evaluate_shards(
     quiet: bool = False,
 ) -> dict[str, Any]:
     """Evaluate merged Video MLLM prediction shards using the official GMR evaluator."""
-    ground_truth = read_jsonl(ground_truth_path)
+    gt_path = Path(ground_truth_path)
+    if not gt_path.is_file():
+        raise FileNotFoundError(
+            f"Ground-truth label file not found: {gt_path}. "
+            "Run `bash scripts/setup_symlinks.sh <assets_root>` or set UNIGMR_ASSETS."
+        )
+    ground_truth = read_jsonl(gt_path)
+    if not ground_truth:
+        raise ValueError(f"Ground-truth label file is empty: {gt_path}")
+    gt_qids = [row["qid"] for row in ground_truth]
+    if len(gt_qids) != len(set(gt_qids)):
+        raise ValueError(f"Duplicate qids in ground-truth label file: {gt_path}")
     ordered_predictions = _merge_shard_predictions(shard_files, ground_truth, score_type=score_type)
 
     eval_result = evaluate(ordered_predictions, ground_truth)
@@ -346,8 +390,12 @@ def evaluate_archived_mllms(
             )
         (out_root / "table_s5_mllm.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
-    if verify and not verification["passed"]:
-        raise RuntimeError(f"Video MLLM Table S5 verification failed: {verification['mismatches']}")
+    if verify:
+        if verification["checked"] == 0:
+            verification["passed"] = False
+            verification["mismatches"].append({"error": "zero_cells_checked"})
+        if not verification["passed"]:
+            raise RuntimeError(f"Video MLLM Table S5 verification failed: {verification['mismatches']}")
     return result
 
 

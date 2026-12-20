@@ -24,10 +24,19 @@ fi
 
 ASSETS_ROOT="$(cd "${ASSETS_ROOT}" && pwd)"
 
+if [[ "${ASSETS_ROOT}" == "${REPO_ROOT}" ]]; then
+    echo "Assets root is already the repository root (${REPO_ROOT}); no symlinks needed."
+    exit 0
+fi
+
 link_if_exists() {
     local src="$1"
     local dst="$2"
     if [[ -e "${src}" ]]; then
+        if [[ -e "${dst}" && "${src}" -ef "${dst}" ]]; then
+            echo "Already linked/same path: ${dst} -> ${src}"
+            return
+        fi
         if [[ -d "${dst}" && ! -L "${dst}" ]]; then
             echo "Skipping non-symlink directory: ${dst}" >&2
             return
@@ -64,19 +73,16 @@ CHECKPOINT_GROUPS=(
 
 for group in "${CHECKPOINT_GROUPS[@]}"; do
     if [[ -d "${ASSETS_ROOT}/checkpoints/${group}" ]]; then
-        ln -sfn "${ASSETS_ROOT}/checkpoints/${group}" "${REPO_ROOT}/checkpoints/${group}"
-        echo "Linked ${REPO_ROOT}/checkpoints/${group} -> ${ASSETS_ROOT}/checkpoints/${group}"
+        link_if_exists "${ASSETS_ROOT}/checkpoints/${group}" "${REPO_ROOT}/checkpoints/${group}"
     fi
 done
 
 # Support layouts where AMR two-stage weights reside under runs/new_backbones/
 if [[ ! -e "${REPO_ROOT}/checkpoints/amr" && -d "${ASSETS_ROOT}/runs/new_backbones/amr" ]]; then
-    ln -sfn "${ASSETS_ROOT}/runs/new_backbones/amr" "${REPO_ROOT}/checkpoints/amr"
-    echo "Linked ${REPO_ROOT}/checkpoints/amr -> ${ASSETS_ROOT}/runs/new_backbones/amr"
+    link_if_exists "${ASSETS_ROOT}/runs/new_backbones/amr" "${REPO_ROOT}/checkpoints/amr"
 fi
 if [[ ! -e "${REPO_ROOT}/checkpoints/amr_stage2" && -d "${ASSETS_ROOT}/runs/new_backbones/amr_stage2" ]]; then
-    ln -sfn "${ASSETS_ROOT}/runs/new_backbones/amr_stage2" "${REPO_ROOT}/checkpoints/amr_stage2"
-    echo "Linked ${REPO_ROOT}/checkpoints/amr_stage2 -> ${ASSETS_ROOT}/runs/new_backbones/amr_stage2"
+    link_if_exists "${ASSETS_ROOT}/runs/new_backbones/amr_stage2" "${REPO_ROOT}/checkpoints/amr_stage2"
 fi
 
 echo "Symlink setup complete for ${REPO_ROOT}."

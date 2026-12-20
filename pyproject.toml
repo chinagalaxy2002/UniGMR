@@ -32,6 +32,7 @@ unigmr = "unigmr.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 exclude = ["*vendor*"]
+namespaces = true
 
 [tool.setuptools.package-data]
 "unigmr.backbones" = [

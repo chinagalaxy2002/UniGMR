@@ -3,6 +3,7 @@
 from .ablations import (
     CAPACITY_LBIND_VARIANTS,
     attach_native_lbind_hook,
+    detach_native_lbind_hook,
     patch_sa_only,
     patch_sa_qd,
     train_capacity_lbind,
@@ -28,6 +29,7 @@ __all__ = [
     "FrozenGEQ",
     "attach_native_lbind_hook",
     "build_batch_neg_mask",
+    "detach_native_lbind_hook",
     "extract_top1_slots",
     "mine_wrong_spans",
     "patch_sa_only",

@@ -101,7 +101,7 @@ class BMLoss(nn.Module):
         losses["loss_prob_guidance"] = ((self.native.prob_thd - fg) * (fg_count > 0) + bg * (bg_count > 0)).mean()
         losses["loss_exist"] = F.binary_cross_entropy_with_logits(logit, targets["exist_label"])
         if "loss_query_cgp_bind" not in losses and "query_cgp_temporal_attention" in outputs:
-            losses.update(compute_binding_loss(outputs, targets, matcher=self.native.matcher))
+            losses.update(compute_binding_loss(outputs, targets, indices=indices))
         total = sum(value * self.weight_dict[key] for key, value in losses.items() if key in self.weight_dict)
         if not torch.isfinite(total):
             raise FloatingPointError("Non-finite BM-DETR loss")

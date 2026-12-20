@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import signal
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -149,6 +151,7 @@ def train_stage2_geq(
     resume: bool = False,
     smoke: bool = False,
     config: dict[str, Any] | None = None,
+    smoke_steps: int = 0,
 ) -> dict[str, Any]:
     """Train Stage-2 Frozen GEQ over a frozen Stage-1 Baseline or +DMMA checkpoint.
 
@@ -219,192 +222,238 @@ def train_stage2_geq(
         base, _ = build(config, device)
         base.load_state_dict(s1_state, strict=True)
         model = FrozenGEQ(base, spec).to(device)
-        base_digest = state_digest(model.base)
+        previous_handlers: dict[int, Any] = {}
+        try:
+            base_digest = state_digest(model.base)
 
-        if smoke:
-            initial_geq = state_digest(model.geq)
-            loader = DataLoader(training, batch_size=batch_size, shuffle=False, collate_fn=collate, num_workers=0)
-            batch = next(iter(loader))
-            model.train()
-            optimizer = torch.optim.AdamW(model.geq.parameters(), lr=lr_head, weight_decay=wd)
-            loss = _geq_step(model, backbone, batch, optimizer, grad_clip, device, check_gradients=True)
-            if state_digest(model.base) != base_digest:
-                raise RuntimeError("Smoke failed: frozen Stage-1 weights changed")
-            if state_digest(model.geq) == initial_geq:
-                raise RuntimeError("Smoke failed: GEQ parameters did not update")
-            model.close()
-            result = {
-                "status": "smoke_passed",
-                "backbone": backbone,
-                "mode": mode,
-                "bce_loss": float(loss.item()),
-                "base_params": sum(par.numel() for par in model.base.parameters()),
-                "geq_params": sum(par.numel() for par in model.geq.parameters()),
-            }
-            print(json.dumps(result), flush=True)
-            return result
-
-        best_auroc_path = out_dir / "best_auroc.pt"
-        best_bce_path = out_dir / "best_bce.pt"
-        last_path = out_dir / "last.pt"
-        complete_path = out_dir / "complete.json"
-
-        hashes = {f"{base_key}_sha256": base_sha, f"{base_key}_state_sha256": base_digest}
-
-        if complete_path.exists() and best_auroc_path.exists():
-            completed = read_json(complete_path)
-            if completed.get("identity") == identity and sha256(best_auroc_path) == completed.get("best_sha256"):
-                print(f"[stage2-geq] Already complete in {out_dir}", flush=True)
-                model.close()
-                return completed
-
-        if last_path.exists() and not resume:
-            raise ValueError(f"Existing last.pt in {out_dir}; pass resume=True or use a fresh output dir")
-        if resume and not last_path.is_file():
-            raise FileNotFoundError(f"Resume requires last.pt in {out_dir}")
-
-        optimizer = torch.optim.AdamW(model.geq.parameters(), lr=lr_head, weight_decay=wd)
-        generator = torch.Generator().manual_seed(int(p["seed"]))
-        loader = DataLoader(
-            training,
-            batch_size=batch_size,
-            shuffle=True,
-            generator=generator,
-            collate_fn=collate,
-            num_workers=0,
-        )
-        selectors = {
-            "auroc": Selector("Val AUROC (%)", patience=pat, mode="max"),
-            "bce": Selector("Val BCE (logits)", patience=pat, mode="min"),
-        }
-        history: list[dict[str, Any]] = []
-        best_geq: dict[str, dict[str, torch.Tensor] | None] = {"auroc": None, "bce": None}
-
-        if resume:
-            prior = ck.load(last_path, identity=identity, stage=mode)
-            if prior.get(f"{base_key}_state_sha256") != base_digest:
-                raise ValueError("Frozen Stage-1 state digest mismatch on resume")
-            model.geq.load_state_dict(prior["geq"], strict=True)
-            optimizer.load_state_dict(prior["optimizer"])
-            selectors = {k: Selector.from_state(v) for k, v in prior["selectors"].items()}
-            history = list(prior["history"])
-            best_geq = prior["best_geq"]
-            ck.restore_rng(prior["rng"], generator)
-        else:
-            dump_json(
-                out_dir / "config.json",
-                {
+            if smoke:
+                initial_geq = state_digest(model.geq)
+                loader = DataLoader(training, batch_size=batch_size, shuffle=False, collate_fn=collate, num_workers=0)
+                batch = next(iter(loader))
+                model.train()
+                optimizer = torch.optim.AdamW(model.geq.parameters(), lr=lr_head, weight_decay=wd)
+                loss = _geq_step(model, backbone, batch, optimizer, grad_clip, device, check_gradients=True)
+                if state_digest(model.base) != base_digest:
+                    raise RuntimeError("Smoke failed: frozen Stage-1 weights changed")
+                if state_digest(model.geq) == initial_geq:
+                    raise RuntimeError("Smoke failed: GEQ parameters did not update")
+                result = {
+                    "status": "smoke_passed",
                     "backbone": backbone,
                     "mode": mode,
-                    "config": config,
-                    "stage1_checkpoint": str(ckpt_path),
-                    **hashes,
-                    "training_queries": len(training),
-                    "validation_queries": len(validation),
-                    "max_epochs": max_ep,
-                    "patience": pat,
-                    "lr_head": lr_head,
-                    "base_parameters": sum(par.numel() for par in model.base.parameters()),
-                    "trainable_geq_parameters": sum(par.numel() for par in model.geq.parameters()),
-                },
+                    "bce_loss": float(loss.item()),
+                    "base_params": sum(par.numel() for par in model.base.parameters()),
+                    "geq_params": sum(par.numel() for par in model.geq.parameters()),
+                }
+                print(json.dumps(result), flush=True)
+                return result
+
+            best_auroc_path = out_dir / "best_auroc.pt"
+            best_bce_path = out_dir / "best_bce.pt"
+            last_path = out_dir / "last.pt"
+            complete_path = out_dir / "complete.json"
+
+            hashes = {f"{base_key}_sha256": base_sha, f"{base_key}_state_sha256": base_digest}
+
+            if smoke_steps == 0 and complete_path.exists() and best_auroc_path.exists():
+                completed = read_json(complete_path)
+                if completed.get("identity") == identity and sha256(best_auroc_path) == completed.get("best_sha256"):
+                    print(f"[stage2-geq] Already complete in {out_dir}", flush=True)
+                    return completed
+
+            if smoke_steps == 0 and last_path.exists() and not resume:
+                raise ValueError(f"Existing last.pt in {out_dir}; pass resume=True or use a fresh output dir")
+            if resume and not last_path.is_file():
+                raise FileNotFoundError(f"Resume requires last.pt in {out_dir}")
+
+            optimizer = torch.optim.AdamW(model.geq.parameters(), lr=lr_head, weight_decay=wd)
+            generator = torch.Generator().manual_seed(int(p["seed"]))
+            loader = DataLoader(
+                training,
+                batch_size=batch_size,
+                shuffle=True,
+                generator=generator,
+                collate_fn=collate,
+                num_workers=0,
             )
-
-        print(
-            f"[stage2-geq] {backbone}/{base_key}: {len(training)} train / {len(validation)} val "
-            f"(frozen {base_sha[:12]})",
-            flush=True,
-        )
-
-        for epoch in range(len(history) + 1, max_ep + 1):
-            if all(sel.stale >= pat for sel in selectors.values()):
-                break
-            started = time.monotonic()
-            model.train()
-            if any(mod.training for mod in model.base.modules()):
-                raise RuntimeError("Frozen Stage-1 backbone entered training mode")
-            losses = []
-            for idx, batch in enumerate(loader):
-                loss = _geq_step(
-                    model, backbone, batch, optimizer, grad_clip, device, check_gradients=(idx == 0)
-                )
-                losses.append(loss)
-
-            if state_digest(model.base) != base_digest:
-                raise RuntimeError(f"Frozen Stage-1 parameters changed during epoch {epoch}")
-
-            _, val_metrics = validate_geq(model, validation, config, device)
-            row: dict[str, Any] = {
-                "epoch": epoch,
-                "loss": float(torch.stack(losses).mean()),
-                **val_metrics,
-                "seconds": round(time.monotonic() - started, 2),
+            selectors = {
+                "auroc": Selector("Val AUROC (%)", patience=pat, mode="max"),
+                "bce": Selector("Val BCE (logits)", patience=pat, mode="min"),
             }
-            cur_weights = {k: v.detach().cpu().clone() for k, v in model.geq.state_dict().items()}
-            for key, metric_key in (("auroc", "val_auroc_exact"), ("bce", "val_bce")):
-                decision = selectors[key].update(epoch, val_metrics[metric_key])
-                row[f"{key}_improved"] = decision["improved"]
-                row[f"{key}_stale"] = decision["stale"]
-                row[f"{key}_best_epoch"] = decision["best_epoch"]
-                if decision["improved"]:
-                    best_geq[key] = cur_weights
-                    target_path = best_auroc_path if key == "auroc" else best_bce_path
-                    ck.save(
-                        target_path,
-                        {
-                            "identity": identity,
-                            "stage": mode,
-                            "backbone": backbone,
-                            "epoch": epoch,
-                            "selection_metric": selectors[key].metric,
-                            "selection_value": selectors[key].best,
-                            "geq": cur_weights,
-                            "test_used_for_selection": False,
-                            **hashes,
-                        },
-                    )
-            history.append(row)
-            ck.save(
-                last_path,
-                {
+            history: list[dict[str, Any]] = []
+            best_geq: dict[str, dict[str, torch.Tensor] | None] = {"auroc": None, "bce": None}
+
+            def _last_payload(completed_ep: int) -> dict[str, Any]:
+                return {
                     "identity": identity,
                     "stage": mode,
                     "backbone": backbone,
-                    "epoch": epoch,
+                    "epoch": completed_ep,
                     "geq": model.geq.state_dict(),
                     "best_geq": best_geq,
                     "optimizer": optimizer.state_dict(),
                     "selectors": {k: s.state_dict() for k, s in selectors.items()},
                     "history": history,
                     "rng": ck.rng_state(generator),
+                    "test_used_for_selection": False,
                     **hashes,
-                },
+                }
+
+            if resume:
+                prior = ck.load(last_path, identity=identity, stage=mode)
+                if prior.get(f"{base_key}_state_sha256") != base_digest:
+                    raise ValueError("Frozen Stage-1 state digest mismatch on resume")
+                model.geq.load_state_dict(prior["geq"], strict=True)
+                optimizer.load_state_dict(prior["optimizer"])
+                selectors = {k: Selector.from_state(v) for k, v in prior["selectors"].items()}
+                history = list(prior["history"])
+                best_geq = prior["best_geq"]
+                ck.restore_rng(prior["rng"], generator)
+                dump_jsonl(out_dir / "history.jsonl", history)
+            else:
+                dump_json(
+                    out_dir / "config.json",
+                    {
+                        "backbone": backbone,
+                        "mode": mode,
+                        "config": config,
+                        "stage1_checkpoint": str(ckpt_path),
+                        **hashes,
+                        "training_queries": len(training),
+                        "validation_queries": len(validation),
+                        "max_epochs": max_ep,
+                        "patience": pat,
+                        "lr_head": lr_head,
+                        "base_parameters": sum(par.numel() for par in model.base.parameters()),
+                        "trainable_geq_parameters": sum(par.numel() for par in model.geq.parameters()),
+                    },
+                )
+                ck.save(last_path, _last_payload(0))
+
+            stop_requested: list[int] = []
+
+            def _request_stop(signum, frame):
+                stop_requested.append(signum)
+
+            if threading.current_thread() is threading.main_thread():
+                previous_handlers = {
+                    s: signal.signal(s, _request_stop) for s in (signal.SIGTERM, signal.SIGINT)
+                }
+
+            print(
+                f"[stage2-geq] {backbone}/{base_key}: {len(training)} train / {len(validation)} val "
+                f"(frozen {base_sha[:12]})",
+                flush=True,
             )
-            dump_jsonl(out_dir / "history.jsonl", history)
-            print(json.dumps(row), flush=True)
 
-        if selectors["auroc"].best_epoch < 1 or not best_auroc_path.is_file():
-            raise RuntimeError("No best_auroc.pt checkpoint was selected")
+            for epoch in range(len(history) + 1, max_ep + 1):
+                if all(sel.stale >= pat for sel in selectors.values()):
+                    break
+                started = time.monotonic()
+                model.train()
+                if any(mod.training for mod in model.base.modules()):
+                    raise RuntimeError("Frozen Stage-1 backbone entered training mode")
+                losses = []
+                for idx, batch in enumerate(loader):
+                    if stop_requested:
+                        return {
+                            "status": "interrupted",
+                            "resume_from": str(last_path),
+                            "completed_epoch": len(history),
+                        }
+                    loss = _geq_step(
+                        model, backbone, batch, optimizer, grad_clip, device, check_gradients=(idx == 0)
+                    )
+                    losses.append(loss)
+                    if smoke_steps > 0 and idx + 1 >= smoke_steps:
+                        break
 
-        model.close()
-        completed = {
-            "status": "complete",
-            "stage": mode,
-            "backbone": backbone,
-            "identity": identity,
-            "completed_epoch": len(history),
-            "best_epoch": selectors["auroc"].best_epoch,
-            "best_auroc": selectors["auroc"].best,
-            "best_bce_epoch": selectors["bce"].best_epoch,
-            "best_bce": selectors["bce"].best,
-            "best_sha256": sha256(best_auroc_path),
-            "best_bce_sha256": sha256(best_bce_path) if best_bce_path.is_file() else "",
-            "test_used_for_selection": False,
-            **hashes,
-        }
-        dump_json(complete_path, completed)
-        print(
-            f"[stage2-geq] DONE {backbone}/{base_key}: best AUROC={selectors['auroc'].best:.2f} "
-            f"(ep={selectors['auroc'].best_epoch}), completed={len(history)} epochs",
-            flush=True,
-        )
-        return completed
+                if state_digest(model.base) != base_digest:
+                    raise RuntimeError(f"Frozen Stage-1 parameters changed during epoch {epoch}")
+
+                _, val_metrics = validate_geq(model, validation, config, device)
+                row: dict[str, Any] = {
+                    "epoch": epoch,
+                    "loss": float(torch.stack(losses).mean()),
+                    **val_metrics,
+                    "seconds": round(time.monotonic() - started, 2),
+                }
+                cur_weights = {k: v.detach().cpu().clone() for k, v in model.geq.state_dict().items()}
+                for key, metric_key in (("auroc", "val_auroc_exact"), ("bce", "val_bce")):
+                    decision = selectors[key].update(epoch, val_metrics[metric_key])
+                    row[f"{key}_improved"] = decision["improved"]
+                    row[f"{key}_stale"] = decision["stale"]
+                    row[f"{key}_best_epoch"] = decision["best_epoch"]
+                    if decision["improved"]:
+                        best_geq[key] = cur_weights
+                        target_path = best_auroc_path if key == "auroc" else best_bce_path
+                        ck.save(
+                            target_path,
+                            {
+                                "identity": identity,
+                                "stage": mode,
+                                "backbone": backbone,
+                                "epoch": epoch,
+                                "selection_metric": selectors[key].metric,
+                                "selection_value": selectors[key].best,
+                                "geq": cur_weights,
+                                "test_used_for_selection": False,
+                                **hashes,
+                            },
+                        )
+                history.append(row)
+                ck.save(last_path, _last_payload(epoch))
+                dump_jsonl(out_dir / "history.jsonl", history)
+                print(json.dumps(row), flush=True)
+
+                if smoke_steps > 0:
+                    return {
+                        "status": "smoke_complete",
+                        "stage": mode,
+                        "backbone": backbone,
+                        "identity": identity,
+                        "completed_epoch": len(history),
+                        "best_epoch": selectors["auroc"].best_epoch,
+                        "best_auroc": selectors["auroc"].best,
+                        "smoke_steps": int(smoke_steps),
+                        "best_sha256": sha256(best_auroc_path),
+                        "test_used_for_selection": False,
+                        **hashes,
+                    }
+
+                if stop_requested:
+                    return {
+                        "status": "interrupted",
+                        "resume_from": str(last_path),
+                        "completed_epoch": len(history),
+                    }
+
+            if selectors["auroc"].best_epoch < 1 or not best_auroc_path.is_file():
+                raise RuntimeError("No best_auroc.pt checkpoint was selected")
+
+            completed = {
+                "status": "complete",
+                "stage": mode,
+                "backbone": backbone,
+                "identity": identity,
+                "completed_epoch": len(history),
+                "best_epoch": selectors["auroc"].best_epoch,
+                "best_auroc": selectors["auroc"].best,
+                "best_bce_epoch": selectors["bce"].best_epoch,
+                "best_bce": selectors["bce"].best,
+                "best_sha256": sha256(best_auroc_path),
+                "best_bce_sha256": sha256(best_bce_path) if best_bce_path.is_file() else "",
+                "test_used_for_selection": False,
+                **hashes,
+            }
+            dump_json(complete_path, completed)
+            print(
+                f"[stage2-geq] DONE {backbone}/{base_key}: best AUROC={selectors['auroc'].best:.2f} "
+                f"(ep={selectors['auroc'].best_epoch}), completed={len(history)} epochs",
+                flush=True,
+            )
+            return completed
+        finally:
+            for signum, handler in previous_handlers.items():
+                signal.signal(signum, handler)
+            model.close()

@@ -20,6 +20,8 @@ class Selector:
     def __post_init__(self) -> None:
         if self.mode not in ("min", "max"):
             raise ValueError(f"Unsupported mode: {self.mode!r}; expected 'min' or 'max'")
+        if self.patience < 1:
+            raise ValueError(f"patience must be >= 1, got {self.patience}")
         if self.best == float("inf") and self.mode == "max":
             self.best = float("-inf")
         elif self.best == float("-inf") and self.mode == "min":

@@ -11,6 +11,8 @@ Parts (`--part`):
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
+import math
 from pathlib import Path
 from statistics import mean
 import sys
@@ -53,11 +55,56 @@ STYLE_META: dict[str, tuple[str, str]] = {
 
 
 def _find_pred_dir(out_root: Path, main_preds: Path | None, task: str, bb: str, required_split: str) -> Path | None:
+    need_geq = task in ("dmma_pair", "base_pair")
     for root in (main_preds, out_root):
         if root is None:
             continue
         cand = root / "preds" / task / bb
-        if (cand / f"{required_split}_local.jsonl").is_file() and (cand / "val_local.jsonl").is_file():
+        req_files = [f"{required_split}_local.jsonl", "val_local.jsonl"]
+        if need_geq:
+            req_files.extend([f"{required_split}_geq.jsonl", "val_geq.jsonl"])
+        if all((cand / fname).is_file() and (cand / fname).stat().st_size > 0 for fname in req_files):
+            return cand
+    return None
+
+
+def _s7_required_files(task: str, split: str) -> tuple[str, ...]:
+    if split == "val":
+        return ("val_local.jsonl", "val_geq.jsonl") if task == "dmma_pair" else ("val_local.jsonl",)
+    if task == "dmma_pair":
+        return (f"{split}_local.jsonl", f"{split}_native.jsonl", f"{split}_geq.jsonl")
+    return (f"{split}_local.jsonl", f"{split}_native.jsonl")
+
+
+def _has_valid_split_cache(pred_dir: Path, task: str, split: str, expected_count: int) -> bool:
+    for fname in _s7_required_files(task, split):
+        fpath = pred_dir / fname
+        if not fpath.is_file() or fpath.stat().st_size == 0:
+            return False
+        try:
+            if len(read_jsonl(fpath)) != expected_count:
+                return False
+        except Exception:
+            return False
+    return True
+
+
+def _resolve_s7_split_dir(
+    out_root: Path,
+    main_preds: Path | None,
+    task: str,
+    bb: str,
+    split: str,
+    expected_count: int,
+    *,
+    allow_out_root: bool = True,
+) -> Path | None:
+    roots = (main_preds, out_root) if allow_out_root else (main_preds,)
+    for root in roots:
+        if root is None:
+            continue
+        cand = root / "preds" / task / bb
+        if _has_valid_split_cache(cand, task, split, expected_count):
             return cand
     return None
 
@@ -156,15 +203,65 @@ def run_part_s5(
     return {"rows": rows, "verification": verification}
 
 
-def run_part_s6(out_root: Path, device: str, queries: int, warmup: int) -> dict:
+def run_part_s6(out_root: Path, device: str, queries: int, warmup: int, verify: bool = False) -> dict:
     print(f"[table_s6] Profiling 3-stage latency & parameters on {device}...", flush=True)
-    return profile_latency_table(
+    res = profile_latency_table(
         backbones=LATENCY_BACKBONES,
         device=device,
         output_dir=out_root / "latency",
         n_queries=queries,
         warmup=warmup,
     )
+    verification: dict = {"checked": 0, "passed": True, "max_param_diff": 0.0, "mismatches": []}
+    if verify:
+        ref = {r["backbone"]: r for r in read_csv(RESULTS_DIR / "table_s6_latency.csv")}
+        got_by_bb = {r["backbone"]: r for r in res["summary"]}
+        for bb in LATENCY_BACKBONES:
+            if bb not in got_by_bb:
+                verification["passed"] = False
+                verification["mismatches"].append({"backbone": bb, "error": "missing_in_output"})
+                continue
+            if bb not in ref:
+                verification["passed"] = False
+                verification["mismatches"].append({"backbone": bb, "error": "missing_in_ref"})
+                continue
+            row = got_by_bb[bb]
+            ref_row = ref[bb]
+            for col in ("base_params_M", "dmma_delta_params_M", "geq_delta_params_M"):
+                got_v = float(row[col])
+                ref_v = float(ref_row[col])
+                diff = round(abs(got_v - ref_v), 4)
+                verification["checked"] += 1
+                verification["max_param_diff"] = max(verification["max_param_diff"], diff)
+                if not math.isfinite(got_v) or diff > 0.005:
+                    verification["passed"] = False
+                    verification["mismatches"].append(
+                        {"backbone": bb, "col": col, "got": row[col], "ref": ref_row[col], "diff": diff}
+                    )
+            base_ms = float(row["base_ms"])
+            dmma_ms = float(row["dmma_ms"])
+            unigmr_ms = float(row["unigmr_ms"])
+            for col, val in (("base_ms", base_ms), ("dmma_ms", dmma_ms), ("unigmr_ms", unigmr_ms)):
+                verification["checked"] += 1
+                if not math.isfinite(val) or val <= 0.0:
+                    verification["passed"] = False
+                    verification["mismatches"].append({"backbone": bb, "col": col, "got": val, "error": "non_positive_or_non_finite"})
+            verification["checked"] += 1
+            if not (base_ms < unigmr_ms):
+                verification["passed"] = False
+                verification["mismatches"].append(
+                    {"backbone": bb, "check": "base_ms < unigmr_ms", "base_ms": base_ms, "unigmr_ms": unigmr_ms}
+                )
+        if verification["checked"] == 0:
+            verification["passed"] = False
+            verification["mismatches"].append({"error": "zero_checks_executed"})
+        print(
+            f"[Table S6 Verify] {'PASS' if verification['passed'] else 'FAIL'}: "
+            f"{verification['checked']} checks, max_param_diff={verification['max_param_diff']:.4f}",
+            flush=True,
+        )
+    res["verification"] = verification
+    return res
 
 
 def run_part_s7(
@@ -176,26 +273,64 @@ def run_part_s7(
     verify: bool,
 ) -> dict:
     eval_splits = ("val", "test_standard", *QUERY_STYLES)
-    tasks = [("base_pair", bb) for bb in BACKBONES] + [("dmma_pair", bb) for bb in BACKBONES]
-    print(f"[table_s7] Running {len(tasks)} process-isolated 9-BB query-style GPU jobs on {devices}...", flush=True)
-    run_isolated_inference(
-        tasks=tasks,
-        output_root=out_root,
-        devices=devices,
-        jobs_per_device=jobs_per_device,
-        skip_existing=skip_existing,
-        splits=eval_splits,
-    )
-
     truth = {sp: read_jsonl(label_path(sp)) for sp in eval_splits}
+    expected_counts = {sp: len(rows) for sp, rows in truth.items()}
+
+    all_tasks = [("base_pair", bb) for bb in BACKBONES] + [("dmma_pair", bb) for bb in BACKBONES]
+    tasks_by_missing: dict[tuple[str, ...], list[tuple[str, str]]] = defaultdict(list)
+    reused_from_main = 0
+    reused_from_out = 0
+
+    for task, bb in all_tasks:
+        missing: list[str] = []
+        for sp in eval_splits:
+            if main_preds is not None and _has_valid_split_cache(
+                main_preds / "preds" / task / bb, task, sp, expected_counts[sp]
+            ):
+                reused_from_main += 1
+            elif skip_existing and _has_valid_split_cache(
+                out_root / "preds" / task / bb, task, sp, expected_counts[sp]
+            ):
+                reused_from_out += 1
+            else:
+                missing.append(sp)
+        if missing:
+            tasks_by_missing[tuple(missing)].append((task, bb))
+
+    if reused_from_main or reused_from_out:
+        print(
+            f"[table_s7] Reused {reused_from_main} cached split predictions from main_preds "
+            f"and {reused_from_out} from output dir.",
+            flush=True,
+        )
+    if not tasks_by_missing:
+        print("[table_s7] All split predictions already cached; skipping GPU inference.", flush=True)
+    else:
+        for split_group, group_tasks in tasks_by_missing.items():
+            print(
+                f"[table_s7] Running {len(group_tasks)} process-isolated GPU jobs on {devices} "
+                f"for splits={list(split_group)}...",
+                flush=True,
+            )
+            run_isolated_inference(
+                tasks=group_tasks,
+                output_root=out_root,
+                devices=devices,
+                jobs_per_device=jobs_per_device,
+                skip_existing=skip_existing,
+                splits=split_group,
+            )
+
     per_bb: dict[tuple[str, str, str], dict[str, float]] = {}
 
     for bb in BACKBONES:
-        bdir = out_root / "preds" / "base_pair" / bb
-        ddir = out_root / "preds" / "dmma_pair" / bb
-        _, vb_l, vy = aligned_predictions(read_jsonl(bdir / "val_local.jsonl"), truth["val"])
-        _, vd_l, _ = aligned_predictions(read_jsonl(ddir / "val_local.jsonl"), truth["val"])
-        _, vd_g, _ = aligned_predictions(read_jsonl(ddir / "val_geq.jsonl"), truth["val"])
+        bval_dir = _resolve_s7_split_dir(out_root, main_preds, "base_pair", bb, "val", expected_counts["val"])
+        dval_dir = _resolve_s7_split_dir(out_root, main_preds, "dmma_pair", bb, "val", expected_counts["val"])
+        if bval_dir is None or dval_dir is None:
+            raise FileNotFoundError(f"Missing valid val predictions for {bb} in {out_root} / {main_preds}")
+        _, vb_l, vy = aligned_predictions(read_jsonl(bval_dir / "val_local.jsonl"), truth["val"])
+        _, vd_l, _ = aligned_predictions(read_jsonl(dval_dir / "val_local.jsonl"), truth["val"])
+        _, vd_g, _ = aligned_predictions(read_jsonl(dval_dir / "val_geq.jsonl"), truth["val"])
         w = fit_nonnegative_fusion(vd_l, vd_g, vy, c=FUSION_C)
         vd_f = apply_fusion(vd_l, vd_g, w)
         wp_base = fit_operating_points(vb_l, vy)
@@ -203,6 +338,10 @@ def run_part_s7(
 
         for sp in ("test_standard", *QUERY_STYLES):
             lbl = truth[sp]
+            bdir = _resolve_s7_split_dir(out_root, main_preds, "base_pair", bb, sp, expected_counts[sp])
+            ddir = _resolve_s7_split_dir(out_root, main_preds, "dmma_pair", bb, sp, expected_counts[sp])
+            if bdir is None or ddir is None:
+                raise FileNotFoundError(f"Missing valid {sp} predictions for {bb} in {out_root} / {main_preds}")
             ab, pb_l, y = aligned_predictions(read_jsonl(bdir / f"{sp}_local.jsonl"), lbl)
             b_nat = read_jsonl(bdir / f"{sp}_native.jsonl")
             ad, pd_l, _ = aligned_predictions(read_jsonl(ddir / f"{sp}_local.jsonl"), lbl)
@@ -313,8 +452,13 @@ def main() -> None:
         report["table_s5"] = r5["verification"]
         all_passed = all_passed and r5["verification"]["passed"]
     if args.part in ("all", "s6"):
-        r6 = run_part_s6(out_root, devices[0], args.latency_queries, args.latency_warmup)
-        report["table_s6"] = {"rows": len(r6["summary"]), "output_dir": r6["output_dir"]}
+        r6 = run_part_s6(out_root, devices[0], args.latency_queries, args.latency_warmup, verify=args.verify)
+        report["table_s6"] = {
+            **r6["verification"],
+            "rows": len(r6["summary"]),
+            "output_dir": r6["output_dir"],
+        }
+        all_passed = all_passed and r6["verification"]["passed"]
     if args.part in ("all", "s7"):
         r7 = run_part_s7(out_root, args.main_preds, devices, args.jobs_per_device, args.skip_existing, args.verify)
         report["table_s7"] = r7["verification"]

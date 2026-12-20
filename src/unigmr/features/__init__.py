@@ -14,6 +14,7 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "state_digest": ("unigmr.features.extract", "state_digest"),
     "validate_arrays": ("unigmr.features.extract", "validate_arrays"),
     "verify_extraction": ("unigmr.features.extract", "verify_extraction"),
+    "verify_vendored_assets": ("unigmr.features.extract", "verify_vendored_assets"),
 }
 
 __all__ = list(_EXPORTS)

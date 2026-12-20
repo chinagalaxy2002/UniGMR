@@ -239,11 +239,16 @@ def resolve_method_checkpoints(
     m = method.strip().lower()
     is_joint_ft = m in ("joint-ft", "joint_ft")
     is_sa_qd = m in ("sa_qd", "sa-qd")
-    has_geq = m in ("base_pair", "dmma_pair", "baseline-geq", "baseline_geq", "dmma-geq", "dmma_geq", "unigmr", "joint-ft", "joint_ft")
+    needs_geq_head = m in ("base_pair", "dmma_pair", "baseline-geq", "baseline_geq", "dmma-geq", "dmma_geq", "unigmr")
+    has_geq = needs_geq_head or is_joint_ft
 
     if stage1_checkpoint is not None:
         base_path = Path(stage1_checkpoint).resolve()
         head_path = Path(geq_checkpoint).resolve() if geq_checkpoint is not None else None
+        if needs_geq_head and head_path is None:
+            raise ValueError(
+                f"Method {method!r} requires --geq-checkpoint when --stage1-checkpoint is specified."
+            )
         exp = None
         if m.startswith("abc-") or m.startswith("abc_"):
             exp = m
@@ -252,17 +257,19 @@ def resolve_method_checkpoints(
             "head": head_path,
             "is_joint_ft": is_joint_ft,
             "is_sa_qd": is_sa_qd,
-            "has_geq": has_geq and (head_path is not None or is_joint_ft),
+            "has_geq": head_path is not None or is_joint_ft,
             "experiment": exp,
         }
 
+    custom_head = Path(geq_checkpoint).resolve() if geq_checkpoint is not None else None
+
     if m in ("base_pair", "baseline-geq", "baseline_geq"):
         base_path = resolve_checkpoint_path(backbone, "baseline", must_exist=True)
-        head_path = resolve_checkpoint_path(backbone, "baseline_geq", must_exist=True)
+        head_path = custom_head if custom_head is not None else resolve_checkpoint_path(backbone, "baseline_geq", must_exist=True)
         exp = "baseline"
     elif m in ("dmma_pair", "dmma-geq", "dmma_geq", "unigmr"):
         base_path = resolve_checkpoint_path(backbone, "dmma", must_exist=True)
-        head_path = resolve_checkpoint_path(backbone, "dmma_geq", must_exist=True)
+        head_path = custom_head if custom_head is not None else resolve_checkpoint_path(backbone, "dmma_geq", must_exist=True)
         exp = "dmma"
     elif is_joint_ft:
         base_path = resolve_checkpoint_path(backbone, "joint_ft", must_exist=True)
@@ -387,9 +394,20 @@ def infer_backbone(
     dest.mkdir(parents=True, exist_ok=True)
     marker = dest / "done.json"
 
-    split_list = list(dict.fromkeys(splits))
-    if not pair_export_mode and limit is None and "val" not in split_list:
-        split_list = ["val", *split_list]
+    requested_splits = list(dict.fromkeys(splits))
+    split_list = list(requested_splits)
+    custom = (stage1_checkpoint is not None) or (geq_checkpoint is not None)
+    m = method.strip().lower()
+    use_explicit_fusion = fusion_path is not None
+    use_stored_fusion = (not custom) and (not use_explicit_fusion) and m == "unigmr"
+    fit_custom_fusion = (not use_explicit_fusion) and (
+        (custom and m == "unigmr") or m in ("joint-ft", "joint_ft")
+    )
+
+    if not pair_export_mode:
+        need_val = (limit is None) or fit_custom_fusion or ("val" in split_list)
+        if need_val:
+            split_list = ["val", *[sp for sp in split_list if sp != "val"]]
 
     if pair_export_mode and skip_existing and marker.is_file():
         needed_ok = all(
@@ -412,14 +430,14 @@ def infer_backbone(
         is_joint_ft=resolved["is_joint_ft"],
         split="val",
     )
-    if resolved["is_sa_qd"]:
-        from ..training.ablations import patch_sa_only
-
-        patch_sa_only(model, backbone, freeze_sa=False)
-    ck.seed_all(int(config["protocol"]["seed"]))
-    model.eval()
-
     try:
+        if resolved["is_sa_qd"]:
+            from ..training.ablations import patch_sa_only
+
+            patch_sa_only(model, backbone, freeze_sa=False)
+        ck.seed_all(int(config["protocol"]["seed"]))
+        model.eval()
+
         if pair_export_mode:
             for sp in split_list:
                 if (
@@ -451,19 +469,18 @@ def infer_backbone(
             return meta
 
         # Full single-method evaluation mode (with operating points & fusion)
-        custom = stage1_checkpoint is not None
-        m = method.strip().lower()
-        fit_custom_fusion = (custom and m == "unigmr") or m in ("joint-ft", "joint_ft")
-        use_stored_fusion = (not custom) and m == "unigmr"
         fusion_params = None
-        if use_stored_fusion:
-            fusion_params = load_fusion_params(fusion_path if fusion_path is not None else backbone)
+        if use_explicit_fusion:
+            fusion_params = load_fusion_params(fusion_path)
+        elif use_stored_fusion:
+            fusion_params = load_fusion_params(backbone)
 
         working_points = None
         summary_metrics: dict[str, Any] = {}
         for sp in split_list:
+            sp_limit = None if (sp == "val" and fit_custom_fusion and "val" not in requested_splits) else limit
             loc_rows, geq_rows, nat_rows, truth = evaluate_batches(
-                model, config, sp, device=device, has_geq=resolved["has_geq"], limit=limit, legacy_grid=legacy_grid
+                model, config, sp, device=device, has_geq=resolved["has_geq"], limit=sp_limit, legacy_grid=legacy_grid
             )
             if m in ("baseline-geq", "baseline_geq", "dmma-geq", "dmma_geq"):
                 eval_rows = geq_rows
@@ -473,6 +490,8 @@ def infer_backbone(
                 if fit_custom_fusion and sp == "val":
                     fusion_params = fit_nonnegative_fusion(p_l, p_g, y, c=FUSION_C)
                     dump_json(dest / "fusion_val.json", fusion_params)
+                if fusion_params is None:
+                    raise RuntimeError(f"Fusion parameters not available for method {method!r} on split {sp!r}")
                 fused_p = apply_fusion(p_l, p_g, fusion_params)
                 eval_rows = [
                     {**row, "pred_exist_score_local": row["pred_exist_score"], "pred_exist_score": float(sc)}
@@ -484,12 +503,12 @@ def infer_backbone(
             sp_dir = dest / sp
             dump_jsonl(sp_dir / "predictions.jsonl", eval_rows)
             dump_jsonl(sp_dir / "native_localization.jsonl", nat_rows)
-            if limit is None:
+            if sp_limit is None:
                 aligned, p, y = aligned_predictions(eval_rows, truth)
                 if sp == "val":
                     working_points = fit_operating_points(p, y)
                     dump_json(dest / "validation_fit.json", working_points.record())
-                else:
+                if sp != "val" or "val" in requested_splits:
                     record = evaluate(aligned, truth)
                     op = score_operating_points(working_points, p, y, localization_scores(aligned, truth))
                     mt = multitarget_scores(nat_rows, truth)

@@ -20,7 +20,9 @@ import copy
 import hashlib
 import json
 import os
+import signal
 import sys
+import threading
 import time
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -167,6 +169,14 @@ def _ensure_upstream_on_path() -> Path:
         raise FileNotFoundError(
             f"FlashVTG upstream source missing at {root}/models/flash_vtg_gmr/model.py"
         )
+    existing_models = sys.modules.get("models")
+    if existing_models is not None and getattr(existing_models, "__file__", None):
+        mod_path = Path(existing_models.__file__).resolve()
+        if not mod_path.is_relative_to(root):
+            raise RuntimeError(
+                f"Foreign 'models' package already imported from {mod_path}; "
+                "run FlashVTG-GMR in a fresh Python process."
+            )
     s = str(root)
     if s not in sys.path:
         sys.path.insert(0, s)
@@ -464,6 +474,12 @@ class FrozenFlashVTGGEQ(nn.Module):
             handle.remove()
         self._handles.clear()
 
+    def __enter__(self) -> "FrozenFlashVTGGEQ":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
+
 
 # ---------------------------------------------------------------------------
 # Model Construction & Window Export
@@ -675,108 +691,110 @@ def run_flashvtg_smoke(
 
     base, _, _ = build_flashvtg_base(ckpt_path, Path(manifest["flashvtg_config"]["path"]), device)
     model = FrozenFlashVTGGEQ(base).to(device)
-    base_digest = state_digest(model.base)
-    geq_digest = state_digest(model.geq)
+    try:
+        base_digest = state_digest(model.base)
+        geq_digest = state_digest(model.geq)
 
-    ds_train = FlashVTGSoccerDataset(
-        Path(manifest["datasets"]["stage2_train"]["path"]),
-        Path(manifest["datasets"]["stage2_train"]["feature_root"]),
-        preload=False,
-    )
-    items = [ds_train[i] for i in range(8)]
-    _, batch_inputs, batch_targets = flashvtg_collate(items)
-    batch_inputs_dev = move_batch(batch_inputs, device)
-
-    model.eval()
-    txt_b, vid_b = model.extract_frozen_evidence(batch_inputs_dev)
-    max_txt_diff = 0.0
-    max_vid_diff = 0.0
-    for i, item in enumerate(items):
-        _, single_in, single_tg = flashvtg_collate([item])
-        single_in_dev = move_batch(single_in, device)
-        txt_s, vid_s = model.extract_frozen_evidence(single_in_dev)
-        with torch.no_grad():
-            ctx: dict[str, Any] = {"video": []}
-            model._context = ctx
-            try:
-                _ = model.base(**single_in_dev, targets=single_tg)
-            finally:
-                model._context = None
-        lq = int(batch_inputs["src_txt_mask"][i].sum().item())
-        lv = int(batch_inputs["src_vid_mask"][i].sum().item())
-        max_txt_diff = max(max_txt_diff, float((txt_b[i, :lq] - ctx["text"][0, :lq]).abs().max().item()))
-        for l_idx in range(model.depth):
-            diff = float((vid_b[l_idx][i, :lv] - ctx["video"][l_idx][0, :lv]).abs().max().item())
-            max_vid_diff = max(max_vid_diff, diff)
-        if float((txt_s - ctx["text"]).abs().max().item()) != 0.0:
-            raise RuntimeError("Single-sample text capture mismatch")
-        for l_idx in range(model.depth):
-            if float((vid_s[l_idx] - ctx["video"][l_idx]).abs().max().item()) != 0.0:
-                raise RuntimeError("Single-sample video capture mismatch")
-    if max_txt_diff > 1e-4 or max_vid_diff > 1e-4:
-        raise RuntimeError(f"Batched vs native encoder mismatch: txt={max_txt_diff}, vid={max_vid_diff}")
-
-    model.train()
-    if any(m.training for m in model.base.modules()):
-        raise RuntimeError("Frozen FlashVTG entered training mode")
-    optimizer = torch.optim.AdamW(
-        model.geq.parameters(), lr=STAGE2_PROTOCOL["lr"], weight_decay=STAGE2_PROTOCOL["weight_decay"]
-    )
-    optimizer.zero_grad(set_to_none=True)
-    logits = model.forward_geq_only(batch_inputs_dev)
-    loss = F.binary_cross_entropy_with_logits(logits, batch_targets["exist_label"].to(device))
-    loss.backward()
-    if any(p.grad is not None for p in model.base.parameters()):
-        raise RuntimeError("Frozen FlashVTG received gradients")
-    if not all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.geq.parameters()):
-        raise RuntimeError("Missing or nonfinite GEQ gradients")
-    torch.nn.utils.clip_grad_norm_(model.geq.parameters(), STAGE2_PROTOCOL["gradient_clip"], error_if_nonfinite=True)
-    optimizer.step()
-    if state_digest(model.base) != base_digest or state_digest(model.geq) == geq_digest:
-        raise RuntimeError("Expected only GEQ weights to update in smoke test")
-
-    model.eval()
-    for split in ALL_EVAL_SPLITS:
-        if split not in manifest["datasets"]:
-            continue
-        ds = FlashVTGSoccerDataset(
-            Path(manifest["datasets"][split]["path"]),
-            Path(manifest["datasets"][split]["feature_root"]),
+        ds_train = FlashVTGSoccerDataset(
+            Path(manifest["datasets"]["stage2_train"]["path"]),
+            Path(manifest["datasets"]["stage2_train"]["feature_root"]),
             preload=False,
         )
-        probe_idx = 0
-        if split == "test_full":
-            for idx, r in enumerate(ds.data):
-                if float(r["duration"]) > 180.0:
-                    probe_idx = idx
-                    break
-        metas, s_in, s_tg = flashvtg_collate([ds[probe_idx]])
-        s_in_dev = move_batch(s_in, device)
-        with torch.no_grad():
-            native_only = model.base(**s_in_dev, targets=s_tg)
-            wrapped = model(s_in_dev, targets=s_tg)
-        if not torch.equal(native_only["_out"]["boundary"], wrapped["native_output"]["_out"]["boundary"]):
-            raise RuntimeError(f"Boundary tensor mismatch on {split}")
-        if export_flashvtg_windows(native_only, metas[0]) != export_flashvtg_windows(wrapped["native_output"], metas[0]):
-            raise RuntimeError(f"Exported windows changed on {split}")
+        items = [ds_train[i] for i in range(8)]
+        _, batch_inputs, batch_targets = flashvtg_collate(items)
+        batch_inputs_dev = move_batch(batch_inputs, device)
 
-    report = {
-        "passed": True,
-        "depth": model.depth,
-        "base_params": sum(p.numel() for p in model.base.parameters()),
-        "geq_params": sum(p.numel() for p in model.geq.parameters()),
-        "bce": float(loss.item()),
-        "max_txt_diff": max_txt_diff,
-        "max_vid_diff": max_vid_diff,
-    }
-    print(
-        f"SMOKE PASS flashvtg_gmr (depth={report['depth']}, "
-        f"base={report['base_params']/1e6:.2f}M, geq={report['geq_params']/1e6:.2f}M): "
-        f"BCE={report['bce']:.6f}, max_enc_diff=({max_txt_diff:.2e}, {max_vid_diff:.2e}).",
-        flush=True,
-    )
-    model.close()
-    return report
+        model.eval()
+        txt_b, vid_b = model.extract_frozen_evidence(batch_inputs_dev)
+        max_txt_diff = 0.0
+        max_vid_diff = 0.0
+        for i, item in enumerate(items):
+            _, single_in, single_tg = flashvtg_collate([item])
+            single_in_dev = move_batch(single_in, device)
+            txt_s, vid_s = model.extract_frozen_evidence(single_in_dev)
+            with torch.no_grad():
+                ctx: dict[str, Any] = {"video": []}
+                model._context = ctx
+                try:
+                    _ = model.base(**single_in_dev, targets=single_tg)
+                finally:
+                    model._context = None
+            lq = int(batch_inputs["src_txt_mask"][i].sum().item())
+            lv = int(batch_inputs["src_vid_mask"][i].sum().item())
+            max_txt_diff = max(max_txt_diff, float((txt_b[i, :lq] - ctx["text"][0, :lq]).abs().max().item()))
+            for l_idx in range(model.depth):
+                diff = float((vid_b[l_idx][i, :lv] - ctx["video"][l_idx][0, :lv]).abs().max().item())
+                max_vid_diff = max(max_vid_diff, diff)
+            if float((txt_s - ctx["text"]).abs().max().item()) != 0.0:
+                raise RuntimeError("Single-sample text capture mismatch")
+            for l_idx in range(model.depth):
+                if float((vid_s[l_idx] - ctx["video"][l_idx]).abs().max().item()) != 0.0:
+                    raise RuntimeError("Single-sample video capture mismatch")
+        if max_txt_diff > 1e-4 or max_vid_diff > 1e-4:
+            raise RuntimeError(f"Batched vs native encoder mismatch: txt={max_txt_diff}, vid={max_vid_diff}")
+
+        model.train()
+        if any(m.training for m in model.base.modules()):
+            raise RuntimeError("Frozen FlashVTG entered training mode")
+        optimizer = torch.optim.AdamW(
+            model.geq.parameters(), lr=STAGE2_PROTOCOL["lr"], weight_decay=STAGE2_PROTOCOL["weight_decay"]
+        )
+        optimizer.zero_grad(set_to_none=True)
+        logits = model.forward_geq_only(batch_inputs_dev)
+        loss = F.binary_cross_entropy_with_logits(logits, batch_targets["exist_label"].to(device))
+        loss.backward()
+        if any(p.grad is not None for p in model.base.parameters()):
+            raise RuntimeError("Frozen FlashVTG received gradients")
+        if not all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.geq.parameters()):
+            raise RuntimeError("Missing or nonfinite GEQ gradients")
+        torch.nn.utils.clip_grad_norm_(model.geq.parameters(), STAGE2_PROTOCOL["gradient_clip"], error_if_nonfinite=True)
+        optimizer.step()
+        if state_digest(model.base) != base_digest or state_digest(model.geq) == geq_digest:
+            raise RuntimeError("Expected only GEQ weights to update in smoke test")
+
+        model.eval()
+        for split in ALL_EVAL_SPLITS:
+            if split not in manifest["datasets"]:
+                continue
+            ds = FlashVTGSoccerDataset(
+                Path(manifest["datasets"][split]["path"]),
+                Path(manifest["datasets"][split]["feature_root"]),
+                preload=False,
+            )
+            probe_idx = 0
+            if split == "test_full":
+                for idx, r in enumerate(ds.data):
+                    if float(r["duration"]) > 180.0:
+                        probe_idx = idx
+                        break
+            metas, s_in, s_tg = flashvtg_collate([ds[probe_idx]])
+            s_in_dev = move_batch(s_in, device)
+            with torch.no_grad():
+                native_only = model.base(**s_in_dev, targets=s_tg)
+                wrapped = model(s_in_dev, targets=s_tg)
+            if not torch.equal(native_only["_out"]["boundary"], wrapped["native_output"]["_out"]["boundary"]):
+                raise RuntimeError(f"Boundary tensor mismatch on {split}")
+            if export_flashvtg_windows(native_only, metas[0]) != export_flashvtg_windows(wrapped["native_output"], metas[0]):
+                raise RuntimeError(f"Exported windows changed on {split}")
+
+        report = {
+            "passed": True,
+            "depth": model.depth,
+            "base_params": sum(p.numel() for p in model.base.parameters()),
+            "geq_params": sum(p.numel() for p in model.geq.parameters()),
+            "bce": float(loss.item()),
+            "max_txt_diff": max_txt_diff,
+            "max_vid_diff": max_vid_diff,
+        }
+        print(
+            f"SMOKE PASS flashvtg_gmr (depth={report['depth']}, "
+            f"base={report['base_params']/1e6:.2f}M, geq={report['geq_params']/1e6:.2f}M): "
+            f"BCE={report['bce']:.6f}, max_enc_diff=({max_txt_diff:.2e}, {max_vid_diff:.2e}).",
+            flush=True,
+        )
+        return report
+    finally:
+        model.close()
 
 
 @torch.no_grad()
@@ -869,216 +887,234 @@ def run_flashvtg_train(
 
         base, _, _ = build_flashvtg_base(ckpt_path, Path(manifest["flashvtg_config"]["path"]), device)
         model = FrozenFlashVTGGEQ(base).to(device)
-        base_digest = state_digest(model.base)
+        previous_handlers: dict[int, Any] = {}
+        try:
+            base_digest = state_digest(model.base)
 
-        identity = fingerprint(
-            {
-                "backbone": "flashvtg_gmr",
+            identity = fingerprint(
+                {
+                    "backbone": "flashvtg_gmr",
+                    "baseline_sha256": base_sha,
+                    "baseline_state_sha256": base_digest,
+                    "protocol": p,
+                    "train_sha256": manifest["datasets"]["stage2_train"]["sha256"],
+                    "val_sha256": manifest["datasets"]["val"]["sha256"],
+                    "runner_sha256": sha256(Path(__file__)),
+                }
+            )
+
+            mode = "frozen_flashvtg_baseline_geq"
+            complete_path = run_dir / "complete.json"
+            last_path = run_dir / "last.pt"
+            best_paths = {"auroc": run_dir / "best_auroc.pt", "bce": run_dir / "best_bce.pt"}
+
+            if complete_path.exists():
+                done = read_json(complete_path)
+                if done["identity"] == identity and all(
+                    sha256(best_paths[k]) == done["best"][k]["sha256"] for k in best_paths
+                ):
+                    print(
+                        f"Training already complete in {run_dir} (AUROC best epoch={done['best']['auroc']['epoch']})",
+                        flush=True,
+                    )
+                    return done
+                raise ValueError(f"Existing completed run has a different identity: {run_dir}")
+
+            val_base_windows = {}
+            val_base_logits = []
+            val_labels = []
+            model.eval()
+            with torch.no_grad():
+                for idx in range(len(ds_val)):
+                    metas, s_in, s_tg = flashvtg_collate([ds_val[idx]])
+                    out_native = model.base(**move_batch(s_in, device), targets=s_tg)
+                    val_base_windows[metas[0]["qid"]] = export_flashvtg_windows(out_native, metas[0])
+                    val_base_logits.append(float(out_native["pred_exist_logits"].reshape(-1)[0].item()))
+                    val_labels.append(float(s_tg["exist_label"][0].item()))
+            base_val_auroc = 100.0 * float(roc_auc_score(val_labels, val_base_logits))
+            print(f"Frozen FlashVTG Baseline Val AUROC: {base_val_auroc:.2f}% ({len(ds_val)} queries)", flush=True)
+
+            optimizer = torch.optim.AdamW(model.geq.parameters(), lr=p["lr"], weight_decay=p["weight_decay"])
+            generator = torch.Generator().manual_seed(p["seed"])
+            train_loader = DataLoader(
+                ds_train,
+                batch_size=p["batch_size"],
+                shuffle=True,
+                generator=generator,
+                collate_fn=flashvtg_collate,
+                num_workers=0,
+            )
+            val_loader = DataLoader(
+                ds_val,
+                batch_size=p["batch_size"],
+                shuffle=False,
+                collate_fn=flashvtg_collate,
+                num_workers=0,
+            )
+
+            selectors = {
+                "auroc": Selector("Val AUROC (%)", patience=patience, mode="max"),
+                "bce": Selector("Val BCE (logits)", patience=patience, mode="min"),
+            }
+            history: list[dict] = []
+            best_geq: dict[str, Any] = {"auroc": None, "bce": None}
+
+            if last_path.exists():
+                prior = ck.load(last_path, identity=identity, stage=mode)
+                model.geq.load_state_dict(prior["geq"], strict=True)
+                optimizer.load_state_dict(prior["optimizer"])
+                selectors = {k: Selector.from_state(v) for k, v in prior["selectors"].items()}
+                history = prior["history"]
+                best_geq = prior["best_geq"]
+                ck.restore_rng(prior["rng"], generator)
+                print(f"Resumed training from epoch {len(history)}", flush=True)
+
+            dump_json(
+                run_dir / "config.json",
+                {
+                    "backbone": "flashvtg_gmr",
+                    "baseline_checkpoint": manifest["baseline_checkpoint"],
+                    "baseline_state_sha256": base_digest,
+                    "baseline_val_auroc": base_val_auroc,
+                    "protocol": p,
+                    "training_queries": len(ds_train),
+                    "validation_queries": len(ds_val),
+                    "encoder_depth": model.depth,
+                    "baseline_parameters": sum(par.numel() for par in model.base.parameters()),
+                    "trainable_geq_parameters": sum(par.numel() for par in model.geq.parameters()),
+                    "identity": identity,
+                },
+            )
+
+            stop_requested: list[int] = []
+            if threading.current_thread() is threading.main_thread():
+                def _request_stop(signum, _frame):
+                    stop_requested.append(signum)
+
+                previous_handlers = {
+                    sig: signal.signal(sig, _request_stop)
+                    for sig in (signal.SIGTERM, signal.SIGINT)
+                }
+
+            for epoch in range(len(history) + 1, p["max_epochs"] + 1):
+                if all(sel.stale >= patience for sel in selectors.values()):
+                    break
+                started = time.monotonic()
+                model.train()
+                if any(m.training for m in model.base.modules()):
+                    raise RuntimeError("Frozen FlashVTG entered training mode")
+
+                losses = []
+                for batch_idx, (_, inputs, targets) in enumerate(train_loader):
+                    if stop_requested:
+                        return {"status": "interrupted", "epoch": epoch - 1}
+                    optimizer.zero_grad(set_to_none=True)
+                    logits = model.forward_geq_only(move_batch(inputs, device))
+                    loss = F.binary_cross_entropy_with_logits(logits, targets["exist_label"].to(device))
+                    if not torch.isfinite(loss):
+                        raise FloatingPointError("Nonfinite GEQ BCE loss")
+                    loss.backward()
+                    if batch_idx == 0:
+                        if any(par.grad is not None for par in model.base.parameters()):
+                            raise RuntimeError("Frozen FlashVTG received gradients")
+                        if not all(par.grad is not None for par in model.geq.parameters()):
+                            raise RuntimeError("Missing GEQ gradients")
+                    torch.nn.utils.clip_grad_norm_(
+                        model.geq.parameters(), p["gradient_clip"], error_if_nonfinite=True
+                    )
+                    optimizer.step()
+                    losses.append(loss.detach())
+
+                if state_digest(model.base) != base_digest:
+                    raise RuntimeError(f"Frozen FlashVTG parameters/buffers changed at epoch {epoch}")
+
+                _, val_metrics = _evaluate_val_fast(model, val_loader, ds_val.data, val_base_windows, device)
+                row = {
+                    "epoch": epoch,
+                    "loss": float(torch.stack(losses).mean().item()),
+                    **val_metrics,
+                    "seconds": round(time.monotonic() - started, 2),
+                }
+                current_weights = {k: v.detach().cpu().clone() for k, v in model.geq.state_dict().items()}
+                for key, metric_name in (("auroc", "val_auroc_exact"), ("bce", "val_bce")):
+                    decision = selectors[key].update(epoch, row[metric_name])
+                    if decision["improved"]:
+                        best_geq[key] = current_weights
+                    row[f"{key}_improved"] = decision["improved"]
+                    row[f"{key}_stale"] = decision["stale"]
+                    row[f"{key}_best_epoch"] = decision["best_epoch"]
+
+                history.append(row)
+                ck.save(
+                    last_path,
+                    {
+                        "identity": identity,
+                        "stage": mode,
+                        "epoch": epoch,
+                        "geq": model.geq.state_dict(),
+                        "best_geq": best_geq,
+                        "optimizer": optimizer.state_dict(),
+                        "selectors": {k: sel.state_dict() for k, sel in selectors.items()},
+                        "history": history,
+                        "rng": ck.rng_state(generator),
+                        "baseline_sha256": base_sha,
+                        "baseline_state_sha256": base_digest,
+                    },
+                )
+                print(json.dumps(row), flush=True)
+                if stop_requested:
+                    return {"status": "interrupted", "epoch": epoch}
+
+            last = ck.load(last_path, identity=identity, stage=mode)
+            best_meta = {}
+            for key, sel in selectors.items():
+                best_ep = sel.best_epoch
+                if best_ep < 1 or last["best_geq"][key] is None:
+                    raise RuntimeError(f"No best checkpoint selected for {key}")
+                ck.save(
+                    best_paths[key],
+                    {
+                        "identity": identity,
+                        "stage": mode,
+                        "epoch": best_ep,
+                        "selection_metric": sel.metric,
+                        "selection_value": sel.best,
+                        "geq": last["best_geq"][key],
+                        "val": history[best_ep - 1],
+                        "baseline_sha256": base_sha,
+                        "baseline_state_sha256": base_digest,
+                    },
+                )
+                best_meta[key] = {
+                    "epoch": best_ep,
+                    "metric": sel.metric,
+                    "value": sel.best,
+                    "sha256": sha256(best_paths[key]),
+                }
+
+            dump_json(run_dir / "history.json", history)
+            done = {
+                "identity": identity,
+                "status": "complete",
+                "completed_epoch": len(history),
+                "stopped_when_both_stale": all(s.stale >= patience for s in selectors.values()),
+                "test_used_for_selection": False,
                 "baseline_sha256": base_sha,
                 "baseline_state_sha256": base_digest,
-                "protocol": p,
-                "train_sha256": manifest["datasets"]["stage2_train"]["sha256"],
-                "val_sha256": manifest["datasets"]["val"]["sha256"],
-                "runner_sha256": sha256(Path(__file__)),
+                "best": best_meta,
             }
-        )
-
-        mode = "frozen_flashvtg_baseline_geq"
-        complete_path = run_dir / "complete.json"
-        last_path = run_dir / "last.pt"
-        best_paths = {"auroc": run_dir / "best_auroc.pt", "bce": run_dir / "best_bce.pt"}
-
-        if complete_path.exists():
-            done = read_json(complete_path)
-            if done["identity"] == identity and all(
-                sha256(best_paths[k]) == done["best"][k]["sha256"] for k in best_paths
-            ):
-                print(
-                    f"Training already complete in {run_dir} (AUROC best epoch={done['best']['auroc']['epoch']})",
-                    flush=True,
-                )
-                model.close()
-                return done
-            raise ValueError(f"Existing completed run has a different identity: {run_dir}")
-
-        val_base_windows = {}
-        val_base_logits = []
-        val_labels = []
-        model.eval()
-        with torch.no_grad():
-            for idx in range(len(ds_val)):
-                metas, s_in, s_tg = flashvtg_collate([ds_val[idx]])
-                out_native = model.base(**move_batch(s_in, device), targets=s_tg)
-                val_base_windows[metas[0]["qid"]] = export_flashvtg_windows(out_native, metas[0])
-                val_base_logits.append(float(out_native["pred_exist_logits"].reshape(-1)[0].item()))
-                val_labels.append(float(s_tg["exist_label"][0].item()))
-        base_val_auroc = 100.0 * float(roc_auc_score(val_labels, val_base_logits))
-        print(f"Frozen FlashVTG Baseline Val AUROC: {base_val_auroc:.2f}% ({len(ds_val)} queries)", flush=True)
-
-        optimizer = torch.optim.AdamW(model.geq.parameters(), lr=p["lr"], weight_decay=p["weight_decay"])
-        generator = torch.Generator().manual_seed(p["seed"])
-        train_loader = DataLoader(
-            ds_train,
-            batch_size=p["batch_size"],
-            shuffle=True,
-            generator=generator,
-            collate_fn=flashvtg_collate,
-            num_workers=0,
-        )
-        val_loader = DataLoader(
-            ds_val,
-            batch_size=p["batch_size"],
-            shuffle=False,
-            collate_fn=flashvtg_collate,
-            num_workers=0,
-        )
-
-        selectors = {
-            "auroc": Selector("Val AUROC (%)", patience=patience, mode="max"),
-            "bce": Selector("Val BCE (logits)", patience=patience, mode="min"),
-        }
-        history: list[dict] = []
-        best_geq: dict[str, Any] = {"auroc": None, "bce": None}
-
-        if last_path.exists():
-            prior = ck.load(last_path, identity=identity, stage=mode)
-            model.geq.load_state_dict(prior["geq"], strict=True)
-            optimizer.load_state_dict(prior["optimizer"])
-            selectors = {k: Selector.from_state(v) for k, v in prior["selectors"].items()}
-            history = prior["history"]
-            best_geq = prior["best_geq"]
-            ck.restore_rng(prior["rng"], generator)
-            print(f"Resumed training from epoch {len(history)}", flush=True)
-
-        dump_json(
-            run_dir / "config.json",
-            {
-                "backbone": "flashvtg_gmr",
-                "baseline_checkpoint": manifest["baseline_checkpoint"],
-                "baseline_state_sha256": base_digest,
-                "baseline_val_auroc": base_val_auroc,
-                "protocol": p,
-                "training_queries": len(ds_train),
-                "validation_queries": len(ds_val),
-                "encoder_depth": model.depth,
-                "baseline_parameters": sum(par.numel() for par in model.base.parameters()),
-                "trainable_geq_parameters": sum(par.numel() for par in model.geq.parameters()),
-                "identity": identity,
-            },
-        )
-
-        for epoch in range(len(history) + 1, p["max_epochs"] + 1):
-            if all(sel.stale >= patience for sel in selectors.values()):
-                break
-            started = time.monotonic()
-            model.train()
-            if any(m.training for m in model.base.modules()):
-                raise RuntimeError("Frozen FlashVTG entered training mode")
-
-            losses = []
-            for batch_idx, (_, inputs, targets) in enumerate(train_loader):
-                optimizer.zero_grad(set_to_none=True)
-                logits = model.forward_geq_only(move_batch(inputs, device))
-                loss = F.binary_cross_entropy_with_logits(logits, targets["exist_label"].to(device))
-                if not torch.isfinite(loss):
-                    raise FloatingPointError("Nonfinite GEQ BCE loss")
-                loss.backward()
-                if batch_idx == 0:
-                    if any(par.grad is not None for par in model.base.parameters()):
-                        raise RuntimeError("Frozen FlashVTG received gradients")
-                    if not all(par.grad is not None for par in model.geq.parameters()):
-                        raise RuntimeError("Missing GEQ gradients")
-                torch.nn.utils.clip_grad_norm_(
-                    model.geq.parameters(), p["gradient_clip"], error_if_nonfinite=True
-                )
-                optimizer.step()
-                losses.append(loss.detach())
-
-            if state_digest(model.base) != base_digest:
-                raise RuntimeError(f"Frozen FlashVTG parameters/buffers changed at epoch {epoch}")
-
-            _, val_metrics = _evaluate_val_fast(model, val_loader, ds_val.data, val_base_windows, device)
-            row = {
-                "epoch": epoch,
-                "loss": float(torch.stack(losses).mean().item()),
-                **val_metrics,
-                "seconds": round(time.monotonic() - started, 2),
-            }
-            current_weights = {k: v.detach().cpu().clone() for k, v in model.geq.state_dict().items()}
-            for key, metric_name in (("auroc", "val_auroc_exact"), ("bce", "val_bce")):
-                decision = selectors[key].update(epoch, row[metric_name])
-                if decision["improved"]:
-                    best_geq[key] = current_weights
-                row[f"{key}_improved"] = decision["improved"]
-                row[f"{key}_stale"] = decision["stale"]
-                row[f"{key}_best_epoch"] = decision["best_epoch"]
-
-            history.append(row)
-            ck.save(
-                last_path,
-                {
-                    "identity": identity,
-                    "stage": mode,
-                    "epoch": epoch,
-                    "geq": model.geq.state_dict(),
-                    "best_geq": best_geq,
-                    "optimizer": optimizer.state_dict(),
-                    "selectors": {k: sel.state_dict() for k, sel in selectors.items()},
-                    "history": history,
-                    "rng": ck.rng_state(generator),
-                    "baseline_sha256": base_sha,
-                    "baseline_state_sha256": base_digest,
-                },
+            dump_json(complete_path, done)
+            print(
+                f"DONE TRAIN flashvtg_gmr: AUROC best epoch={best_meta['auroc']['epoch']} "
+                f"({best_meta['auroc']['value']:.2f}%), BCE best epoch={best_meta['bce']['epoch']} "
+                f"({best_meta['bce']['value']:.4f}), total epochs={len(history)}",
+                flush=True,
             )
-            print(json.dumps(row), flush=True)
-
-        last = ck.load(last_path, identity=identity, stage=mode)
-        best_meta = {}
-        for key, sel in selectors.items():
-            best_ep = sel.best_epoch
-            if best_ep < 1 or last["best_geq"][key] is None:
-                raise RuntimeError(f"No best checkpoint selected for {key}")
-            ck.save(
-                best_paths[key],
-                {
-                    "identity": identity,
-                    "stage": mode,
-                    "epoch": best_ep,
-                    "selection_metric": sel.metric,
-                    "selection_value": sel.best,
-                    "geq": last["best_geq"][key],
-                    "val": history[best_ep - 1],
-                    "baseline_sha256": base_sha,
-                    "baseline_state_sha256": base_digest,
-                },
-            )
-            best_meta[key] = {
-                "epoch": best_ep,
-                "metric": sel.metric,
-                "value": sel.best,
-                "sha256": sha256(best_paths[key]),
-            }
-
-        dump_json(run_dir / "history.json", history)
-        done = {
-            "identity": identity,
-            "status": "complete",
-            "completed_epoch": len(history),
-            "stopped_when_both_stale": all(s.stale >= patience for s in selectors.values()),
-            "test_used_for_selection": False,
-            "baseline_sha256": base_sha,
-            "baseline_state_sha256": base_digest,
-            "best": best_meta,
-        }
-        dump_json(complete_path, done)
-        print(
-            f"DONE TRAIN flashvtg_gmr: AUROC best epoch={best_meta['auroc']['epoch']} "
-            f"({best_meta['auroc']['value']:.2f}%), BCE best epoch={best_meta['bce']['epoch']} "
-            f"({best_meta['bce']['value']:.4f}), total epochs={len(history)}",
-            flush=True,
-        )
-        model.close()
-        return done
+            return done
+        finally:
+            model.close()
+            for sig, handler in previous_handlers.items():
+                signal.signal(sig, handler)
 
 
 def _load_selected_head(
@@ -1261,20 +1297,24 @@ def score_flashvtg_exports(
     ]
 
     verification: dict[str, Any] = {"checked": 0, "passed": True, "max_diff": 0.0, "mismatches": []}
-    if verify and table3b_rows:
-        by_key = {r["key"]: r for r in table3b_rows}
-        for mkey, ref in PAPER_TABLE3B_REFERENCE.items():
-            got = by_key[mkey]
-            for metric, ref_val in ref.items():
-                got_val = got[metric]
-                diff = round(abs(got_val - ref_val), 4)
-                verification["checked"] += 1
-                verification["max_diff"] = max(verification["max_diff"], diff)
-                if diff > 0.02:
-                    verification["passed"] = False
-                    verification["mismatches"].append(
-                        {"method": mkey, "metric": metric, "reproduced": got_val, "paper": ref_val, "diff": diff}
-                    )
+    if verify:
+        if not table3b_rows:
+            verification["passed"] = False
+            verification["mismatches"].append({"error": "test_full split required for Table 3(b) verification"})
+        else:
+            by_key = {r["key"]: r for r in table3b_rows}
+            for mkey, ref in PAPER_TABLE3B_REFERENCE.items():
+                got = by_key[mkey]
+                for metric, ref_val in ref.items():
+                    got_val = got[metric]
+                    diff = round(abs(got_val - ref_val), 4)
+                    verification["checked"] += 1
+                    verification["max_diff"] = max(verification["max_diff"], diff)
+                    if diff > 0.02:
+                        verification["passed"] = False
+                        verification["mismatches"].append(
+                            {"method": mkey, "metric": metric, "reproduced": got_val, "paper": ref_val, "diff": diff}
+                        )
 
     out_eval = output / f"eval_{criterion}"
     write_csv(out_eval / "cv_sweep.csv", cv_rows)
@@ -1380,18 +1420,18 @@ def run_flashvtg_eval(
     ]
 
     model: FrozenFlashVTGGEQ | None = None
-    if need_inference:
-        ck.seed_all(STAGE2_PROTOCOL["seed"])
-        base, _, _ = build_flashvtg_base(ckpt_path, cfg_path, device)
-        model = FrozenFlashVTGGEQ(base).to(device)
-        base_digest = state_digest(model.base)
-        if geq_state["baseline_sha256"] != base_sha or geq_state["baseline_state_sha256"] != base_digest:
-            raise ValueError("GEQ head was trained on a different frozen FlashVTG checkpoint")
-        model.geq.load_state_dict(geq_state["geq"], strict=True)
-        model.eval()
-
     split_data: dict[str, dict[str, Any]] = {}
     try:
+        if need_inference:
+            ck.seed_all(STAGE2_PROTOCOL["seed"])
+            base, _, _ = build_flashvtg_base(ckpt_path, cfg_path, device)
+            model = FrozenFlashVTGGEQ(base).to(device)
+            base_digest = state_digest(model.base)
+            if geq_state["baseline_sha256"] != base_sha or geq_state["baseline_state_sha256"] != base_digest:
+                raise ValueError("GEQ head was trained on a different frozen FlashVTG checkpoint")
+            model.geq.load_state_dict(geq_state["geq"], strict=True)
+            model.eval()
+
         for split in eval_splits:
             entry = manifest["datasets"].get(split)
             if entry is None:
@@ -1542,53 +1582,55 @@ def run_flashvtg_benchmark(
 
     base, _, _ = build_flashvtg_base(ckpt_path, cfg_path, device)
     model = FrozenFlashVTGGEQ(base).to(device)
-    geq_state, _ = _load_selected_head(out, criterion, published_head=published_head, geq_ckpt=Path(geq_ckpt) if geq_ckpt else None)
-    if geq_state["baseline_sha256"] != base_sha or geq_state["baseline_state_sha256"] != state_digest(base):
-        raise ValueError("GEQ head was trained on a different frozen FlashVTG checkpoint")
-    model.geq.load_state_dict(geq_state["geq"], strict=True)
-    model.eval()
+    try:
+        geq_state, _ = _load_selected_head(out, criterion, published_head=published_head, geq_ckpt=Path(geq_ckpt) if geq_ckpt else None)
+        if geq_state["baseline_sha256"] != base_sha or geq_state["baseline_state_sha256"] != state_digest(base):
+            raise ValueError("GEQ head was trained on a different frozen FlashVTG checkpoint")
+        model.geq.load_state_dict(geq_state["geq"], strict=True)
+        model.eval()
 
-    ds = FlashVTGSoccerDataset(label_path("test_full"), feature_root("test_full"), preload=False)
-    indices = np.linspace(0, len(ds) - 1, 120, dtype=int)
-    samples = []
-    for idx in indices:
-        _, s_in, s_tg = flashvtg_collate([ds[int(idx)]])
-        samples.append((move_batch(s_in, device), s_tg))
+        ds = FlashVTGSoccerDataset(label_path("test_full"), feature_root("test_full"), preload=False)
+        indices = np.linspace(0, len(ds) - 1, 120, dtype=int)
+        samples = []
+        for idx in indices:
+            _, s_in, s_tg = flashvtg_collate([ds[int(idx)]])
+            samples.append((move_batch(s_in, device), s_tg))
 
-    timings: dict[str, Any] = {}
-    for name, fn, mod in (
-        ("baseline", lambda x, t: model.base(**x, targets=t), model.base),
-        ("frozen_geq", lambda x, t: model(x, targets=t), model),
-    ):
-        durations = []
-        for i, (s_in, s_tg) in enumerate(samples):
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
-            t0 = time.perf_counter()
-            fn(s_in, s_tg)
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
-            if i >= 20:
-                durations.append((time.perf_counter() - t0) * 1000.0)
-        timings[name] = {
-            "parameters": sum(p.numel() for p in mod.parameters()),
-            "latency_ms_mean": round(mean(durations), 3),
-            "latency_ms_median": round(median(durations), 3),
+        timings: dict[str, Any] = {}
+        for name, fn, mod in (
+            ("baseline", lambda x, t: model.base(**x, targets=t), model.base),
+            ("frozen_geq", lambda x, t: model(x, targets=t), model),
+        ):
+            durations = []
+            for i, (s_in, s_tg) in enumerate(samples):
+                if device.startswith("cuda"):
+                    torch.cuda.synchronize()
+                t0 = time.perf_counter()
+                fn(s_in, s_tg)
+                if device.startswith("cuda"):
+                    torch.cuda.synchronize()
+                if i >= 20:
+                    durations.append((time.perf_counter() - t0) * 1000.0)
+            timings[name] = {
+                "parameters": sum(p.numel() for p in mod.parameters()),
+                "latency_ms_mean": round(mean(durations), 3),
+                "latency_ms_median": round(median(durations), 3),
+            }
+
+        result = {
+            "backbone": "flashvtg_gmr",
+            "gpu": torch.cuda.get_device_name(device) if device.startswith("cuda") else "cpu",
+            "batch_size": 1,
+            "warmup_queries": 20,
+            "timed_queries": 100,
+            "split": "test_full",
+            **timings,
         }
-
-    result = {
-        "backbone": "flashvtg_gmr",
-        "gpu": torch.cuda.get_device_name(device) if device.startswith("cuda") else "cpu",
-        "batch_size": 1,
-        "warmup_queries": 20,
-        "timed_queries": 100,
-        "split": "test_full",
-        **timings,
-    }
-    dump_json(out / "latency.json", result)
-    print(f"BENCHMARK PASS: {json.dumps(result)}", flush=True)
-    model.close()
-    return result
+        dump_json(out / "latency.json", result)
+        print(f"BENCHMARK PASS: {json.dumps(result)}", flush=True)
+        return result
+    finally:
+        model.close()
 
 
 # ---------------------------------------------------------------------------
@@ -1659,7 +1701,7 @@ def main(argv: list[str] | None = None) -> None:
             baseline_ckpt=args.baseline_ckpt,
             geq_ckpt=args.geq_ckpt,
             flashvtg_cfg=args.flashvtg_cfg,
-            published_head=args.published_head,
+            published_head=args.published_head or (args.geq_ckpt is None and not (args.output and (args.output / "run/complete.json").is_file())),
             criterion=args.criterion,
             device=args.device,
         )

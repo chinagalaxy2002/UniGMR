@@ -10,7 +10,18 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-REPO_ROOT: Path = Path(__file__).resolve().parents[2]
+def _detect_repo_root() -> Path:
+    """Detect repository root for both editable/source checkouts and wheel installs."""
+    src_parent = Path(__file__).resolve().parents[2]
+    if (src_parent / "configs").is_dir():
+        return src_parent
+    cwd = Path.cwd().resolve()
+    if (cwd / "configs" / "backbones").is_dir() and (cwd / "pyproject.toml").is_file():
+        return cwd
+    return src_parent
+
+
+REPO_ROOT: Path = _detect_repo_root()
 CONFIGS_DIR: Path = REPO_ROOT / "configs"
 RESULTS_DIR: Path = REPO_ROOT / "results"
 RUNS_DIR: Path = REPO_ROOT / "runs"
@@ -71,36 +82,51 @@ _BASELINE_ORIGINAL_FILES: dict[str, str] = {
 }
 
 
-def get_assets_root() -> Path:
-    """Return external asset root from ``$UNIGMR_ASSETS`` or default to ``REPO_ROOT``."""
+def _env_assets_root() -> Path | None:
     raw = os.environ.get("UNIGMR_ASSETS")
     if raw:
         return Path(raw).expanduser().resolve()
-    return REPO_ROOT
+    return None
+
+
+def get_assets_root() -> Path:
+    """Return external asset root from ``$UNIGMR_ASSETS`` or default to ``REPO_ROOT``."""
+    env_root = _env_assets_root()
+    return env_root if env_root is not None else REPO_ROOT
+
+
+def get_configs_dir() -> Path:
+    """Return configs directory (local ``REPO_ROOT/configs`` or ``$UNIGMR_ASSETS/configs``)."""
+    if CONFIGS_DIR.is_dir():
+        return CONFIGS_DIR
+    env_root = _env_assets_root()
+    if env_root is not None and (env_root / "configs").is_dir():
+        return env_root / "configs"
+    return CONFIGS_DIR
 
 
 def get_data_dir() -> Path:
-    """Return dataset root directory (local symlink ``data/`` or ``$UNIGMR_ASSETS/data``)."""
-    local = REPO_ROOT / "data"
-    if local.exists():
-        return local
-    return get_assets_root() / "data"
+    """Return dataset root directory (``$UNIGMR_ASSETS/data`` if set, else ``REPO_ROOT/data``)."""
+    env_root = _env_assets_root()
+    if env_root is not None:
+        return env_root / "data"
+    return REPO_ROOT / "data"
 
 
 def get_checkpoints_dir() -> Path:
-    """Return checkpoints root directory."""
-    local = REPO_ROOT / "checkpoints"
-    if local.exists():
-        return local
-    return get_assets_root() / "checkpoints"
+    """Return checkpoints root directory (``$UNIGMR_ASSETS/checkpoints`` if set, else ``REPO_ROOT/checkpoints``)."""
+    env_root = _env_assets_root()
+    if env_root is not None:
+        return env_root / "checkpoints"
+    return REPO_ROOT / "checkpoints"
 
 
 def get_recorded_dir() -> Path:
-    """Return archived records directory (e.g., ``recorded/video_mllm``)."""
-    local = REPO_ROOT / "recorded"
-    if local.exists():
-        return local
-    return get_assets_root() / "recorded"
+    """Return archived records directory (``$UNIGMR_ASSETS/recorded`` if set, else ``REPO_ROOT/recorded``)."""
+    env_root = _env_assets_root()
+    if env_root is not None:
+        return env_root / "recorded"
+    return REPO_ROOT / "recorded"
 
 
 def get_runs_dir() -> Path:
@@ -108,14 +134,28 @@ def get_runs_dir() -> Path:
     return RUNS_DIR
 
 
-ASSETS_ROOT: Path = get_assets_root()
-DATA_DIR: Path = get_data_dir()
-CHECKPOINTS_DIR: Path = get_checkpoints_dir()
-RECORDED_DIR: Path = get_recorded_dir()
+_DYNAMIC_PATH_GETTERS = {
+    "ASSETS_ROOT": get_assets_root,
+    "DATA_DIR": get_data_dir,
+    "CHECKPOINTS_DIR": get_checkpoints_dir,
+    "RECORDED_DIR": get_recorded_dir,
+}
+
+
+def __getattr__(name: str) -> Path:
+    """Dynamically resolve legacy module-level path constants against ``$UNIGMR_ASSETS``."""
+    getter = _DYNAMIC_PATH_GETTERS.get(name)
+    if getter is not None:
+        return getter()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(_DYNAMIC_PATH_GETTERS))
 
 
 def resolve_asset(rel_path: str | Path, must_exist: bool = True) -> Path:
-    """Resolve an asset path against ``REPO_ROOT``, ``$UNIGMR_ASSETS``, or direct path.
+    """Resolve an asset path against ``$UNIGMR_ASSETS``, ``REPO_ROOT``, or direct path.
 
     Also handles AMR two-stage fallback ``checkpoints/amr[_stage2]/...`` ->
     ``runs/new_backbones/amr[_stage2]/...`` when ``UNIGMR_ASSETS`` points to a
@@ -127,8 +167,9 @@ def resolve_asset(rel_path: str | Path, must_exist: bool = True) -> Path:
             raise FileNotFoundError(f"Required asset not found: {p}")
         return p
 
-    assets_root = get_assets_root()
-    candidates = [REPO_ROOT / p, assets_root / p]
+    env_root = _env_assets_root()
+    assets_root = env_root if env_root is not None else REPO_ROOT
+    candidates = [assets_root / p]
     parts = p.parts
     if len(parts) >= 2 and parts[0] == "checkpoints" and parts[1] in ("amr", "amr_stage2"):
         tail = Path(*parts[1:])
@@ -146,34 +187,34 @@ def resolve_asset(rel_path: str | Path, must_exist: bool = True) -> Path:
     return candidates[0]
 
 
-def label_path(split: str) -> Path:
+def label_path(split: str, data_dir: str | Path | None = None) -> Path:
     """Resolve Soccer-GMR JSONL label path for a split."""
-    data_dir = get_data_dir()
+    base_dir = Path(data_dir).expanduser().resolve() if data_dir is not None else get_data_dir()
     name = "stage2_train" if split == "train" else split
-    primary = data_dir / "labels" / f"{name}.jsonl"
+    primary = base_dir / "labels" / f"{name}.jsonl"
     if primary.exists():
         return primary
     fallback_map = {
-        "stage2_train": data_dir / "SoccerGMR_release_data_20261113/labels/Standard/train.jsonl",
-        "val": data_dir / "SoccerGMR_release_data_20261113/labels/Standard/val.jsonl",
-        "test_standard": data_dir / "SoccerGMR_release_data_20261113/labels/Standard/test.jsonl",
-        "test_full": data_dir / "SoccerGMR_release_data_20261113/labels/Full/test.jsonl",
+        "stage2_train": base_dir / "SoccerGMR_release_data_20261113/labels/Standard/train.jsonl",
+        "val": base_dir / "SoccerGMR_release_data_20261113/labels/Standard/val.jsonl",
+        "test_standard": base_dir / "SoccerGMR_release_data_20261113/labels/Standard/test.jsonl",
+        "test_full": base_dir / "SoccerGMR_release_data_20261113/labels/Full/test.jsonl",
     }
     if name in fallback_map and fallback_map[name].exists():
         return fallback_map[name]
     return primary
 
 
-def feature_root(split: str = "test_standard") -> Path:
+def feature_root(split: str = "test_standard", data_dir: str | Path | None = None) -> Path:
     """Resolve Soccer-GMR feature root directory for Standard, Full, or Query-Style splits."""
-    data_dir = get_data_dir()
+    base_dir = Path(data_dir).expanduser().resolve() if data_dir is not None else get_data_dir()
     if split in QUERY_STYLES:
-        return data_dir / "query_style_text_features" / split
-    base = data_dir / "SoccerGMR_release_data_20261113/features"
+        return base_dir / "query_style_text_features" / split
+    base = base_dir / "SoccerGMR_release_data_20261113/features"
     if split == "test_full":
-        env = os.environ.get("UNIGMR_FULL_FEATURES")
+        env = os.environ.get("UNIGMR_FULL_FEATURES") if data_dir is None else None
         return Path(env).expanduser().resolve() if env else (base / "Full")
-    env = os.environ.get("UNIGMR_STANDARD_FEATURES")
+    env = os.environ.get("UNIGMR_STANDARD_FEATURES") if data_dir is None else None
     return Path(env).expanduser().resolve() if env else (base / "Standard")
 
 
@@ -186,7 +227,7 @@ def fusion_config_path(backbone: str) -> Path:
     """Return validation-fitted non-negative fusion JSON path for a DETR backbone."""
     if backbone not in BACKBONES:
         raise ValueError(f"Unknown backbone {backbone!r}; expected one of {BACKBONES}")
-    return CONFIGS_DIR / "fusion" / f"{backbone}.json"
+    return get_configs_dir() / "fusion" / f"{backbone}.json"
 
 
 def checkpoint_path(backbone: str, method: str, must_exist: bool = False) -> Path:

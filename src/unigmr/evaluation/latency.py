@@ -56,62 +56,64 @@ def benchmark_backbone_mode(
         device=device,
         split="test_full",
     )
-    configure_data(config, split="test_full")
-    dataset = SoccerDataset(config, "test_full", get_spec(backbone))
-
-    indices = np.linspace(0, len(dataset) - 1, min(n_queries, len(dataset)), dtype=int)
-    cached_inputs = []
-    for idx in indices:
-        metas, batch, _ = collate([dataset[int(idx)]])
-        cached_inputs.append((metas, move(batch, device)))
-
-    def _run_one(metas, batch):
-        out = forward(model, backbone, batch, metas=metas)
-        if mode == "unigmr":
-            native = out["native_output"]
-            dmma_p = float(native.get("pred_exist_logits", native.get("pred_exist_logit")).reshape(-1).sigmoid().item())
-            geq_p = float(out["geq_logit"].reshape(-1).sigmoid().item())
-            return float(apply_fusion([dmma_p], [geq_p], fusion)[0])
-        return out
-
     use_cuda = str(device).startswith("cuda") and torch.cuda.is_available()
-    times_ms: list[float] = []
-    with torch.inference_mode():
-        for metas, batch in cached_inputs[: min(warmup, len(cached_inputs))]:
-            _run_one(metas, batch)
-        for metas, batch in cached_inputs:
-            if use_cuda:
-                torch.cuda.synchronize(device)
-            t0 = time.perf_counter()
-            _run_one(metas, batch)
-            if use_cuda:
-                torch.cuda.synchronize(device)
-            times_ms.append(1000.0 * (time.perf_counter() - t0))
+    cached_inputs = []
+    try:
+        configure_data(config, split="test_full")
+        dataset = SoccerDataset(config, "test_full", get_spec(backbone))
 
-    n_params = int(sum(par.numel() for par in model.parameters()))
-    rec = {
-        "backbone": backbone,
-        "display": BACKBONE_DISPLAY_NAMES.get(backbone, backbone),
-        "mode": mode,
-        "params": n_params,
-        "params_M": round(n_params / 1e6, 3),
-        "latency_mean_ms": round(float(mean(times_ms)), 3),
-        "latency_median_ms": round(float(median(times_ms)), 3),
-        "latency_p95_ms": round(float(np.percentile(times_ms, 95)), 3),
-        "queries": len(times_ms),
-        "warmup": warmup,
-        "batch_size": 1,
-        "split": "test_full",
-        "gpu": torch.cuda.get_device_name(device) if use_cuda else "cpu",
-        "base_sha256": sha256(base_ckpt)[:12],
-        "geq_sha256": sha256(geq_ckpt)[:12] if geq_ckpt is not None else "",
-    }
-    if hasattr(model, "close"):
-        model.close()
-    del model, cached_inputs
-    if use_cuda:
-        torch.cuda.empty_cache()
-    return rec
+        indices = np.linspace(0, len(dataset) - 1, min(n_queries, len(dataset)), dtype=int)
+        for idx in indices:
+            metas, batch, _ = collate([dataset[int(idx)]])
+            cached_inputs.append((metas, move(batch, device)))
+
+        def _run_one(metas, batch):
+            out = forward(model, backbone, batch, metas=metas)
+            if mode == "unigmr":
+                native = out["native_output"]
+                dmma_p = float(native.get("pred_exist_logits", native.get("pred_exist_logit")).reshape(-1).sigmoid().item())
+                geq_p = float(out["geq_logit"].reshape(-1).sigmoid().item())
+                return float(apply_fusion([dmma_p], [geq_p], fusion)[0])
+            return out
+
+        times_ms: list[float] = []
+        with torch.inference_mode():
+            for metas, batch in cached_inputs[: min(warmup, len(cached_inputs))]:
+                _run_one(metas, batch)
+            for metas, batch in cached_inputs:
+                if use_cuda:
+                    torch.cuda.synchronize(device)
+                t0 = time.perf_counter()
+                _run_one(metas, batch)
+                if use_cuda:
+                    torch.cuda.synchronize(device)
+                times_ms.append(1000.0 * (time.perf_counter() - t0))
+
+        n_params = int(sum(par.numel() for par in model.parameters()))
+        rec = {
+            "backbone": backbone,
+            "display": BACKBONE_DISPLAY_NAMES.get(backbone, backbone),
+            "mode": mode,
+            "params": n_params,
+            "params_M": round(n_params / 1e6, 3),
+            "latency_mean_ms": round(float(mean(times_ms)), 3),
+            "latency_median_ms": round(float(median(times_ms)), 3),
+            "latency_p95_ms": round(float(np.percentile(times_ms, 95)), 3),
+            "queries": len(times_ms),
+            "warmup": warmup,
+            "batch_size": 1,
+            "split": "test_full",
+            "gpu": torch.cuda.get_device_name(device) if use_cuda else "cpu",
+            "base_sha256": sha256(base_ckpt)[:12],
+            "geq_sha256": sha256(geq_ckpt)[:12] if geq_ckpt is not None else "",
+        }
+        return rec
+    finally:
+        if hasattr(model, "close"):
+            model.close()
+        del model, cached_inputs
+        if use_cuda:
+            torch.cuda.empty_cache()
 
 
 def profile_latency_table(
@@ -155,15 +157,15 @@ def profile_latency_table(
             {
                 "backbone": bb,
                 "display": BACKBONE_DISPLAY_NAMES.get(bb, bb),
-                "base_params_M": round(b["params_M"], 2),
-                "dmma_delta_params_M": f"+{d['params_M'] - b['params_M']:.2f}",
-                "geq_delta_params_M": f"+{u['params_M'] - d['params_M']:.2f}",
+                "base_params_M": round(b["params"] / 1e6, 2),
+                "dmma_delta_params_M": f"{(d['params'] - b['params']) / 1e6:+.2f}",
+                "geq_delta_params_M": f"{(u['params'] - d['params']) / 1e6:+.2f}",
                 "base_ms": round(b["latency_mean_ms"], 2),
                 "dmma_ms": round(d["latency_mean_ms"], 2),
-                "stage1_delta_ms": f"+{d['latency_mean_ms'] - b['latency_mean_ms']:.2f}",
+                "stage1_delta_ms": f"{d['latency_mean_ms'] - b['latency_mean_ms']:+.2f}",
                 "unigmr_ms": round(u["latency_mean_ms"], 2),
-                "stage2_delta_ms": f"+{u['latency_mean_ms'] - d['latency_mean_ms']:.2f}",
-                "total_delta_ms": f"+{u['latency_mean_ms'] - b['latency_mean_ms']:.2f}",
+                "stage2_delta_ms": f"{u['latency_mean_ms'] - d['latency_mean_ms']:+.2f}",
+                "total_delta_ms": f"{u['latency_mean_ms'] - b['latency_mean_ms']:+.2f}",
             }
         )
 

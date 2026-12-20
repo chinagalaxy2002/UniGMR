@@ -79,12 +79,16 @@ def save(path: str | Path, payload: dict[str, Any]) -> None:
     """Atomically write a ``format=1`` checkpoint with fsync."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_suffix(target.suffix + ".tmp")
-    with temp.open("wb") as handle:
-        torch.save({"format": FORMAT, **payload}, handle)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temp, target)
+    temp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+    try:
+        with temp.open("wb") as handle:
+            torch.save({"format": FORMAT, **payload}, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, target)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
 
 
 def load(
@@ -98,17 +102,27 @@ def load(
     Set ``allow_legacy=True`` when loading upstream ``.ckpt`` baselines that
     predate the ``format=1`` envelope.
     """
-    checkpoint = torch.load(Path(path), map_location="cpu", weights_only=False)
+    ckpt_path = Path(path)
+    if not ckpt_path.is_file():
+        raise FileNotFoundError(f"Checkpoint file not found: {ckpt_path}")
+    checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     if not isinstance(checkpoint, dict):
-        raise ValueError(f"Expected dict checkpoint at {path}, got {type(checkpoint).__name__}")
+        raise ValueError(f"Expected dict checkpoint at {ckpt_path}, got {type(checkpoint).__name__}")
     fmt = checkpoint.get("format")
     if fmt != FORMAT:
         if not allow_legacy:
-            raise ValueError(f"Unsupported checkpoint format={fmt!r} at {path}; pass allow_legacy=True for .ckpt files")
+            raise ValueError(
+                f"Unsupported checkpoint format={fmt!r} at {ckpt_path}; pass allow_legacy=True for .ckpt files"
+            )
     if identity is not None and checkpoint.get("identity") != identity:
-        raise ValueError("Checkpoint/config/data/source identity mismatch")
+        raise ValueError(
+            f"Checkpoint identity mismatch at {ckpt_path}: "
+            f"expected {identity!r}, got {checkpoint.get('identity')!r}"
+        )
     if stage is not None and checkpoint.get("stage") != stage:
-        raise ValueError(f"Wrong checkpoint stage: expected {stage!r}, got {checkpoint.get('stage')!r}")
+        raise ValueError(
+            f"Wrong checkpoint stage at {ckpt_path}: expected {stage!r}, got {checkpoint.get('stage')!r}"
+        )
     return checkpoint
 
 
@@ -117,13 +131,15 @@ def extract_state_dict(
     preferred_keys: tuple[str, ...] = ("model", "geq", "state_dict", "model_state_dict"),
 ) -> dict[str, torch.Tensor]:
     """Extract tensor state_dict from a loaded checkpoint dictionary."""
+    if not isinstance(checkpoint, dict):
+        raise TypeError(f"Expected dict checkpoint, got {type(checkpoint).__name__}")
     for key in preferred_keys:
         candidate = checkpoint.get(key)
         if isinstance(candidate, dict) and candidate and all(torch.is_tensor(v) for v in candidate.values()):
             return candidate
     if checkpoint and all(torch.is_tensor(v) for v in checkpoint.values()):
         return checkpoint
-    raise KeyError(f"No state_dict found under {preferred_keys}; top-level keys={list(checkpoint.keys())}")
+    raise KeyError(f"No state_dict found under {preferred_keys}; top-level keys={sorted(checkpoint.keys())}")
 
 
 def load_model_weights(
@@ -133,12 +149,20 @@ def load_model_weights(
     state_dict_key: str | None = None,
 ) -> tuple[list[str], list[str]]:
     """Load state dict into ``model`` with optional strictness and return ``(missing, unexpected)``."""
-    ckpt = (
-        torch.load(Path(checkpoint_or_path), map_location="cpu", weights_only=False)
-        if isinstance(checkpoint_or_path, (str, Path))
-        else checkpoint_or_path
-    )
+    if isinstance(checkpoint_or_path, (str, Path)):
+        ckpt_path = Path(checkpoint_or_path)
+        if not ckpt_path.is_file():
+            raise FileNotFoundError(f"Checkpoint file not found: {ckpt_path}")
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    else:
+        ckpt = checkpoint_or_path
+    if not isinstance(ckpt, dict):
+        raise ValueError(f"Expected dict checkpoint, got {type(ckpt).__name__}")
     if state_dict_key is not None:
+        if state_dict_key not in ckpt:
+            raise KeyError(
+                f"State dict key {state_dict_key!r} not found in checkpoint; available keys={sorted(ckpt.keys())}"
+            )
         state_dict = ckpt[state_dict_key]
     else:
         state_dict = extract_state_dict(ckpt)
@@ -208,6 +232,10 @@ def load_trained_model(
     if geq_checkpoint_path is not None:
         head_file = Path(geq_checkpoint_path)
         head = load(head_file, allow_legacy=False)
+        if "geq" not in head or not isinstance(head["geq"], dict):
+            raise KeyError(
+                f"GEQ checkpoint {head_file} is missing 'geq' state_dict; keys={sorted(head.keys())}"
+            )
         if verify_hash:
             base_sha = sha256(ckpt_file)
             expected_sha = head.get("dmma_sha256") or head.get("baseline_sha256") or head.get("s1_best_sha256")

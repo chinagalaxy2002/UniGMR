@@ -26,7 +26,10 @@ class SoccerDataset(Dataset):
         self.config = config
         self.split = split
         self.spec = spec
-        self.path = Path(config["data"]["splits"][split])
+        splits = config["data"]["splits"]
+        if split not in splits:
+            raise KeyError(f"Unknown split {split!r}; configured splits={sorted(splits)}")
+        self.path = Path(splits[split])
         self.data = read_jsonl(self.path)
         if spec.name == "bm_detr" and split == "train" and len({r["vid"] for r in self.data}) < 2:
             raise ValueError("BM-DETR synthetic pairing requires at least two videos")
@@ -127,6 +130,8 @@ class SoccerDataset(Dataset):
 
 def collate(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     """Pad variable-length videos and text queries into a collated batch."""
+    if not items:
+        raise ValueError("Cannot collate an empty batch")
     metas = [x["meta"] for x in items]
     videos = [x["video"] for x in items]
     queries = [x["query"] for x in items]

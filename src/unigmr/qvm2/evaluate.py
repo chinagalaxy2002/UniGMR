@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import copy
 import os
-import statistics
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -101,6 +100,29 @@ PAPER_TABLE_S8_REFERENCE: dict[str, dict[str, float]] = {
 }
 
 
+def _normalize_devices(devices: Sequence[str] | None) -> tuple[str, ...]:
+    if not devices:
+        return ("cuda:0",)
+    out = [item.strip() for raw in devices for item in str(raw).split(",") if item.strip()]
+    return tuple(out) if out else ("cuda:0",)
+
+
+def _validate_eval_data_root(data_root: Path) -> None:
+    required = (
+        data_root / "annotations" / "val.jsonl",
+        data_root / "annotations" / "test.jsonl",
+        data_root / "clean_5tier_disjoint" / "AUDIT.json",
+        data_root / "clean_5tier_disjoint" / "union.jsonl",
+        data_root / "features",
+    )
+    missing = [p for p in required if not p.exists()]
+    if missing:
+        raise FileNotFoundError(
+            f"Missing QV-M^2-GMR evaluation assets under {data_root}: {[str(p) for p in missing]}. "
+            "Run `bash scripts/setup_symlinks.sh <assets_root>`, set UNIGMR_ASSETS, or pass --data-root."
+        )
+
+
 # ---------------------------------------------------------------------------
 # Process-Isolated Inference Worker
 # ---------------------------------------------------------------------------
@@ -123,6 +145,8 @@ def infer_worker(
         print(f"[qvm2] reuse cached predictions for {backbone}/{method}", flush=True)
         return read_json(marker)
 
+    _validate_eval_data_root(data_root)
+
     s1_path = ckpt_root / "stage1" / backbone / method / "best.pt"
     s2_path = ckpt_root / "stage2" / backbone / method / "best.pt"
     if not s1_path.is_file():
@@ -143,35 +167,36 @@ def infer_worker(
 
     geq = None
     s2_sha = None
-    if s2_path.is_file():
-        saved_s2 = ck.load(s2_path, stage=f"frozen_{method}_geq")
-        if saved_s2.get("s1_best_sha256") != s1_sha:
-            raise ValueError(f"Stage-2 checkpoint SHA-256 mismatch for {backbone}/{method}")
-        geq = FrozenGEQ(base, spec).to(device)
-        geq.geq.load_state_dict(saved_s2["geq"], strict=True)
-        geq.eval()
-        s2_sha = sha256(s2_path)
+    try:
+        if s2_path.is_file():
+            saved_s2 = ck.load(s2_path, stage=f"frozen_{method}_geq")
+            if saved_s2.get("s1_best_sha256") != s1_sha:
+                raise ValueError(f"Stage-2 checkpoint SHA-256 mismatch for {backbone}/{method}")
+            geq = FrozenGEQ(base, spec).to(device)
+            geq.geq.load_state_dict(saved_s2["geq"], strict=True)
+            geq.eval()
+            s2_sha = sha256(s2_path)
 
-    split_files = {
-        "val": data_root / "annotations" / "val.jsonl",
-        "fixed_id100": data_root / "annotations" / "test.jsonl",
-        "union": data_root / "clean_5tier_disjoint" / "union.jsonl",
-    }
+        split_files = {
+            "val": data_root / "annotations" / "val.jsonl",
+            "fixed_id100": data_root / "annotations" / "test.jsonl",
+            "union": data_root / "clean_5tier_disjoint" / "union.jsonl",
+        }
 
-    pred_dir.mkdir(parents=True, exist_ok=True)
-    for split_name, split_path in split_files.items():
-        cfg["data"]["splits"]["test_standard"] = str(split_path)
-        ds = QVM2GMRDataset(cfg, "test_standard", spec)
-        local_path = pred_dir / f"{split_name}_local.jsonl"
-        s1_preds = predict_continuous(base, ds, cfg, device)
-        dump_jsonl(local_path, s1_preds)
+        pred_dir.mkdir(parents=True, exist_ok=True)
+        for split_name, split_path in split_files.items():
+            cfg["data"]["splits"]["test_standard"] = str(split_path)
+            ds = QVM2GMRDataset(cfg, "test_standard", spec)
+            local_path = pred_dir / f"{split_name}_local.jsonl"
+            s1_preds = predict_continuous(base, ds, cfg, device)
+            dump_jsonl(local_path, s1_preds)
+            if geq is not None:
+                s2_raw = predict_continuous(geq, ds, cfg, device)
+                s2_preds = combine_stage1_windows(local_path, s2_raw)
+                dump_jsonl(pred_dir / f"{split_name}_geq.jsonl", s2_preds)
+    finally:
         if geq is not None:
-            s2_raw = predict_continuous(geq, ds, cfg, device)
-            s2_preds = combine_stage1_windows(local_path, s2_raw)
-            dump_jsonl(pred_dir / f"{split_name}_geq.jsonl", s2_preds)
-
-    if geq is not None:
-        geq.close()
+            geq.close()
 
     info = {
         "backbone": backbone,
@@ -435,6 +460,9 @@ def score_qvm2_17splits(
                     verification["mismatches"].append(
                         {"table": "S8", "tier": tlabel, "metric": k, "reproduced": gv, "paper": rv, "diff": diff}
                     )
+        if verification["checked"] == 0:
+            verification["passed"] = False
+            verification["mismatches"].append({"error": "zero_cells_checked"})
 
     result = {
         "table": "Table 3(a) & Table S8 (QV-M^2-GMR, 17 video-disjoint splits across 5 ID/OOD tiers)",
@@ -471,9 +499,10 @@ def run_qvm2_eval(
     """Run full process-isolated QV-M^2-GMR inference and Table 3(a) + Table S8 evaluation."""
     ckpt_root = (Path(checkpoints_dir) if checkpoints_dir is not None else (get_checkpoints_dir() / "qvm2")).expanduser().resolve()
     d_root = (Path(data_root) if data_root is not None else qvm2_data_dir()).expanduser().resolve()
+    _validate_eval_data_root(d_root)
     out_dir = ensure_output_dir(output_dir, "qvm2_table3a_s8")
 
-    selected_devices = tuple(devices) if devices else ("cuda:0",)
+    selected_devices = _normalize_devices(devices)
     jobs = [(bb, method) for bb in backbones for method in QVM2_METHODS]
     assignments: dict[str, list[tuple[str, str]]] = {d: [] for d in selected_devices}
     for idx, job in enumerate(jobs):
@@ -485,7 +514,8 @@ def run_qvm2_eval(
         cmd = [
             sys.executable,
             "-u",
-            str(Path(__file__).resolve()),
+            "-m",
+            "unigmr.qvm2.evaluate",
             "--worker",
             "--backbone",
             bb,
@@ -729,13 +759,15 @@ def evaluate_rotations(
         input_hashes[method]["stage2"] = s2_meta["best_sha256"]
 
         model = FrozenGEQ(base, spec).to(device)
-        model.geq.load_state_dict(head["geq"], strict=True)
-        raw_geq = predict_continuous(model, ds, cfg, device)
-        aligned_geq, _, _ = aligned_predictions(raw_geq, union)
-        geq_rows = [{**local_by_id[r["qid"]], "pred_exist_score": r["pred_exist_score"]} for r in aligned_geq]
-        dump_jsonl(out_dir / f"{method}_geq_predictions.jsonl", geq_rows)
-        geq_by_id = {r["qid"]: r for r in geq_rows}
-        model.close()
+        try:
+            model.geq.load_state_dict(head["geq"], strict=True)
+            raw_geq = predict_continuous(model, ds, cfg, device)
+            aligned_geq, _, _ = aligned_predictions(raw_geq, union)
+            geq_rows = [{**local_by_id[r["qid"]], "pred_exist_score": r["pred_exist_score"]} for r in aligned_geq]
+            dump_jsonl(out_dir / f"{method}_geq_predictions.jsonl", geq_rows)
+            geq_by_id = {r["qid"]: r for r in geq_rows}
+        finally:
+            model.close()
 
         _, val_loc, val_geq, val_feats, val_truth = _load_stage_pair(root, val, backbone, method, "best_val_predictions.jsonl")
         weights = bounded_fit(val_feats, val_truth, c=FUSION_C)
@@ -803,7 +835,7 @@ def main(argv: list[str] | None = None) -> None:
         ckpt_root = (args.checkpoints or (get_checkpoints_dir() / "qvm2")).expanduser().resolve()
         d_root = (args.data_root or qvm2_data_dir()).expanduser().resolve()
         out_dir = ensure_output_dir(args.output, "qvm2_table3a_s8")
-        infer_worker(args.backbone, args.method, ckpt_root, d_root, out_dir, args.devices[0], skip_existing=args.skip_existing)
+        infer_worker(args.backbone, args.method, ckpt_root, d_root, out_dir, _normalize_devices(args.devices)[0], skip_existing=args.skip_existing)
         return
 
     run_qvm2_eval(
@@ -811,7 +843,7 @@ def main(argv: list[str] | None = None) -> None:
         data_root=args.data_root,
         output_dir=args.output,
         backbones=tuple(args.backbones),
-        devices=tuple(args.devices),
+        devices=_normalize_devices(args.devices),
         jobs_per_device=args.jobs_per_device,
         skip_existing=args.skip_existing,
         verify=args.verify,
